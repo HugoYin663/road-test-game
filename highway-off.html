@@ -57,7 +57,8 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 #bn{font-size:14px!important;left:50%!important;top:calc(10px + env(safe-area-inset-top,0px))!important;max-width:60vw;z-index:3;white-space:normal!important;text-align:center}#fl{left:50%!important;top:calc(120px + env(safe-area-inset-top,0px))!important;max-width:46vw;white-space:normal!important;text-align:center}#cf{left:50%!important;font-size:clamp(20px,3.6vw,32px)!important;white-space:normal!important;max-width:46vw}
 #bsr{background:#2f6fe0;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px))}#bob{background:#7b5bd6;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}      /* 左边：右转灯、右侧观察 */
 #bga,#bbr{left:auto!important;right:calc(14px + env(safe-area-inset-right,0px))!important;width:104px!important}#bga{bottom:calc(166px + env(safe-area-inset-bottom,0px))!important}#bbr{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}      /* 右边：加速、减速、换线 */
-#bsl,#bmi,#bsh,#vb{display:none!important}
+#bmc{background:#d98a1f;left:calc(118px + env(safe-area-inset-left,0px));right:auto;bottom:calc(166px + env(safe-area-inset-bottom,0px));position:fixed}
+#bsl,#vb{display:none!important}#bmi{left:calc(14px + env(safe-area-inset-left,0px));right:auto;bottom:calc(166px + env(safe-area-inset-bottom,0px))}#bsh{left:calc(14px + env(safe-area-inset-left,0px));right:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}      /* 左边：中、侧镜（上）、右转灯（中）、盲点（下） */
 </style><style>html.sw #ov .pn{visibility:hidden}</style><script>if(!/[?&]mock=/.test(location.search))document.documentElement.classList.add('sw')</script>
 </head><body>
 <div id="hud"><div id="lt" style="display:none"></div><div><b id="sp">60</b> km/h</div><div id="sg" style="display:none;color:#2ee66b;font-size:24px;font-weight:700">⬅</div></div>
@@ -68,16 +69,17 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <button class="b pd" id="bga" data-m="acc" >▲<small>加速</small></button>
 <button class="b" id="bsl" data-m="sigL">左转灯<small>Signal</small></button>
 <button class="b" id="bsr" data-m="sigR">右转灯<small>Signal</small></button>
-<button class="b" id="bmi" data-m="mir">后视镜<small>Mirror</small></button>
-<button class="b" id="bsh" data-m="sho">看盲点<small>Shoulder check</small></button>
-<button class="b" id="bob" data-m="obs">右侧观察<small>中镜·右镜·盲点</small></button>
+<button class="b" id="bmi" data-m="mir">中、侧镜<small>Mirrors</small></button>
+<button class="b" id="bsh" data-m="sho">盲点<small>Shoulder check</small></button>
+<button class="b" id="bmc" data-m="mirC" style="display:none">中镜<small>Centre mirror</small></button>      <!-- G 牌高速：每 5 秒左右看一次中镜 -->
+
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
 <h2>出高速 · 3D</h2>
-<p>你在 401 高速往东的<b>右数第二条车道</b>，这条车道车多，大家只开 80 左右。考官会让你从下一个出口（EXIT 342 Maple Rd）出高速。画面是<b>全屏驾驶视角</b>。左边按键：<b>右转灯</b>、<b>右侧观察</b>（中镜 → 右镜 → 右盲点）；右边：<b>加速</b>、<b>减速</b>、<b>换线</b>。</p>
+<p>你在 401 高速往东的<b>右数第二条车道</b>，这条车道车多，大家只开 80 左右。考官会让你从下一个出口（EXIT 342 Maple Rd）出高速。画面是<b>全屏驾驶视角</b>。左边按键：<b>中、侧镜</b>（中镜 → 右镜）、<b>右转灯</b>、<b>盲点</b>（回头看右盲点）；右边：<b>加速</b>、<b>减速</b>、<b>换线</b>。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>开始练习</b><span>换一次线进最右车道（出口专用道）→ 加速到 110 → 快到出口再减速 → 匝道弯道</span></button></div>
 <details><summary>规则说明（第一次玩请先看）</summary><div style="text-align:left">
-<p>1. <b>提早换进最右车道</b>：你右边就是最右车道，它是<b>出口专用道</b>，前面直接分出去变成出口匝道，只要换这一次线。看到“EXIT 342 · 1 km”预告牌后，按 SMOG 换过去：先打<b>右转灯</b>，再按<b>右侧观察</b>（看中镜、右镜，再回头看右盲点），空档合适马上按<b>换线</b>（转向灯至少闪 3 秒）。最右车道的车一团一团的，比你快：等一团车从后面超过去、空档到了你旁边再换。拖到快到出口还没换会扣分；过了分岔口还没换进去，就错过了出口（严重错误）。</p>
+<p>1. <b>提早换进最右车道</b>：你右边就是最右车道，它是<b>出口专用道</b>，前面直接分出去变成出口匝道，只要换这一次线。看到“EXIT 342 · 1 km”预告牌后，按 SMOG 换过去：先打<b>右转灯</b>，再按<b>中、侧镜</b>和<b>盲点</b>（看中镜、右镜，再回头看右盲点），空档合适马上按<b>换线</b>（转向灯至少闪 3 秒）。最右车道的车一团一团的，比你快：等一团车从后面超过去、空档到了你旁边再换。拖到快到出口还没换会扣分；过了分岔口还没换进去，就错过了出口（严重错误）。</p>
 <p>2. <b>换过去后加速</b>：最右车道的车开 108 左右，刚换进去时离出口还很远：要<b>按住加速</b>，跟上车流开到 110 左右（限速 110，不要超过）。一直只开 80 会扣分。也不要还在原来的车道上就减速。</p>
 <p>3. <b>快到出口再减速</b>：看到带斜箭头的 EXIT 牌、离分岔口约 300 米时，按<b>减速</b>，在出口车道里把车速降下来。</p>
 <p>4. <b>匝道</b>：分岔后匝道往右转。黄牌建议速度 60 km/h：快到出口时就在出口车道里把车速降下来，进弯时超过约 76 会扣分。开到弯道，这个项目就结束了（后面接城市道路）。</p>
@@ -88,7 +90,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/core.js?v=1120d"></script>
-<script src="lib/en.js?v=1127b"></script>
+<script src="lib/en.js?v=1128e"></script>
 <script src="lib/actors.js?v=1112y"></script>
 <script src="lib/mirgeo.js?v=1128c"></script>
 <script src="lib/cockpit.js?v=1128c"></script>
@@ -99,7 +101,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <script src="lib/ads.js?v=1104c"></script>
 <script src="lib/billboard.js?v=1110o"></script>
 <script src="lib/road2.js?v=1117s"></script>
-<script src="highway-off.js?v=1126j"></script>
+<script src="highway-off.js?v=1128e"></script>
 <script src="lib/voice.js?v=1125e"></script>
 <script src="lib/mock.js?v=1121a"></script>
 <script src="lib/sit.js?v=1126c"></script>

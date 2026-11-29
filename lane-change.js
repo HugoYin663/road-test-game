@@ -1,5 +1,5 @@
 const ONLYL=/[?&]var=left/.test(typeof location!=='undefined'?location.search:'');      // 只换到左车道（模拟考试：接下来要左转）
-if(ONLYL){const r=document.getElementById('bsr'),l=document.getElementById('bsl');if(r)r.style.display='none';if(l)l.style.bottom='calc(14px + env(safe-area-inset-bottom,0px))';const o=document.getElementById('bmi');if(o){o.style.right='auto';o.style.left='calc(14px + env(safe-area-inset-left,0px))'}}      /* 左侧观察放到左边，在左转灯上面 */      /* 考官让换到左车道：只要左转灯、左侧观察、换线三个键 */
+if(ONLYL){const r=document.getElementById('bsr'),l=document.getElementById('bsl');if(r)r.style.display='none';if(l)l.style.bottom='calc(14px + env(safe-area-inset-bottom,0px))';}      /* 左侧观察放到左边，在左转灯上面 */      /* 考官让换到左车道：只要左转灯、左侧观察、换线三个键 */
 // ============================================================
 // lane-change.js — 项目：换线（SMOG：Signal 打灯 → Mirror 看后视镜 → Over shoulder 回头看盲区 → Go 换线）
 // ============================================================
@@ -45,7 +45,7 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}      // big：考官指令先在屏幕中间大字闪几下，再缩回上方
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 function setSig(s){R.sig=s;R.sigT=R.t;const e=$('sg');e.style.display=s?'block':'none';e.textContent=s==='L'?'⬅':'➡';if(s)tick(true);mk()}
-function mk(){const on={sigL:R.sig==='L',sigR:R.sig==='R',obs:!!R.look,mir:R.look&&R.look.k==='M',sho:R.look&&R.look.k==='O',go:!!R.lc||R.q.includes('go')};const lb=(id,c)=>{const b=document.getElementById(id);if(!b)return;const h=c?'取消换线<small>Cancel</small>':R.q.includes('go')?'换线<small>已按 · 稍等</small>':'换线<small>Go</small>';if(b.innerHTML!==h)b.innerHTML=h};lb('bgo',R.lc&&!R.lc.cancel&&!R.lc.cross);
+function mk(){const on={sigL:R.sig==='L',sigR:R.sig==='R',obs:!!R.look,mir:(R.look&&R.look.k==='M')||R.q.includes('mir'),sho:(R.look&&R.look.k==='O')||R.q.includes('sho'),go:!!R.lc||R.q.includes('go')};const lb=(id,c)=>{const b=document.getElementById(id);if(!b)return;const h=c?'取消换线<small>Cancel</small>':R.q.includes('go')?'换线<small>已按 · 稍等</small>':'换线<small>Go</small>';if(b.innerHTML!==h)b.innerHTML=h};lb('bgo',R.lc&&!R.lc.cancel&&!R.lc.cross);
  {const b=$('bmi'),sd=(R.lc?R.lc.to:other());if(b&&b.dataset.m==='obs'){const h=sd==='L'?'左侧观察<small>中镜·左镜·左盲点</small>':'右侧观察<small>中镜·右镜·右盲点</small>';if(b.innerHTML!==h)b.innerHTML=h}}document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',!!on[b.dataset.m]))}
 const other=()=>R.lane==='R'?'L':'R';      // 只有两条车道：能换的只有另一条
 // 错误卡片的配图：出错那一刻从正上方拍一张
@@ -101,7 +101,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   if(L.k==='M'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){R.yaw+=((sd<0?MLYAW:MRYAW)-R.yaw)*k9;R.pit+=((sd<0?MLPIT:MRPIT)-R.pit)*k9;      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */      /* 视线落在外后视镜上，镜子完整地出现在画面偏左（或偏右）一点，不被按钮挡住 */if(L.t>1)R.mT[L.side]=t}
    else if(R.q[0]==='sho'){R.look=null;mk();nextAct()}      /* 侧面观察：看完外后视镜直接转头看盲点，中间不回到前方 */
    else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.7){R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}
-  else{if(L.t<.95){R.yaw+=((sd<0?-2.0:2.05)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT[L.side]=t}
+  else{if(L.t<.95){R.yaw+=((sd<0?-2.2:2.25)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT[L.side]=t}
    else{R.yaw+=(0-R.yaw)*Math.min(1,dt*12);R.pit+=(0-R.pit)*k9;if(L.t>1.3){R.oT[L.side]=t;R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}}      /* 看盲点：从头转回前方那一刻开始计时 */
  // 其他车：保持自己的速度，跟前车（你的车在它的车道上时也算前车）；你切到它前面太近时它会刹车、按喇叭
  R.cars.forEach(c=>{  if(c.crash){c.cv=Math.max(0,c.cv-9*dt);c.z+=c.cv*dt;return}

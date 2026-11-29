@@ -95,6 +95,7 @@ const live=[];
 const TXT={
  noSig:["换线前没有打转向灯","换线和进出口车道都要先打转向灯，让旁边车道和后面的车知道你要过去。"],
  sigShort:["转向灯打得太晚","转向灯要提前打，至少闪 3 秒左右再换线（打灯、看后视镜、看盲点，做完正好 3 秒左右）。"],
+ gMir5:["高速上没有经常看中镜","G 牌路考：在高速上行驶时，大约每 5 秒要看一次中镜（按“中镜”），随时掌握后面车流的情况。隔了很久都没看，考官会扣分。"],
  noMirror:["换线前没有看后视镜","换线前要看中间后视镜和右边的外后视镜，看清后面和右边车道的车流。"],
  noShoulder:["没有回头看盲点","后视镜看不到车身右后方的盲区。换线、进入出口车道前一定要回头看一眼右边的盲点。"],
  oldShoulder:["看完盲点隔太久才动","看盲点要在动之前的最后一刻做，看完马上换线。隔了几秒，盲区里可能已经有车开进来了。"],
@@ -121,7 +122,7 @@ function carPos(c){if(c.road==='P'){const q=P(c.s);return[q[0],q[1],q[2]]}if(c.r
 function brakeL(g){const ms=[];[-1,1].forEach(sx=>{const m=mesh(new T.BoxGeometry(.36,.17,.06),new T.MeshBasicMaterial({color:0xff1a1a}),sx*.6,.86,-2.39);m.visible=false;g.add(m);ms.push(m);
  const h=mesh(new T.PlaneGeometry(.85,.5),new T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.55,depthWrite:false}),sx*.6,.86,-2.46);h.rotation.y=Math.PI;h.visible=false;g.add(h);ms.push(h)});return ms}
 function add(road,lane,s,v,o){const c=car(C[1+Math.random()*8|0]);live.push(c);const k=Object.assign({c,road,lane,s,vd:v,cv:Math.abs(v),bk:brakeL(c)},o||{});R.cars.push(k);return k}
-function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;
+function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;{const b=document.getElementById('bmc');if(b)b.style.display=GSTD()?'':'none'}      /* G 牌：多一个“中镜”键 */
  R={t:0,u:uAtX(X0),d:3.75,v:22.2,ph:1,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],lc:null,lastDone:-9,q:[],hd:0};
  // 城市道路：两个方向都有车
  for(let k=0;k<10;k++)add('A',[1.75,5.25][k%2],200+k*70+Math.random()*20,V0);for(let k=0;k<10;k++)add('A',-1.75-(k%2)*3.5,250+k*70+Math.random()*20,-V0);
@@ -139,7 +140,7 @@ const accN=v=>Math.max(.6,2.37-.045*v);      // 和上高速一样：50→100 �
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 function setSig(s){R.sig=s;R.sigT=R.t;const e=$('sg');e.style.display=s?'block':'none';e.textContent=s==='L'?'⬅':'➡';if(s)tick(true);mk()}
-function mk(){const on={acc:!!R.acc,dec:!!R.dec,mir:R.look&&R.look.k==='M',sho:R.look&&R.look.k==='O',obs:!!R.look||R.q.includes('sho'),sigR:!!R.sig,go:!!R.lc||R.q.includes('go')};{const b=$('bgo'),h=R.q.includes('go')&&!R.lc?'换线<small>已按 · 稍等</small>':'换线<small>Go</small>';if(b&&b.innerHTML!==h)b.innerHTML=h}document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',!!on[b.dataset.m]))}
+function mk(){const on={acc:!!R.acc,dec:!!R.dec,mir:(R.look&&R.look.k==='M')||R.q.includes('mir'),sho:(R.look&&R.look.k==='O')||R.q.includes('sho'),mirC:(R.look&&R.look.k==='C')||R.q.includes('mirC'),obs:!!R.look||R.q.includes('sho'),sigR:!!R.sig,go:!!R.lc||R.q.includes('go')};{const b=$('bgo'),h=R.q.includes('go')&&!R.lc?'换线<small>已按 · 稍等</small>':'换线<small>Go</small>';if(b&&b.innerHTML!==h)b.innerHTML=h}document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',!!on[b.dataset.m]))}
 // 你的位置：沿路线 P 的 u，再往左偏 d 米（d＝7.5 中间车道，3.75 右车道，0 出口车道）
 function me(){if(R.mz!=null)return[R.mx,R.mz,Math.PI/2];const q=P(R.u),lx=-Math.cos(q[2]),lz=Math.sin(q[2]);return[q[0]+lx*R.d,q[1]+lz*R.d,q[2]+R.hd]}
 const myY=()=>R.mz!=null?HY:yP(R.u);
@@ -157,8 +158,10 @@ function cmd(m){if(!R||R.over||!playing)return;
  if(m==='acc'||m==='dec'){R[m]=true;R[m==='acc'?'dec':'acc']=false;mk();return}
  if(m==='sigR'){setSig(R.sig?null:'R');return}      // 右转灯：自己打，再按一下关掉
  if(m==='obs'){if(R.look||R.q.length)return;doAct('mir');R.q.push('sho');return}      // 右侧观察：中镜＋右镜，再回头看右盲点
+ if(m==='mirC'){if(R.look||R.q.length){if(R.q.length<3&&!R.q.includes('mirC'))R.q.push(m);mk();return}doAct(m);return}      // G 牌高速：只看中镜
  if(m==='mir'||m==='sho'||m==='go'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='go'&&R.q.includes('go')))R.q.push(m);mk();return}      /* 换线键只记一次，按下后显示“已按 · 稍等” */doAct(m)}}
-function doAct(m){if(m==='go'){if(!R.lc)startChange();return}R.look={k:m==='mir'?'M':'O',t:0,side:'R'};mk()}
+function doAct(m){if(m==='go'){if(!R.lc)startChange();return}R.look={k:m==='mirC'?'C':m==='mir'?'M':'O',t:0,side:'R'};mk()}
+const GSTD=()=>{if(window.MOCK)return MOCK.level==='g';if(window.LIC)return LIC==='g';try{const q=new URLSearchParams(location.search).get('lic');if(q)return q==='g';return localStorage.getItem('rt_lic')==='g'}catch(e){return false}};
 function nextAct(){const m=R.q.shift();if(m)doAct(m);mk()}
 function cmdUp(m){if(!R)return;if(m==='acc'||m==='dec'){R[m]=false;mk()}}
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowUp')cmd('acc');if(e.key==='ArrowDown')cmd('dec')});addEventListener('keyup',e=>{if(e.key==='ArrowUp')cmdUp('acc');if(e.key==='ArrowDown')cmdUp('dec')});
@@ -184,6 +187,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;const p=
  if(R.ph<=2&&p[0]>=XG-300&&(R.ph===2||R.d<.5)){R.ph=3;banner('快到出口：现在开始减速，匝道弯道建议 60 km/h','#ffe27a')}
  if(R.ph<=3&&R.u>=UG){if(R.d>1.8&&!(R.lc&&R.lc.d1<1)){ev('missExit');R.ph=9;R.miss=t;R.mx=p[0];R.mz=p[1];R.lc=null;R.hd=0;setSig(null)}else{R.ph=4;banner('匝道：前方弯道，建议 60 km/h','#ffe27a')}}
  if(R.ph===4&&R.u>=UC1+2){if(R.v*3.6>76)ev('rampFastC',{add:'（进弯时 '+Math.round(R.v*3.6)+' km/h）'});R.ph=5;R.p5=t;banner('出高速完成','')}      /* 开到匝道第一个弯就结束（后面接城市道路） */
+ if(R.ph<=2&&GSTD()&&!R.g5&&t>3&&t-Math.max(R.mCt||0,3)>7.5){R.g5=1;ev('gMir5')}      /* G 牌：在高速上行驶（出口前），每 5 秒左右要看一次中镜 */
  if(R.ph===9&&t>R.miss+3){finish();return}
  // 停车线：车头＝车中心往前 2.3 米
  if(false){const front=R.u+2.3,dist=US-front;
@@ -214,10 +218,12 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;const p=
   if(k>=1){R.lc=null;R.hd=0;R.d=L.d1;R.lastDone=t;setSig(null);mk()}}
  // 看后视镜／看盲点（右边）
  if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=1;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);
-  if(L.k==='M'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){R.yaw+=(MRYAW-R.yaw)*k9;R.pit+=(MRPIT-R.pit)*k9;if(L.t>1)R.mT.R=t}
+  if((L.k==='M'||L.k==='C')&&L.t>.3)R.mCt=t;      // 看到中镜的时间（G 牌高速：每 5 秒左右看一次）
+  if(L.k==='C'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>.95){R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}
+  else if(L.k==='M'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){R.yaw+=(MRYAW-R.yaw)*k9;R.pit+=(MRPIT-R.pit)*k9;if(L.t>1)R.mT.R=t}
    else if(R.q[0]==='sho'){R.look=null;mk();nextAct()}      /* 侧面观察：看完外后视镜直接转头看盲点，中间不回到前方 */
    else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.7){R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}
-  else{if(L.t<.95){R.yaw+=((sd<0?-2.0:2.05)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT.R=t}
+  else{if(L.t<.95){R.yaw+=((sd<0?-2.2:2.25)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT.R=t}
    else{R.yaw+=(0-R.yaw)*Math.min(1,dt*12);R.pit+=(0-R.pit)*k9;if(L.t>1.3){R.oT.R=t;R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}}
  // 其他车：保持速度、跟前车；你在它车道上时把你当前车；你切到它前面太近时它刹车、按喇叭
  R.cars.forEach(c=>{if(c.gone)return;if(c.crash){c.cv*=Math.max(0,1-3*dt);c.s+=c.cv*dt;return}

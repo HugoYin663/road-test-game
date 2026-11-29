@@ -101,7 +101,7 @@ function stepOA(Ls,t,dt,us){Ls.forEach((L,k)=>{if(L.gone)return;const q=BKP(L.u)
 const PN=()=>PK.N,uOfZ=zz=>{const P=PK.N;for(let u=0;u<P.len;u+=.05)if(P.p(u)[1]>=zz)return u;return 0},frontZ=u=>{const q=PK.N.p(u);return q[1]+2.35*Math.cos(q[2])};
 function mkAQ(n,rel0){const L=[];for(let k=0;k<n;k++)L.push({u:uOfZ(SL-.6-2.35-k*7.2),v:0,rel:rel0+k*.9});return L}
 function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;KRS=null;
- ['bg','bc','bs2','bs','bt'].forEach(id=>{const e=$(id);if(e)e.style.display=''});['bsl','bsr','bob','blc'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});      // 换右车道的按键先藏起来
+ ['bg','bc','bs2','bs','bt'].forEach(id=>{const e=$(id);if(e)e.style.display=''});['bsl','bsr','bob','blc'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});{const g=GSTD();['bmi','bsh'].forEach(id=>{const e=$(id);if(e)e.style.display=g?'':'none'});const e=$('bsh');if(e)e.style.bottom='calc(242px + env(safe-area-inset-bottom,0px))'}      /* G 牌：左转前也有“中、侧镜”“盲点”两个键（在 Zig-Zag 上面）；G2 左转前不要求 */      // 换右车道的按键先藏起来
  const hard=DIFF==='hard',P=a=>a[Math.random()*a.length|0];
  let sc={};
  CUR=sitOn()&&hard&&!AM?sitPick():null;
@@ -120,7 +120,7 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  const OP=sc.AR&&!Tay?{list:[],G:{s:1e9,e:1e9}}:makeOpp(sc),G=OP.G;
  if(sc.AR&&Tay){OP.list.forEach(s=>s.tc+=T0);G.s+=T0;G.e+=T0}
  const U0=uAt((sc.Y7?-105:sc.AR?(sc.AR.pos===5?-80:sc.AR.pos===2?-62:-70):-75)-LEADL*11);
- usePath('N');R={t:0,u:U0,v:11,mode:'go',PK:'N',over:false,sc,G,ev:[],light:'g',sig:false,sigChk:false,lookT:-1,scT:-1,yaw:0,pit:0,stT:0,hitT:null,lastScan:null,peds:[],OC:[],SD:[],XQ:[],Tay,T0,arrow:null,honked:false,cmtArm:true,kr:null,look:null,q:[],mT2:null,oT2:{}};
+ usePath('N');R={q:[],look:null,t:0,u:U0,v:11,mode:'go',PK:'N',over:false,sc,G,ev:[],light:'g',sig:false,sigChk:false,lookT:-1,scT:-1,yaw:0,pit:0,stT:0,hitT:null,lastScan:null,peds:[],OC:[],SD:[],XQ:[],Tay,T0,arrow:null,honked:false,cmtArm:true,kr:null,look:null,q:[],mT2:null,oT2:{}};
  R.OC=OP.list.map(s=>{const c=car(C[1+Math.random()*8|0]);live.push(c);return Object.assign(s,{c,z:ZC0[s.lane]+s.v*s.tc,cv:s.v})});
  if(sc.AR){[-5.25,-8.75].forEach(ln=>{for(let k=0;k<3;k++){const c=car(C[1+Math.random()*8|0]);live.push(c);R.OC.push({c,lane:ln,tc:0,v:16.67,z:OSZ+.4+k*7.3,cv:0})}});R.OC.forEach(s=>{if(s.z>OSZ-.5)s.stop=true})}      /* 对面直行车：红灯时在停车线后排队 */
  // 你前面的左转车（你是第二辆）
@@ -156,7 +156,7 @@ function banner(t,col){const b=$('bn');if(MKP){b.textContent=t;b.style.color=col
  if(!/^考官/.test(t))return;b.textContent=t;b.style.color=col||'#ffe27a';b.style.display='';clearTimeout(banner.h);banner.h=setTimeout(()=>{b.style.display='none'},7000)}      /* 练习：标题位置不再显示灯色、箭头提示，只在标题下面显示考官指令 7 秒 */
 function ltDot(c){const d=$('lt');if(!d)return;const k={g:'#2ee66b',y:'#ffc21a',r:'#ff3b3b'}[c]||'#ff3b3b';d.style.background=k;d.style.boxShadow='0 0 8px '+k}      // 左上角的灯色圆点跟着圆灯变
 function setLight(c){R.light=c;ltDot(c);setHeads(HEADS,c);banner({g:'绿灯左转',y:'黄灯！',r:'红灯'}[c],{g:'',y:'#ffc21a',r:'#ff5a5a'}[c])}
-function mk(){const K=R.kr,on={sig:!!R.sig,turn:R.mode==='go',stopN:R.mode==='stop',stopS:R.mode==='enter',sigL:K&&K.sig==='L',sigR:K&&K.sig==='R',mir:R.look&&R.look.k==='M',sho:R.look&&R.look.k==='O',obs:!!K&&(!!R.look||R.q.includes('sho')),lc:K&&(!!K.lc||R.q.includes('lc'))};const lb=(id,c)=>{const b=document.getElementById(id);if(!b)return;const h=c?'取消换线<small>Cancel</small>':R.q.includes('lc')?'换线<small>已按 · 稍等</small>':'换线<small>Go</small>';if(b.innerHTML!==h)b.innerHTML=h};lb('blc',K&&K.lc&&!K.lc.cancel&&!K.lc.cross);document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',!!on[b.dataset.m]))}
+function mk(){const K=R.kr,on={sig:!!R.sig,turn:R.mode==='go',stopN:R.mode==='stop',stopS:R.mode==='enter',sigL:K&&K.sig==='L',sigR:K&&K.sig==='R',mir:(R.look&&R.look.k==='M')||R.q.includes('mir'),sho:(R.look&&R.look.k==='O')||R.q.includes('sho'),obs:!!K&&(!!R.look||R.q.includes('sho')),lc:K&&(!!K.lc||R.q.includes('lc'))};const lb=(id,c)=>{const b=document.getElementById(id);if(!b)return;const h=c?'取消换线<small>Cancel</small>':R.q.includes('lc')?'换线<small>已按 · 稍等</small>':'换线<small>Go</small>';if(b.innerHTML!==h)b.innerHTML=h};lb('blc',K&&K.lc&&!K.lc.cancel&&!K.lc.cross);document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',!!on[b.dataset.m]))}
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 // ---------- 提示 ----------
 const TXT={
@@ -201,6 +201,13 @@ function snap(){const c=document.createElement('canvas');c.width=280;c.height=20
  R.OC.forEach(s=>{if(!s.gone&&Math.abs(s.z)<45)cr([s.lane,s.z,Math.PI],'#eceff1')});
  if(R.BK){const q=BKP(R.BK.u);cr(q,'#d8d8d0',12,5)}if(R.RT&&!R.RT.gone)cr(ORT(R.RT.u),'#ffd28a');if(R.LC)cr(PK.S.p(R.LC.u),'#9aa4b5');
  cr(myPath(R.u),'#2e6fd6');return c.toDataURL()}
+// G 牌标准（单项练习选了“G 牌标准”，或 G 牌模拟考）：左转前也有“中、侧镜”“盲点”两个键，接近、停车等候、转完各有观察要求（docs/G-requirements.md）
+const GSTD=()=>{if(window.MOCK)return MOCK.level==='g';if(window.LIC)return LIC==='g';try{const q=new URLSearchParams(location.search).get('lic');if(q)return q==='g';return localStorage.getItem('rt_lic')==='g'}catch(e){return false}};
+Object.assign(TXT,{
+ gMirA:["接近路口时没有看后视镜","G 牌路考：接近路口准备左转时，要先看中镜和左镜（按“中、侧镜”），了解后方和左后方的车。这是单独的扣分项。"],
+ gBlindA:["接近路口时没有看左盲点","G 牌路考：接近路口准备左转时，除了看镜子，还要转头看左后盲点（按“盲点”），镜子看不到的车就在那里。和后视镜是两个分开的扣分项。"],
+ gWait:["停车等待时没有观察","G 牌路考：在路口里停车等候时，不能一直盯着一个地方，要继续观察路口、镜子和盲点（按“观察路口”“中、侧镜”或“盲点”），情况随时会变。"],
+ gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中、侧镜”），了解后面的车有没有跟上来、距离多远。"]});
 function ev(key,tk){if(R.ev.some(e=>e.key===key))return;const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});flash(TT(t[0]))}
 // ---------- 冲突判断 ----------
 // 你从现在开始一直开，车尾离开某条对面车道要多久
@@ -223,8 +230,9 @@ const walking=p=>p.dd!=null||pedSeg(p,R.t).v>0;
 const pedConf=p=>{if(p.bike||p.hit||!walking(p))return false;const c=pedPos(p,R.t);if(c[0]<-(hwM+6.8)||c[0]>-(hwM+.7))return false;if(c[1]>hwX-.2||c[1]<-hwX+.2)return false;return p.dir>0||c[1]>0};      // 已经走上人行道（路边 z=±9.5）的不算      /* 和绿灯右转一样：从对面（北边）走来的行人过了路中线就可以转；从你这一侧（南边）走过去的行人要走到对面人行道上 */
 // ---------- 操作 ----------
 function cmd(m){if(!playing||R.over||R.crash)return;if(R.kr){krCmd(m);return}if(R.u>=ce+1)return;if(m==='look')return;
+ if(m==='mir'||m==='sho'){R.q=R.q||[];if(R.look||R.q.length){if(R.q.length<2)R.q.push(m);mk();return}R.scT=-1;krAct(m);return}      // 左转前（G 牌）：中镜＋左镜、左盲点
  if(m==='sig'){R.sig=!R.sig;$('sg').style.display=R.sig?'block':'none';if(R.sig){tick(true);if(R.sigU==null)R.sigU=R.u}mk();return}
- if(m==='scan'){R.scT=0;R.scRel=null;yawD=0;R.scQ=R.u>=uS-3;R.scHold=true;return}
+ if(m==='scan'){R.look=null;R.q=[];R.scT=0;R.scRel=null;yawD=0;R.scQ=R.u>=uS-3;R.scHold=true;return}
  if(m==='scanL'||m==='scanR'){R.scT=0;R.scRel=null;yawD=0;R.scQ=true;R.scSide=m==='scanL'?'L':'R';R.scHold=true;return}      // 路口里等候：左侧观察（人行横道上的行人）、右侧观察（紧急车辆）分开两个键，按住一直看
  // 和绿灯右转一样：不按停车，车就一直开进路口、转弯；玩家决定什么时候停、停在哪里。玩家不能打方向盘，所以 Zig-Zag 单独一个键：出白线前按，系统做 Zig-Zag 并停在等候点
  if(m==='stopN')m='stop';
@@ -376,7 +384,8 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
  // 后车：你开进路口后，它停在停车线后面。困难模式：你转完弯后，它看对面没有车也跟着左转，然后快速换到右车道超你
  folStep(dt,u);
  if(!R.kr&&u>=ce+1&&!R.crash)krEnter();
- if(R.kr)krStep(dt);
+ if(R.kr)krStep(dt);else if(R.look)lookStep(dt,R.t);
+ gChk(dt);
  // 结束
  {const x=a[0];if(R.kr&&R.kr.right&&R.kr.doneT!=null&&R.t-R.kr.doneT>5.5&&x<BBX+60||x<BBX+28&&!(R.kr&&R.kr.lc)&&!(R.kr&&!R.kr.right&&(R.kr.told||R.kr.sig==='R'||R.look||R.q.length)&&x>BBX-120)){finish();return}      /* 考官提醒换右道以后：给你时间换完（正在换线时不结束） */}      /* 换到右车道至少 5.5 秒（来得及关转向灯、看前面的广告牌），开到离广告牌约 60 米以内才结束；最晚离广告牌 28 米时结束 */
  if(R.t>150+LEADL||R.t>110+LEADL&&!(R.kr&&(R.kr.lc||R.look||R.q.length||R.kr.sig==='R'&&!R.kr.right)))finish()}      // 时间到了，但你正在观察／换线就等你做完
@@ -417,14 +426,20 @@ function wCars(){const L=[];const fo=R.fol;if(fo&&fo.free&&!fo.gone)L.push({o:fo
  if(R.RT&&!R.RT.gone&&R.RT.on){const q=ORT(R.RT.u);if(q[0]<-(hwM+2))L.push({o:R.RT,x:q[0],z:q[1],v:R.RT.v})}
  R.XQ.forEach(q=>{if(q.dir<0&&q.x<-(hwM+2))L.push({o:q,x:q.x,z:q.z,v:q.cv})});return L}
 function krFollow(){const a=myPath(R.u);let vt=99;wCars().forEach(c=>{if(Math.abs(c.z-a[1])>2.6)return;const al=a[0]-c.x;if(al>0&&al<70)vt=Math.min(vt,Math.sqrt(c.v*c.v+2*4*Math.max(0,al-4.6-8)))});return vt}
+// G 牌左转的观察判分
+function gChk(dt){if(!GSTD()||R.crash)return;const u=R.u,v=R.v,f=front(u);
+ if(!R.gA&&f[1]>SL){R.gA=true;if(R.mT2==null)ev('gMirA');if(!R.oT2||R.oT2.L==null)ev('gBlindA')}      // 接近路口（车头过停车线为止）：镜子、盲点分开扣
+ if(!R.cmt&&u<ce){if(v<.05){if(R.wS==null){R.wS=R.t;R.wOb=false}if(R.look||R.scT>=0)R.wOb=true}else if(v>.3&&R.wS!=null){if(R.t-R.wS>2&&!R.wOb)ev('gWait');R.wS=null}}      // 停车等候超过 2 秒：起步前要有观察
+ if(R.tCe==null&&u>=ce)R.tCe=R.t;
+ if(R.tCe!=null&&!R.mcJ&&(v>=15||u>=ce+60)){R.mcJ=true;if(!(R.mC!=null&&R.mC>=R.tCe-1))ev('gMirC')}}      // 转完弯后、加速到车流速度之前（或开出 60 米之前）看一眼中镜
 function krEnter(){R.kr=KRS={lane:'L',off:0,lc:null,sig:null,sigT:0,u0:R.u};R.look=null;R.q=[];R.yaw=0;R.pit=0;R.scT=-1;
- ['bg','bc','bcL','bcR','bs2','bs','bt'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});['bsl','bsr','bob','blc'].forEach(id=>{const e=$(id);if(e)e.style.display=''});mk()}      // 右侧观察合成一个键
+ ['bg','bc','bcL','bcR','bs2','bs','bt'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});['bsl','bsr','bmi','bsh','blc'].forEach(id=>{const e=$(id);if(e)e.style.display=''});{const e=$('bob');if(e)e.style.display='none';const h=$('bsh');if(h)h.style.bottom=''}mk()}      // 换线：镜子、盲点两个键（G2、G 都是），连着按动作连贯
 function krSetSig(sd){const K=R.kr;K.sig=K.sig===sd?null:sd;K.sigT=R.t;const e=$('sg');e.style.display=K.sig?'block':'none';e.textContent=K.sig==='R'?'➡':'⬅';if(K.sig)tick(true);mk()}
 function krCmd(m){if(m==='sigL'||m==='sigR'||m==='sig'){krSetSig(m==='sigR'?'R':'L');return}
  if(m==='obs'){if(R.look||R.q.length)return;krAct('mir');R.q.push('sho');return}      // 右侧观察：中镜＋右镜，接着回头看右盲点
  if(m==='lc'&&R.kr.lc){krCancel();return}
  if(m==='mir'||m==='sho'||m==='lc'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='lc'&&R.q.includes('lc')))R.q.push(m);mk();return}      /* 换线键只记一次（多按不会变成取消），按下后显示“已按 · 稍等” */krAct(m)}}
-function krAct(m){if(m==='lc'){if(R.kr.lc)krCancel();else krStart();return}R.look={k:m==='mir'?'M':'O',t:0,side:R.kr.lane==='L'?'R':'L'};mk()}
+function krAct(m){if(m==='lc'){if(R.kr&&R.kr.lc)krCancel();else if(R.kr)krStart();return}R.look={k:m==='mir'?'M':'O',t:0,side:R.kr?(R.kr.lane==='L'?'R':'L'):'L'};mk()}
 function krGap(laneZ){const a=myPath(R.u);let w=null;wCars().forEach(c=>{if(w||Math.abs(c.z-laneZ)>1.6)return;const al=a[0]-c.x,dv=c.v-R.v;      // al>0：那辆车在你前面
   if(al<5.6&&al>-12)w='B';else if(al<0){const g=-al-4.6;if(g<Math.max(6,.6*c.v)+Math.max(0,dv)**2/4)w='R'}else{const g=al-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='F'}});return w}
 function krStart(){const K=R.kr;if(K.lc||R.crash)return;const to=K.lane==='L'?'R':'L',t=R.t;
@@ -438,12 +453,14 @@ function krStep(dt){const K=R.kr,t=R.t,u=R.u;
  if(K.doneT!=null&&K.sig&&K.sigT<K.doneT&&t-K.doneT>5)ev('lcSigOn');
  if(!K.right&&!K.lc&&!K.told&&u>=ce+10){if(krGap(TZR))K.gapT=0;else K.gapT=(K.gapT||0)+dt}      /* 右车道真的空着（有空档可以换）才计时；右边有车、只能等的时候不算 */
  if(!K.right&&!K.lc&&!K.told&&(K.gapT||0)>=(K.sig==='R'?10:7)){K.told=1;ev('keepRight');banner('考官：当安全时，换到右车道（when safe, move into the right lane）','#ffe27a',1)}      /* 有空档可以换、你却一直没换（没打灯 7 秒；已经打了右转灯在准备 10 秒）：考官提醒你换到右车道，扣一分（不是严重错误） */
- // 看后视镜／回头看盲点（和换线项目一样）
+ lookStep(dt,t)}
+// 看后视镜／回头看盲点（和换线项目一样）：换线时用，G 牌左转前也用
+function lookStep(dt,t){
  if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);
-  if(L.k==='M'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){R.yaw+=((sd<0?MLYAW:MRYAW)-R.yaw)*k9;R.pit+=((sd<0?MLPIT:MRPIT)-R.pit)*k9;      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */if(L.t>1)R.mT2=t}
+  if(L.k==='M'){if(L.t>.3)R.mC=t;if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){R.yaw+=((sd<0?MLYAW:MRYAW)-R.yaw)*k9;R.pit+=((sd<0?MLPIT:MRPIT)-R.pit)*k9;      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */if(L.t>1)R.mT2=t}
    else if(R.q[0]==='sho'){R.look=null;mk();const n=R.q.shift();if(n)krAct(n);mk()}      /* 右侧观察：看完右镜直接转头看右盲点，中间不回到前方 */
    else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.7){R.look=null;R.yaw=0;R.pit=0;mk();const n=R.q.shift();if(n)krAct(n);mk()}}}
-  else{if(L.t<.95){R.yaw+=((sd<0?-2.0:2.05)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT2[L.side]=t}
+  else{if(L.t<.95){R.yaw+=((sd<0?-2.2:2.25)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT2[L.side]=t}
    else{R.yaw+=(0-R.yaw)*Math.min(1,dt*12);R.pit+=(0-R.pit)*k9;if(L.t>1.3){R.oT2[L.side]=t;R.look=null;R.yaw=0;R.pit=0;mk();const n=R.q.shift();if(n)krAct(n);mk()}}}}}
 // 后车：停在停车线后面等下一次绿灯（简单模式：转完弯后后面没有车）。
 // 困难模式：你转完弯开出约 14 米时，后面路口出来一辆车，在左车道快速追上来，打右转灯换到右车道，从右边超过你——你要等它过去再换

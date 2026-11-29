@@ -132,7 +132,7 @@ Object.assign(TXT,{
  gWait:["停车等待时没有观察","G 牌路考：在路口停车等待（让行人、等左转车等）时，不能一直盯着一个地方，要继续观察路口、镜子和盲点（按“观察路口”“中、侧镜”或“盲点”），情况随时会变。"],
  gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中镜”），了解后面的车有没有跟上来、距离多远。"]});
 function gUI(){const bm=$('bm');if(!bm||!R)return;const af=R.u>=ce-6;if(bm.dataset.af===(af?'1':'0'))return;bm.dataset.af=af?1:0;bm.innerHTML=af?'中镜<small>Mirror</small>':'中、侧镜<small>Mirrors</small>'}      // 右后观察类的提示晚 2.5 秒再闪，不打扰正在转弯的玩家
-function ev(key,tk){if(R.ev.some(e=>e.key===key))return;const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else flash(TT(t[0]))}
+function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noLastLook','noLook2'].includes(tk||key))return;      /* G2：转弯不查镜子、盲点观察（没让行人、切自行车道照样是严重错误） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else flash(TT(t[0]))}
 // 线段（视线）是否穿过一个长方形（SUV 的车身）
 function hitBox(x0,z0,x1,z1,xa,xb,za,zb){let t0=0,t1=1;const dx=x1-x0,dz=z1-z0;
  for(const [p,d,lo,hi] of [[x0,dx,xa,xb],[z0,dz,za,zb]]){if(Math.abs(d)<1e-9){if(p<lo||p>hi)return false}else{let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return false}}return true}

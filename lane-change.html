@@ -22,7 +22,7 @@ canvas{display:block;position:fixed;inset:0;width:100%!important;height:100%!imp
 .b small{display:block;font-size:11px;font-weight:400;opacity:.85}
 #bsl{background:#2f6fe0;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 #bsr{background:#2f6fe0;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-#bmi{background:#7b5bd6;position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+#bmi{background:#d98a1f;position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(166px + env(safe-area-inset-bottom,0px))}
 #bsh{background:#7b5bd6;position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 #bgo{background:#2aa24a}
 #cf{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font-size:clamp(24px,5.2vw,40px);font-weight:800;color:#ffe27a;background:rgba(0,0,0,.6);padding:14px 28px;border-radius:16px;opacity:0;pointer-events:none;white-space:nowrap;z-index:3}
@@ -55,7 +55,8 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <div id="btns"><button class="b" id="bgo" data-m="go">换线<small>Go</small></button></div>
 <button class="b" id="bsl" data-m="sigL">左转灯<small>Signal</small></button>
 <button class="b" id="bsr" data-m="sigR">右转灯<small>Signal</small></button>
-<button class="b" id="bmi" data-m="obs" style="background:#7b5bd6">左侧观察<small>中镜·左镜·左盲点</small></button>      <!-- 看后视镜和回头看盲点合成一个键（和绿灯左转后的换线一样） -->
+<button class="b" id="bmi" data-m="mir">中、侧镜<small>Mirrors</small></button>
+<button class="b" id="bsh" data-m="sho">盲点<small>Shoulder check</small></button>      <!-- 镜子、盲点两个键，连着按动作连贯 -->
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
 <h2>换线 · 3D</h2>
@@ -64,7 +65,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <details><summary>规则说明（第一次玩请先看）</summary><div style="text-align:left">
 <p>换线按 <b>SMOG</b> 的顺序：</p>
 <p><b>S — Signal 打灯</b>：往哪边换就打哪边的转向灯，至少闪 3 秒左右再换。</p>
-<p><b>M — Mirror 看后视镜</b>、<b>O — Over shoulder 回头看盲区</b>：按一下<b>左侧观察</b>（换回右车道时是<b>右侧观察</b>），依次看中间后视镜、那一侧的外后视镜，再回头看那一侧的盲区。看完要马上换线。</p>
+<p><b>M — Mirror 看后视镜</b>、<b>O — Over shoulder 回头看盲区</b>：按<b>中、侧镜</b>看中间后视镜和那一侧的外后视镜，按<b>盲点</b>回头看那一侧的盲区（两个连着按，动作连贯，中间不转回前方）。镜子和盲点是两个分开的扣分项（G2、G 一样）。看完要马上换线。</p>
 
 <p><b>G — Go 换线</b>：确认空档足够（换过去以后后面的车不用刹车），按<b>换线</b>，车会用约 5 秒平顺地换到另一条车道。换完马上<b>关掉转向灯</b>（再按一次同一个转向灯）。</p>
 <p>空档不够就等：继续看着后视镜，等旁边的车超过去、出现足够的空档，再重新回头看一眼盲区，然后换线。</p>
@@ -74,7 +75,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/core.js?v=1120d"></script>
-<script src="lib/en.js?v=1127b"></script>
+<script src="lib/en.js?v=1128e"></script>
 <script src="lib/actors.js?v=1112y"></script>
 <script src="lib/mirgeo.js?v=1128c"></script>
 <script src="lib/cockpit.js?v=1128c"></script>
@@ -83,7 +84,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <script src="lib/ads.js?v=1104c"></script>
 <script src="lib/billboard.js?v=1110o"></script>
 <script src="lib/road2.js?v=1117s"></script>
-<script src="lane-change.js?v=1126j"></script>
+<script src="lane-change.js?v=1128e"></script>
 <script src="lib/voice.js?v=1125e"></script>
 <script src="lib/mock.js?v=1121a"></script>
 <script src="lib/sit.js?v=1126c"></script>

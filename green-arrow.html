@@ -62,8 +62,8 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <button class="b" id="bt" data-m="turn">行驶<small>Go</small></button><button class="b" id="blc" data-m="lc" style="display:none">换线<small>Go</small></button></div>
 <button class="b" id="bsl" data-m="sigL" style="display:none">左转灯<small>Signal</small></button>
 <button class="b" id="bsr" data-m="sigR" style="display:none">右转灯<small>Signal</small></button>
-<button class="b" id="bmi" data-m="mir" style="display:none">后视镜<small>Mirror</small></button>
-<button class="b" id="bsh" data-m="sho" style="display:none">看盲点<small>Shoulder check</small></button>
+<button class="b" id="bmi" data-m="mir" style="display:none">中、侧镜<small>Mirrors</small></button>
+<button class="b" id="bsh" data-m="sho" style="display:none">盲点<small>Shoulder check</small></button>
 <button class="b" id="bob" data-m="obs" style="display:none">右侧观察<small>中镜·右镜·盲点</small></button>
 <button class="b" id="bg" data-m="sig">左转灯<small>Signal</small></button>
 <button class="b" id="bs2" data-m="stopS">Zig-Zag &amp; Stop</button>
@@ -82,7 +82,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <p>· 圆灯是<b>红灯</b>（红灯 + 箭头的路口）：停在停车线后面，不能进路口。等圆灯变绿，再按<b>绿灯左转</b>的方法开进路口等候。</p>
 <p>· 圆灯是<b>绿灯</b>（绿灯 + 箭头的路口）：不用停车，慢慢开进路口，找好位置等候（可以用 Zig-Zag），然后按绿灯左转的方法：对面直行车马上就会开过来，看清两条车道的空档、右转车和行人再转。</p>
 <p>3. 绿灯左转部分的规则和「绿灯左转」一样：进路口等候要车正轮正，转弯前按<b>观察路口</b>看左边，让对面直行车、右转车、自行车和行人。</p>
-<p><b>转完以后：靠右行驶</b>。左转要转进最近的<b>左车道</b>（最里面那条画着黄色斜线的是隔离区，不能开）。左车道是超车道，转完后要在安全时换到<b>右车道</b>：这时按键会变成和“换线”项目一样——打<b>右转灯</b>、看<b>后视镜</b>、回头<b>看盲点</b>，空档够了再按<b>换线</b>，换好后关掉转向灯。一直不换会扣分。<b>困难模式</b>里，后面会有车很快追上来，换到右车道超你：等它超过去、右车道空了再换。</p>
+<p><b>转完以后：靠右行驶</b>。左转要转进最近的<b>左车道</b>（最里面那条画着黄色斜线的是隔离区，不能开）。左车道是超车道，转完后要在安全时换到<b>右车道</b>：这时按键会变成和“换线”项目一样——打<b>右转灯</b>、按<b>中、侧镜</b>看中镜和右镜、按<b>盲点</b>回头看右盲点（两个连着按，动作连贯），空档够了再按<b>换线</b>，换好后关掉转向灯。一直不换会扣分。<b>困难模式</b>里，后面会有车很快追上来，换到右车道超你：等它超过去、右车道空了再换。</p>
 <p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>
 </div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
@@ -90,7 +90,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/ixo-ltl.js?v=1111w"></script>
 <script src="lib/core.js?v=1120d"></script>
-<script src="lib/en.js?v=1127b"></script>
+<script src="lib/en.js?v=1128e"></script>
 <script src="lib/intersection.js?v=1125e"></script>
 <script src="lib/actors.js?v=1112y"></script>
 <script src="lib/ads.js?v=1110o"></script>
@@ -101,7 +101,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <script src="lib/rules.js?v=1028c"></script>
 <script src="lib/ui.js?v=1117s"></script>
 <script src="lib/arrow-mode.js?v=1028c"></script>
-<script src="green-left.js?v=1127h"></script>
+<script src="green-left.js?v=1128e"></script>
 <script src="lib/voice.js?v=1125e"></script>
 <script src="lib/mock.js?v=1121a"></script>
 <script src="lib/sit.js?v=1126c"></script>
