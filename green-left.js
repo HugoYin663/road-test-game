@@ -108,7 +108,7 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  if(hard&&CUR!=null&&CUR!=='mix')sc=Object.assign({},SITS[CUR][1]);      /* 困难练习：这一局只出这一种情况（对面车流、后车照常） */
  else if(hard){sc={BK:1,RT:1,PW:1,BI:Math.random()<.6,Y:Math.random()<.8,LC:Math.random()<.4,BKS:Math.random()<.5};      /* BKS：我们这边直行车一直很密，对面左转车一直走不了，一直挡着你的视线 */      /* 困难模式：约 80% 的局会变黄灯 */}
  else sc={E:1};      /* 简单：对面没有直行车，也没有行人、自行车、右转车，绿灯直接转 */
- if(AM){const A={type:Math.random()<.5?'A':'B',pos:hard?5:(Math.random()<.5?1:2)};sc=hard?{BK:1,RT:1,PW:1,BI:Math.random()<.5}:{};sc.AR=A}
+ if(AM){const A={type:Math.random()<.5?'A':'B',pos:hard?4:(Math.random()<.5?1:2)};sc=hard?{BK:1,RT:1,PW:1,BI:Math.random()<.5}:{};sc.AR=A}
  if(typeof FORCE!=='undefined'&&FORCE)sc=Object.assign({},FORCE);      // 测试用
  {const VAR=(typeof location!=='undefined'&&new URLSearchParams(location.search).get('var'))||null;      // 模拟考试用：var=green 一直是绿灯（找对面车流的空档），var=amber 等候时变黄灯
   if(!AM&&VAR==='amber'){if(hard)sc.Y=1;else sc={AR:{type:Math.random()<.5?'A':'B',pos:1}};delete sc.Y7}      /* 简单：黄灯那一项换成左转箭头，直接转 */
@@ -391,9 +391,11 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
  if(R.t>150+LEADL||R.t>110+LEADL&&!(R.kr&&(R.kr.lc||R.look||R.q.length||R.kr.sig==='R'&&!R.kr.right)))finish()}      // 时间到了，但你正在观察／换线就等你做完
 // ---------- 信号灯：黄灯情况 ----------
 function lights(){const sc=R.sc,t=R.t,f=front(R.u);
- if(sc.AR){const A=sc.AR;if(R.Tay==null)return;
+ if(sc.AR){const A=sc.AR;
+  if(A.pos===4&&R.Tay==null&&R.AQ&&R.AQ[2]&&!R.AQ[2].gone&&frontZ(R.AQ[2].u)>SL+5){R.Tay=t;R.T0=t+(A.type==='A'?3:1.5)}      /* 困难：你是第 4 辆。前面第 3 辆车开进路口（车头过停车线约 5 米）时箭头变黄：紧跟着起步的，这时已经到停车线、停不下来，可以跟着过；起步慢、和前车拉开了距离的，要看圆灯——红灯就停在停车线后等绿灯，绿灯就开进路口按绿灯左转 */
+  if(R.Tay==null)return;
   if(R.arrow==='g'&&t>=R.Tay){R.arrow='y';R.yD=SL-f[1];R.yV=R.v;setArrow('y',A.type==='A'?null:ME);banner(A.type==='A'?'左转箭头变黄':'左转箭头变黄（圆灯仍是绿灯）','#ffc21a');
-   R.AQ.forEach(L=>{if(frontZ(L.u)<SL-.3&&SL-frontZ(L.u)>=L.v*L.v/7){L.hold=true;L.uH=uOfZ(SL-.6-2.35)}});R.OA.forEach(L=>{if(L.u<R.OAus-.5)L.hold=true})}
+   R.AQ.forEach(L=>{if(frontZ(L.u)<SL-.3&&SL-frontZ(L.u)>=L.v*L.v/7&&A.type==='A'){L.hold=true;L.uH=uOfZ(SL-.6-2.35)}});R.OA.forEach(L=>{if(L.u<R.OAus-.5)L.hold=true})}
   if(R.arrow==='y'&&t>=R.Tay+1.5){R.arrow='off';setArrow('off');banner(A.type==='A'?'红灯':'绿灯左转',A.type==='A'?'#ff5a5a':'')}
   if(!R.rel0&&t>=R.T0){R.rel0=true;R.OC.forEach(s=>s.stop=false);setPedSig('M','walk');
    if(A.type==='A'){setHeads(HEADS,'g');R.light='g';ltDot('g');banner('绿灯左转','');R.SD.forEach(s=>s.stop=false)}else setHeads(dirHeads(OPP),'g')}
