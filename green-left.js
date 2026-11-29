@@ -92,7 +92,8 @@ function makeOpp(sc){if(sc.E)return{list:[],G:{s:0,e:1e9,a0:0,a1:0}};const L=[],
 // ================= 左转箭头（ARROW 页面）=================
 // A：本方和对面都是 红灯 + 左转箭头（两边左转车同时转）；B：本方 绿灯 + 左转箭头，对面红灯（看不到它们的灯）
 const AM=typeof ARROW!=='undefined'&&!!ARROW,ME=0,OPP=Math.PI,dirHeads=r=>HEADS.filter(l=>Math.abs(l.rot-r)<.01);
-const ocBlock=q=>R.OC.some(s=>!s.gone&&Math.abs(s.z-q[1])<6&&obbHit([q[0],q[1],q[2],2.25,.9],[s.lane,s.z,Math.PI,2.25,.9]));      // 这个位置会不会和对面直行车叠在一起
+const ATG=AM?4:0;      /* 左转箭头页面：开局先红灯、大家排队停着，4 秒后才亮箭头（先看清路口、排队情况） */
+const ocBlock=q=>!!(R&&R.OC)&&R.OC.some(s=>!s.gone&&Math.abs(s.z-q[1])<6&&obbHit([q[0],q[1],q[2],2.25,.9],[s.lane,s.z,Math.PI,2.25,.9]));      // 这个位置会不会和对面直行车叠在一起
 function vLead(P,u){return u<P.cs?Math.min(11,5.5+Math.max(0,P.cs-6-u)*.35):5.5+3*ss(P.ce-6,P.ce+14,u)}
 function stepAQ(Ls,t,dt){const P=PK.N;Ls.forEach((L,k)=>{if(L.gone)return;let vt=t<L.rel?0:vLead(P,L.u);const ah=Ls[k-1];if(ah&&!ah.gone)vt=Math.min(vt,Math.max(0,(ah.u-L.u-7)*1.5));
   if(L.hold)vt=Math.min(vt,Math.sqrt(2*3*Math.max(0,L.uH-L.u)));L.v=L.v>vt?Math.max(vt,L.v-4*dt):Math.min(vt,L.v+3*dt);L.u+=L.v*dt;if(ocBlock(P.p(L.u))){L.u-=L.v*dt;L.v=0}if(L.u>P.len-3)L.gone=true})}
@@ -108,19 +109,19 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  if(hard&&CUR!=null&&CUR!=='mix')sc=Object.assign({},SITS[CUR][1]);      /* 困难练习：这一局只出这一种情况（对面车流、后车照常） */
  else if(hard){sc={BK:1,RT:1,PW:1,BI:Math.random()<.6,Y:Math.random()<.8,LC:Math.random()<.4,BKS:Math.random()<.5};      /* BKS：我们这边直行车一直很密，对面左转车一直走不了，一直挡着你的视线 */      /* 困难模式：约 80% 的局会变黄灯 */}
  else sc={E:1};      /* 简单：对面没有直行车，也没有行人、自行车、右转车，绿灯直接转 */
- if(AM){const A={type:Math.random()<.5?'A':'B',pos:hard?4:(Math.random()<.5?1:2)};sc=hard?{BK:1,RT:1,PW:1,BI:Math.random()<.5}:{};sc.AR=A}
+ if(AM){const A={type:Math.random()<.5?'A':'B',pos:hard?4:(Math.random()<.5?1:2)};sc=hard?{BK:1,RT:1}:{};sc.AR=A}      /* 箭头左转不放行人、自行车（绿灯左转里已经练过） */
  if(typeof FORCE!=='undefined'&&FORCE)sc=Object.assign({},FORCE);      // 测试用
  {const VAR=(typeof location!=='undefined'&&new URLSearchParams(location.search).get('var'))||null;      // 模拟考试用：var=green 一直是绿灯（找对面车流的空档），var=amber 等候时变黄灯
   if(!AM&&VAR==='amber'){if(hard)sc.Y=1;else sc={AR:{type:Math.random()<.5?'A':'B',pos:1}};delete sc.Y7}      /* 简单：黄灯那一项换成左转箭头，直接转 */
   if(!AM&&VAR==='green'){delete sc.Y;delete sc.Y7}}
  LEADL=!AM&&!sc.Y7?40/11:0;
  let Tay=null,T0=1e9;      /* 箭头变黄的时刻（第 4 辆车头刚要过停车线）；T0：箭头结束后放行（A：两边圆绿灯；B：对面绿灯） */
- if(sc.AR&&sc.AR.pos===5){const L=mkAQ(4,1);for(let t=0;t<40;t+=1/60){stepAQ(L,t,1/60);if(frontZ(L[3].u)>SL-.4){Tay=t;break}}T0=Tay+(sc.AR.type==='A'?3:1.5)}      /* 箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */
+ if(sc.AR&&sc.AR.pos===4){const L=mkAQ(3,ATG+.6);for(let t=0;t<60;t+=1/60){stepAQ(L,t,1/60);if(frontZ(L[2].u)>SL+5){Tay=t;break}}T0=Tay+(sc.AR.type==='A'?3:1.5)}      /* 困难：你排第 4。前面第 3 辆车开进路口（车头过停车线约 5 米）时箭头变黄；箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */      /* 箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */
  if(sc.Y){sc.Ty=23+LEADL+Math.random()*3;sc.run=hard||Math.random()<.5;if(hard&&sc.rush==null)sc.rush=Math.random()<.5?2:1}
  const OP=sc.AR&&!Tay?{list:[],G:{s:1e9,e:1e9}}:makeOpp(sc),G=OP.G;
  if(sc.AR&&Tay){OP.list.forEach(s=>s.tc+=T0);G.s+=T0;G.e+=T0}
- const U0=uAt((sc.Y7?-105:sc.AR?(sc.AR.pos===5?-80:sc.AR.pos===2?-62:-70):-75)-LEADL*11);
- usePath('N');R={q:[],look:null,t:0,u:U0,v:11,mode:'go',PK:'N',over:false,sc,G,ev:[],light:'g',sig:false,sigChk:false,lookT:-1,scT:-1,yaw:0,pit:0,stT:0,hitT:null,lastScan:null,peds:[],OC:[],SD:[],XQ:[],Tay,T0,arrow:null,honked:false,cmtArm:true,kr:null,look:null,q:[],mT2:null,oT2:{}};
+ const U0=AM&&sc.AR?uOfZ(SL-.6-2.35-(sc.AR.pos-1)*7.2):uAt((sc.Y7?-105:sc.AR?(sc.AR.pos===2?-62:-70):-75)-LEADL*11);      /* 箭头左转：开局停在排队的位置上 */
+ usePath('N');R={q:[],look:null,t:0,u:U0,v:AM?0:11,mode:AM?'stop':'go',PK:'N',over:false,sc,G,ev:[],light:'g',sig:false,sigChk:false,lookT:-1,scT:-1,yaw:0,pit:0,stT:0,hitT:null,lastScan:null,peds:[],OC:[],SD:[],XQ:[],Tay,T0,arrow:null,honked:false,cmtArm:true,kr:null,look:null,q:[],mT2:null,oT2:{}};
  R.OC=OP.list.map(s=>{const c=car(C[1+Math.random()*8|0]);live.push(c);return Object.assign(s,{c,z:ZC0[s.lane]+s.v*s.tc,cv:s.v})});
  if(sc.AR){[-5.25,-8.75].forEach(ln=>{for(let k=0;k<3;k++){const c=car(C[1+Math.random()*8|0]);live.push(c);R.OC.push({c,lane:ln,tc:0,v:16.67,z:OSZ+.4+k*7.3,cv:0})}});R.OC.forEach(s=>{if(s.z>OSZ-.5)s.stop=true})}      /* 对面直行车：红灯时在停车线后排队 */
  // 你前面的左转车（你是第二辆）
@@ -131,7 +132,7 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  {const L=[],gap=sc.BKS?()=>1.3+Math.random()*1.3:()=>1.5+Math.random()*3.5,w=R.BK&&!sc.BKS&&!sc.Y?[R.BK.goAt-1.5,R.BK.goAt+7]:null;let t=-9;
   while(t<65){t+=gap();if(w&&t>w[0]&&t<w[1])t=w[1];L.push(t)}
   R.SD=L.map(tc=>{const c=car(C[1+Math.random()*8|0]);live.push(c);const v=Math.random()<.12?18.06:16.67;return{c,lane:Math.random()<.5?5.25:8.75,z:SDZ-16.67*tc,v,cv:16.67}});
-  if(sc.AR&&sc.AR.type==='A')R.SD.forEach(s=>{if(s.z<SDS-1)s.stop=true})}      /* A：本方圆灯是红灯，我们这边直行车也在停车线后等 */
+  if(sc.AR&&(sc.AR.type==='A'||AM))R.SD.forEach(s=>{if(s.z<SDS-1)s.stop=true})}      /* A：本方圆灯是红灯，我们这边直行车也在停车线后等；箭头左转开局大家都是红灯 */      /* A：本方圆灯是红灯，我们这边直行车也在停车线后等 */
  // 对面右转车：在大空档开始时到达，打右转灯，慢下来转进西边道路
  if(sc.RT){const c=car(C[1+Math.random()*8|0]);live.push(c);c.userData.bl.forEach(m=>m.position.x=-m.position.x);const tA=sc.Y?sc.Ty-.5+Math.random()*3:G.s+.4;      /* 黄灯情况：右转车有时刚好赶上黄灯开过去，有时还没到停车线、停下来 */R.RT={c,u:Math.max(0,150-30-16*tA+8),v:16,gone:false,t0:tA-7.5}}      // 大约 tA 时开到停车线附近
  // 行人：西边人行横道（你要转入的那条路），本方绿灯，他们有路权
@@ -146,7 +147,10 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  [[-1,-5.25],[-1,-8.75],[1,5.25],[1,8.75]].forEach((a,i)=>{const c=car(C[[2,4,6,8][i]]);live.push(c);R.XQ.push({c,dir:-a[0],z:a[1],x:a[0]*(hwM+10.1),h:a[0]<0?Math.PI/2:-Math.PI/2,cv:0})});
  {const fc=car(C[Math.random()*9|0]);live.push(fc);R.fol={car:fc,u:R.u-16,v:R.v}}
  setHeads(HEADS,'g');setHeads(CHEADS,'r');setArrow('off');banner('绿灯左转','');setPedSig('M','walk');setPedSig('X','hand');
- if(sc.AR){const A=sc.AR;R.arrow='g';setPedSig('M','hand');
+ if(sc.AR&&AM){R.arrow=null;setArrow('off');setHeads(HEADS,'r');R.light='r';setPedSig('M','hand');banner('红灯：前面在排队，先看清路口，等左转箭头','#ff5a5a');      /* 开局红灯，ATG 秒后亮箭头（lights() 里） */
+  const A=sc.AR;R.AQ=mkAQ(A.pos-1,ATG+.6);R.AQ.forEach(L=>{L.c=car(C[[3,5,7,2][Math.random()*4|0]]);live.push(L.c)});
+  R.OA=[];if(A.type==='A'){const us=R.BK?R.BK.us:(()=>{for(let u=0;u<200;u+=.05)if(BKP(u)[1]<=OSZ+.3)return u})();R.OAus=us;for(let k=0;k<3;k++){const c=car(C[1+Math.random()*8|0]);live.push(c);R.OA.push({c,u:us-.3-k*7.2,v:0,rel:ATG+.6+k*.9})}}}
+ else if(sc.AR){const A=sc.AR;R.arrow='g';setPedSig('M','hand');
   if(A.type==='A'){setHeads(HEADS,'r');setArrow('g');R.light='r';banner('红灯 + 左转箭头','#2ee66b')}else{setHeads(dirHeads(OPP),'r');setArrow('g',ME);banner('绿灯 + 左转箭头','#2ee66b')}
   R.AQ=mkAQ(A.pos-1,A.pos===5?1:.6);R.AQ.forEach(L=>{L.c=car(C[[3,5,7,2][Math.random()*4|0]]);live.push(L.c)});      /* 你前面排队的左转车 */
   R.OA=[];if(A.type==='A'){const us=R.BK?R.BK.us:(()=>{for(let u=0;u<200;u+=.05)if(BKP(u)[1]<=OSZ+.3)return u})();R.OAus=us;for(let k=0;k<3;k++){const c=car(C[1+Math.random()*8|0]);live.push(c);R.OA.push({c,u:us-.3-k*7.2,v:0,rel:(A.pos===5?1:.6)+k*.9})}}}      /* A：对面左转车也同时转 */
@@ -392,6 +396,8 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
 // ---------- 信号灯：黄灯情况 ----------
 function lights(){const sc=R.sc,t=R.t,f=front(R.u);
  if(sc.AR){const A=sc.AR;
+  if(AM&&!R.armed){if(t<ATG)return;R.armed=true;R.arrow='g';      // 亮箭头：A 红灯 + 箭头；B 绿灯 + 箭头（对面红灯）
+   if(A.type==='A'){setArrow('g');banner('红灯 + 左转箭头','#2ee66b')}else{setHeads(dirHeads(ME),'g');R.light='g';ltDot('g');setArrow('g',ME);R.SD.forEach(s=>s.stop=false);banner('绿灯 + 左转箭头','#2ee66b')}}
   if(A.pos===4&&R.Tay==null&&R.AQ&&R.AQ[2]&&!R.AQ[2].gone&&frontZ(R.AQ[2].u)>SL+5){R.Tay=t;R.T0=t+(A.type==='A'?3:1.5)}      /* 困难：你是第 4 辆。前面第 3 辆车开进路口（车头过停车线约 5 米）时箭头变黄：紧跟着起步的，这时已经到停车线、停不下来，可以跟着过；起步慢、和前车拉开了距离的，要看圆灯——红灯就停在停车线后等绿灯，绿灯就开进路口按绿灯左转 */
   if(R.Tay==null)return;
   if(R.arrow==='g'&&t>=R.Tay){R.arrow='y';R.yD=SL-f[1];R.yV=R.v;setArrow('y',A.type==='A'?null:ME);banner(A.type==='A'?'左转箭头变黄':'左转箭头变黄（圆灯仍是绿灯）','#ffc21a');
