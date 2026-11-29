@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
-/* 首页：先选语言 → 首页（模拟考试 / 单项练习）→ 模拟考试选 G2 或 G → 选容易或困难 → 开始；单项练习是所有项目的列表
+/* 首页：先选语言 → 首页（单项练习 / 模拟考试）→ 模拟考试选 G2 或 G → 选容易或困难 → 开始；单项练习是所有项目的列表
    风格沿用路牌：安省路名牌的绿色做标题，信号灯的黄色做强调 */
 :root{
   --bg:#eef1ee;--card:#ffffff;--ink:#17201b;--mute:#5c6a62;--line:#d3dad5;
@@ -155,15 +155,15 @@ details.route summary{cursor:pointer}
       <span class="tag">ONTARIO · G2 / G</span>
     </header>
     <div class="tiles">
-      <a class="tile big" href="#mock">
-        <span class="k"><span class="zh">模拟考试</span><span class="en">Mock Road Test</span></span>
-        <span class="d"><span class="zh">G2 或 G，按真实路考的顺序一项接一项，全程不提示，最后出成绩单。</span><span class="en">G2 or G. Tasks run back-to-back in road-test order with no hints, then you get a score sheet.</span></span>
-        <span class="arrow"><span class="zh">选择 G2 / G →</span><span class="en">Choose G2 / G →</span></span>
-      </a>
       <a class="tile big" href="#practice">
         <span class="k"><span class="zh">单项练习</span><span class="en">Practice by Skill</span></span>
         <span class="d"><span class="zh">路口、换线、高速、停车、调头等 15 个项目，可以单独反复练，做错当场提示。</span><span class="en">15 skills — intersections, lane changes, highway, parking, turnabouts. Practise any one on its own, with instant feedback.</span></span>
         <span class="arrow"><span class="zh">查看全部项目 →</span><span class="en">See all skills →</span></span>
+      </a>
+      <a class="tile big" href="#mock">
+        <span class="k"><span class="zh">模拟考试</span><span class="en">Mock Road Test</span></span>
+        <span class="d"><span class="zh">G2 或 G，按真实路考的顺序一项接一项，全程不提示，最后出成绩单。</span><span class="en">G2 or G. Tasks run back-to-back in road-test order with no hints, then you get a score sheet.</span></span>
+        <span class="arrow"><span class="zh">选择 G2 / G →</span><span class="en">Choose G2 / G →</span></span>
       </a>
     </div>
     <p class="note"><span class="zh">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</span><span class="en">For practice only. Follow the MTO Driver’s Handbook and your examiner’s instructions.</span></p>
@@ -234,7 +234,7 @@ details.route summary{cursor:pointer}
 <script src="lib/sheet.js?v=1128e"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1129a';
+const V='1129b';
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
  'green-right':{zh:'绿灯右转',en:'Right turn on green',dz:'行人和自行车、对面左转车、黄灯、警车，每次随机组合',de:'Pedestrians, cyclists, oncoming left-turners, amber lights and police cars in random combinations'},
