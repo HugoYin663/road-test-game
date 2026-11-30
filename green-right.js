@@ -42,7 +42,7 @@ const q=pedPos(p,t),z=q[1];                       // 0 无冲突 1 即将进入 
  return 0}
 // 对面左转车
 const LP=40;   // 左转车先从对面车道驶来 40 米（越过它的停车线后停在路口里）
-const EL=(ze)=>{const pts=[[-2.75,5+LP],[-2.75,5]];for(let i=1;i<=24;i++){const f=i/24*Math.PI/2;pts.push([-2.75+9*(1-Math.cos(f)),5-(5-ze)*Math.sin(f)])}pts.push([70,ze]);return pts};
+const EL=(ze)=>{const pts=[[-2.75,5+LP],[-2.75,5]];for(let i=1;i<=24;i++){const f=i/24*Math.PI/2;pts.push([-2.75+9*(1-Math.cos(f)),5-(5-ze)*Math.sin(f)])}pts.push([260,ze]);return pts};      /* 左转车转完以后一直往前开，不凭空消失 */
 let R=null,round=0,playing=false,gt=0,view=1,yawD=0,az=2.4,el=.85,drag=false,lx=0,ly=0;
 const live=[];
 let LASTF={},HIST=[],R0={},MODE='free',DIFF='easy',EX=null;
@@ -55,27 +55,26 @@ function pedSet(nbMax){const P=a=>a[Math.random()*a.length|0],L=[],q=Math.random
  if(Math.random()<.35||!L.length)L.push('3a');return L}
 // 简单（随机驾驶）：什么情况都没有，直接转；模拟考 G2：每个路口一种（行人和自行车／黄灯／警车）；困难：行人、警车、左转车、黄灯里 2–4 种叠在一起
 // 困难（随机驾驶）的 5 种情况：标题下拉菜单可以选（lib/sit.js）
-window.SITDEF={key:'rt_sit_green-right',item:'free|hard',list:['行人','自行车','对面左转车','黄灯','警车'],when:()=>MODE==='free'&&DIFF==='hard'};
-const SITF=[()=>{let L;do L=pedSet().filter(c=>c!=='3a');while(!L.length);return L},()=>['3a'],()=>['4a'],()=>[['5a','5b','5c','5e'][Math.random()*4|0]],()=>[...pedSet(),'E']];
+window.SITDEF={key:'rt_sit_green-right2',item:'free|hard',list:['行人','自行车','黄灯','警车'],      /* 对面左转车并进了黄灯（绿灯时它路权比你低，没难度；变黄时要按自己的位置决定让不让它） */when:()=>MODE==='free'&&DIFF==='hard'};
+const SITF=[()=>{let L;do L=pedSet().filter(c=>c!=='3a');while(!L.length);return L},()=>['3a'],()=>[['5a','5b','5e'][Math.random()*3|0]],()=>Math.random()<.5?[...pedSet(),'E']:['E0']];      /* 黄灯：每次都在你接近停车线时变黄（不出“进了横路才变黄”那种直接能转的）；警车：一半是让完行人再来，一半是你还没进路口就从左边鸣笛开来（要停在停车线后） */
 const sitN=()=>window.SITUI&&typeof SITUI.cur==='number'&&SITDEF.when();
 function pick1(){const hard=MODE==='g'||(MODE==='free'&&DIFF==='hard'),r=Math.random(),P=a=>a[Math.random()*a.length|0];
  if(MODE==='free'&&DIFF==='easy')return['0'];
  if(sitN())return SITF[SITUI.cur]();      // 选定了某一种情况      // 简单：没有过街行人、自行车、警车，也不变黄灯——绿灯直接右转
  if(!hard){if(r<.08)return['6'];if(r<.38)return[P(['5a','5b','5c','5e'])];return pedSet()}
- const n=2+(Math.random()*3|0),K=['P','E','L','Y'].sort(()=>Math.random()-.5).slice(0,n);
+ const n=2+(Math.random()*2|0),K=['P','E','Y'].sort(()=>Math.random()-.5).slice(0,n);
  if(K.includes('E')&&K.includes('Y'))K.splice(K.indexOf(Math.random()<.5?'E':'Y'),1);   // 黄灯局不加警车（变红后就成了红灯右转）
- if(K.includes('E')&&!K.includes('P'))K.push('P');                       // 警车要在你停车等行人时出现
+ const E0=K.includes('E')&&!K.includes('P');      // 没有行人的局：警车早点来，你还没进路口
  const L=[];if(K.includes('P'))L.push(...pedSet());
  if(K.includes('Y'))L.push(K.includes('P')?P(['5a','5b']):P(['5a','5b','5e']));
- if(K.includes('L')&&!K.includes('Y'))L.push('4a');                                          // 黄灯本来就带一辆待转左转车
- if(K.includes('E'))L.push('E');
+ if(K.includes('E'))L.push(E0?'E0':'E');
  return L}
 function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;const d=Math.min(1,Math.max(0,(round-1)/2));
  // 本局关卡：1a 后方直行 1b 后方右转 1c 后方突然跑 2a 对面直行 2b 对面左转 2c 对面突然跑
  if(window.SITUI){SITUI.begin();SITUI.refresh()}const LIST=R0.forceCS?(R0.forceCS==='1d'?['1a','1m']:R0.forceCS.split('+')):pickList();if(!R0.forceCS&&!sitN()&&'123'.includes(LIST[0][0])&&!LIST.some(c=>c==='4a'||c[0]==='5')&&Math.random()<.4)LIST.push('4a');   // 常有对面左转车在路口里等（不抢行）
  const CS=LIST.find(c=>'56'.includes(c[0]))||LIST[0],peds=[];
  if(LIST.includes('3a')){const k='S',o=cyclist(PCOL[Math.random()*5|0]);live.push(o);
-  peds.push({k,o,sg:[{t:0,v:3.8},{t:2.5,v:k==='S'?5.5:4.2}],off:83-(U0-U0N),path:BPATH[k],len:BLEN[k],bike:true})}   // 开局在你前方约 3 米，你很快超过它，它之后在你右边追上来
+  peds.push({k,o,sg:[{t:0,v:3.8},{t:2.5,v:k==='S'?7.5:4.2}],off:83-(U0-U0N),path:BPATH[k],len:BLEN[k],bike:true})}   // 开局在你前方约 3 米，你很快超过它，它之后在你右边追上来
  if(LEADG==null)LEADG=Math.max(0,tArr(U0N)-tArr(U0));
  let TB=5.5+LEADG+Math.random()*3.5,nB=0,spT=null;const allow=v=>!spT&&LASTF.sp!==v;      // 特殊动作（跑起来／中途回头）每局最多一个，也不和上一局相同
  LIST.filter(c=>'12'.includes(c[0])||c==='5e').forEach(CS=>{[-1].forEach(j=>{const k={'1a':'B','1b':'C','1c':'B','1m':'B','1n':'B','2a':'A','2b':'D','2c':'A','5e':'B'}[CS],sudden=CS==='1c'||CS==='2c',Ta=CS==='5e'?9.5+LEADG+Math.random()*.4:k==='B'?(nB?(TB+=2+Math.random()*4):TB):LEADG+(k==='A'?3+Math.random()*5:(k==='D'?5+Math.random()*5:5.5+Math.random()*3.5));   // 时间设得一定会和你的转弯冲突；后面的行人隔 2–6 秒跟上
@@ -106,9 +105,10 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  if(CS[0]==='5'&&CS!=='5e'){let uy=R.u;for(let u=R.u;u<myLen;u+=.05){const w=myPath(u);if(CS==='5a'?w[1]+2.35>=-17.25-(8+R.yD*1.5):CS==='5b'?w[1]>=-17.8:w[1]>-8.5){uy=u;break}}R.uY=uy}   // 变黄的位置
  {const f=flows[1];if(!f.c0){f.c0=f.c;CRU=car(0x101114);const L=polDeco(CRU);L.rd.visible=L.bu.visible=false}const pc=CS!=='6'&&Math.random()<.5;f.c=pc?CRU:f.c0;(pc?f.c0:CRU).position.y=-50}
  MP=pathN;
+ if(LIST.includes('E0')){R.emg='L';R.emgE=true}
  LASTF={sp:spT,E:!!R.emg,cru:!!(lc&&lc.isP),six:CS==='6'};
  gt=0;UEND=UENDG;gUI();flows.forEach(f=>{f.s=null;f.cv=null});setLight('g');setCross('r');$('exl').textContent=EX?(MODE==='g'?'模拟考 G':'模拟考 G2')+' · 第 '+(EX.i+1)+'/'+EX.n+' 个路口':'';mk();$('sp').textContent='0'}
-function cmdUp(m){if(!R)return;if(m==='look'){R.lkHold=false;return}if(m!=='scan'||!R.scHold)return;R.scHold=false}      // 松开“右后观察”：按住时一直回头看右后      // 松开“观察路口”：按住时一直看左边
+function cmdUp(m){if(m==='mir'&&R){R.mHold=false;return}if(!R)return;if(m==='look'){R.lkHold=false;return}if(m!=='scan'||!R.scHold)return;R.scHold=false}      // 松开“右后观察”：按住时一直回头看右后      // 松开“观察路口”：按住时一直看左边
 function mk(){if(true){      // 两个观察键（G2、G 都一样）：正在看的和排着队等着看的观察键都亮着（白框），玩家知道连按的第二下也按上了
   const on=x=>(R.lookT>=0&&(R.lkK===x||(x==='mir'&&R.lkK==='mirC')))||R.lkQ===x||(x==='mir'&&R.lkQ==='mirC'),md=R.mode==='slow'?'turn':R.mode;
   document.querySelectorAll('.b').forEach(b=>{const m=b.dataset.m;b.classList.toggle('on',m==='sig'?!!R.sig:m==='mir'?on('mir'):m==='look'?on('bs'):m===md)});return}
@@ -186,7 +186,7 @@ let LEADG=null;                    // 你（不按按钮）到停车线前约 5 
 function cmd(m){if(!playing||R.over||R.po||(R.u>=ce+1&&m!=='mir'))return;      // 转完弯以后只剩“中镜”可以按
  if(m==='scan'){if(R.lookT>=0){R.lookT=-1;R.pit=0;R.tgt=null;R.seen=0;R.back=0;R.lkOn=false;R.lkK=null}R.lkQ=null;if(GSTD())mk();R.scT=0;yawD=0;R.lastScan=R.t;R.scQ=R.u>=uS-3;R.scHold=true;R.scRel=null;return}      // 随时可以看路口（会打断右后观察）      // 离停车线还远：左-右-左；已到停车线附近或过线：只看一眼左边
  if(m==='sig'){R.sig=!R.sig;if(R.sig&&R.sigU==null)R.sigU=R.u;$('sg').style.display=R.sig?'block':'none';if(R.sig)tick(true);mk();return}
- if(m==='look'||m==='mir'){if(m==='look')R.lkHold=true;const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');      // G2、G 都是两个键：“中、侧镜”看中镜＋右镜（转完弯后只看中镜）；“盲点”直接回头看右后盲点
+ if(m==='look'||m==='mir'){if(m==='look')R.lkHold=true;else R.mHold=true;const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');      // G2、G 都是两个键：“中、侧镜”看中镜＋右镜（转完弯后只看中镜）；“盲点”直接回头看右后盲点
   if(R.lookT>=0){if(K!=='all'&&K!==R.lkK){R.lkQ=K;mk()}return}      // 正在看另一处：记下来，看完这一处马上接着看（连续按两个观察键，第二个不会丢）
   startLook(K);return}
  if(m===R.mode)return;
@@ -219,7 +219,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(lc){if(lc.state==='app'&&R.t>=lc.ta){lc.v=Math.max(.3,vApp(lc.u));lc.u+=lc.v*dt;if(lc.u>=LP-.05){lc.u=LP;lc.v=0;lc.state='idle'}}
   if(lc.state==='idle'){if(lc.type==='cut'&&u>=uS-10){lc.d0-=dt;if(lc.d0<0)startLC()}else if(lc.type==='wait'&&!lc.l5&&u>=ce+8)startLC()}
   if(lc.state==='run'){const yl=R.peds.some(p=>{if((p.k!=='A'&&p.k!=='B')||p.wait)return false;const z=pedPos(p,R.t)[1],e=lc.ze;return p.k==='A'?(z>e-2&&z<e+4):(z<e+2&&z>e-4)});   // 只让已经在人行横道上、正走向它车道的行人
-   let vt=lc.type==='cut'||lc.l5?8:5;if(yl&&lc.u<lc.uStop)vt=Math.min(vt,Math.sqrt(8*Math.max(0,lc.uStop-lc.u)));
+   let vt=lc.path(lc.u)[0]>12?17.5:lc.type==='cut'||lc.l5?8:5;      /* 转完弯后加速到 60 多 */if(yl&&lc.u<lc.uStop)vt=Math.min(vt,Math.sqrt(8*Math.max(0,lc.uStop-lc.u)));
    lc.v=lc.v>vt?Math.max(vt,lc.v-6*dt):Math.min(vt,lc.v+3*dt);lc.u+=lc.v*dt}
   const q=lc.path(lc.u);place(lc.car,q[0],q[1],q[2]);
   if(lc.type==='cut'&&lc.state==='run'){const a=myPath(u),inZ=p=>p[0]>-10&&p[0]<22&&p[1]>-12&&p[1]<10;if(inZ(a)&&inZ(q)&&Math.hypot(a[0]-q[0],a[1]-q[1])<7)ev('cut')}}
@@ -256,7 +256,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   if(R.pastY&&R.xg&&R.t-R.xgT>2&&v<.05){if(R.cs==='5e')ev('goX');else ev('blockX','blockX2');R.xw=(R.xw||0)+dt;if(R.xw>1){finish();return}}   // 横向已经放行、直行车开始走，你走不了了：结束
   {const X=R.peds.filter(p=>p.k==='X');const B=X.filter(p=>p.det);if(R.pastY&&v<.05&&B.length&&B.every(p=>p.passed)){R.xd=(R.xd||0)+dt;if(R.xd>1.5){finish();return}}}   // 被挡的行人绕过你的车之后，结束
   R.wasB=behind()}
- if(R.emg&&!R.pol&&R.sT>1.2&&R.yT<0&&!R.fl&&R.peds.every(p=>pedZone(p,R.t+3)===0)){R.pol=makePolice(R.emg);R.emgOn=true}      // 你停车等行人时，警车鸣笛开过来
+ if(R.emg&&!R.pol&&!R.emgE&&R.sT>1.2&&R.yT<0&&!R.fl&&R.peds.every(p=>pedZone(p,R.t+3)===0)){R.pol=makePolice(R.emg);R.emgOn=true}
+ if(R.emgE&&!R.pol&&u>=uS-45){R.pol=makePolice('L');R.emgOn=true}      // 没有行人的警车局：你离停车线约 45 米时，警车从左边鸣笛开来——停在停车线后让它      // 你停车等行人时，警车鸣笛开过来
  R.polsOld.forEach(P=>{P.u=Math.min(P.u+P.vmax*dt,300)});
  if(R.pol&&R.polPassT==null&&polPassed(R.pol)){R.polPassT=R.t}
  if(R.pol){const P=R.pol,pq=P.pp(P.u),a=myPath(u),dx=a[0]-pq[0],dz=a[1]-pq[1],fw=dx*Math.sin(pq[2])+dz*Math.cos(pq[2]),lat=dx*Math.cos(pq[2])-dz*Math.sin(pq[2]);
@@ -274,17 +275,17 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  R.peds.forEach(p=>{if(p.hit||!p.o.visible||p.hide)return;const c=pedPos(p,R.t),a=myPath(u),dx=c[0]-a[0],dz=c[1]+(p.oz||0)-a[1],fw=dx*Math.sin(a[2])+dz*Math.cos(a[2]),lat=dx*Math.cos(a[2])-dz*Math.sin(a[2]);
   if(Math.abs(fw)<2.45&&Math.abs(lat)<(p.bike?1.1:1.0)&&v>.4){p.hit=true;p.dd=pedD(p,R.t);p.sg=[{t:0,v:0}];if(p.bike){const h=R.ev.findIndex(e=>e.key==='hook'),tk=(h>=0?R.ev[h].tk==='hookB':R.chk)?'hitBB':'hitBA';if(h>=0)R.ev.splice(h,1);ev('hitB',tk)}else ev('hitP');R.mode=m='stop';R.stopA=7;R.stopT=u+v*v/14;R.hitT=R.t;mk()}});   // 撞到行人或自行车：倒地，你的车急停
  if(R.hitT!=null&&R.t-R.hitT>3){finish();return}
- if(R.lane==null&&(u<0?[6.25,-110+u,0]:pathN(u))[1]>=-36){const bike=R.peds.some(p=>p.bike&&!p.hit);R.lane=bike&&(R.lookT>=0||(R.lastLook!=null&&R.t-R.lastLook<5)||(R.lastMir!=null&&R.t-R.lastMir<5))?'K':'N';MP=R.lane==='K'?pathK:pathN;R.laneT=R.t}
+ if(R.lane==null&&(u<0?[6.25,-110+u,0]:pathN(u))[1]>=-36){const bike=R.peds.some(p=>p.bike&&!p.hit);R.lane=bike?'K':'N';      /* 有自行车：不占用虚线转弯（停车也停在虚线左边）；没有自行车才借一点虚线转小弯 */MP=R.lane==='K'?pathK:pathN;R.laneT=R.t}
  {const a=myPath(u),fx=a[0]+2.35*Math.sin(a[2]);if(R.lane&&!R.llc&&fx>=11.5&&a[1]>-12){R.llc=true;if(GSTD()&&R.lastScan==null&&!R.polE)ev('gScan');if(R.light==='green'&&!(R.lastLook>=R.laneT)&&!R.ev.some(e=>e.key==='noLook2'))ev('noLastLook')}}   // 车头进入右侧人行横道前，要做过最后一次右后观察
  if(!R.sigChk&&u>=cs+6){R.sigChk=true;if(!R.sig)ev('sig');else if(R.sigU>uS-15)ev('sig','sigL')}
  if(R.sig&&u>ce+2){R.sig=false;$('sg').style.display='none';mk()}
- if(R.lookT>=0){R.lookT+=dt*1.4*LOOKK*(R.lookT<1?MSLOW:1);const lt=R.lookT,qq=myPath(u),k9=Math.min(1,dt*12);
+ if(R.lookT>=0){R.lookT+=dt*1.4*LOOKK*(R.lookT<1?MSLOW:1);if(R.mHold&&!R.lkQ){if(R.lkK==='mir'&&R.lookT>.95)R.lookT=.95;if(R.lkK==='mirC'&&R.lookT>.45)R.lookT=.45}      /* 按住“中、侧镜”：头停在中镜和右镜之间，两面都看得到 */const lt=R.lookT,qq=myPath(u),k9=Math.min(1,dt*12);
   const K=R.lkK||'all',E=K==='mirC'?.5:K==='mir'?1:0;
   if(K==='mir'&&lt>=.5&&!R.chk){R.chk=true;R.chkT=R.t}if(K==='mir'&&lt>=.5&&!GSTD()&&!R.mirLk){R.mirLk=true;R.lastLook=R.t}      /* G2：看镜子也算做过右后观察（G2 不分镜子和盲点） */      // 右镜里能看到自行车道
   if(E&&lt>=E&&K==='mir'&&R.lkQ==='bs'){R.lkK='bs';R.lkQ=null;mk()}      // 镜子看完、后面排着盲点：不转回来，接着从右镜再多转一点看盲点（和 G2 一个键的连贯动作一样）
   else if(E&&lt>=E){R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(lt-E>.35)endLook()}      // 只看镜子：看完转回正前方
   else if(lt<.5){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}              // 1 看中镜
-  else if(lt<1){R.yaw+=(MRYAW-R.yaw)*k9;R.pit+=(MRPIT-R.pit)*k9}           // 2 看右镜
+  else if(lt<1){const hm=R.mHold&&lt>=.9;R.yaw+=((hm?(MRYAW+MYAW)/2:MRYAW)-R.yaw)*k9;R.pit+=((hm?(MRPIT+MPIT)/2:MRPIT)-R.pit)*k9}           // 2 看右镜
   else{const l3=lt-1;if(!R.chk){R.chk=true;R.chkT=R.t}if(!R.lkOn){R.lkOn=true;R.lastLook=R.t}R.pit+=(0-R.pit)*k9;                // 3 回头看右后盲区
    if(!R.tgt||!R.tgt.o.visible)R.tgt=pickTgt(qq);
    let want=2.25;R.lookD=14;if(R.tgt){const a=pedPos(R.tgt,R.t),dx=a[0]-qq[0],dz=a[1]-qq[1];want=Math.max(1.5,Math.min(2.35,normA(Math.atan2(dx,dz)-qq[2])));R.lookD=Math.max(3,Math.hypot(dx,dz))}

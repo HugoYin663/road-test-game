@@ -139,7 +139,7 @@ function hitBox(x0,z0,x1,z1,xa,xb,za,zb){let t0=0,t1=1;const dx=x1-x0,dz=z1-z0;
 // ---------- 操作 ----------
 function cmd(m){if(!playing||R.over||R.crash||(R.u>=ce+1&&m!=='mir'))return;      // 转完弯以后只剩“中镜”可以按
  if(m==='sig'){R.sig=!R.sig;$('sg').style.display=R.sig?'block':'none';if(R.sig){tick(true);if(R.sigU==null)R.sigU=R.u}mk();return}
- if(m==='look'||m==='mir'){if(m==='look')R.lkHold=true;const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');if(R.lookT>=0){if(K!==R.lkK){R.lkQ=K;mk()}return}startLook(K);return}
+ if(m==='look'||m==='mir'){if(m==='look')R.lkHold=true;else R.mHold=true;const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');if(R.lookT>=0){if(K!==R.lkK){R.lkQ=K;mk()}return}startLook(K);return}
   if(m==='scan'){R.lookT=-1;R.pit=0;R.lkK=null;R.lkQ=null;mk();R.scT=0;R.scRel=null;yawD=0;R.scQ=R.u>=uS-3;R.scHold=true;R.scUp=null;return}      // 随时可以重新看路口（会打断正在做的右后观察）
  if(m===R.mode)return;
  if(m==='stop'){const dA=uS-R.u;if(R.u<uS-.2&&dA>R.v*R.v/(2*AB)+.2){R.stopT=uS;R.stopA=Math.max(AB,R.v*R.v/(2*Math.max(.1,dA)))}else{R.stopA=7;R.stopT=R.u+R.v*R.v/14}}
@@ -150,7 +150,7 @@ function cmd(m){if(!playing||R.over||R.crash||(R.u>=ce+1&&m!=='mir'))return;    
  R.mode=m;mk()}
 function pickTgt(){return null}
 // 松开“观察路口”：按住的时候一直看左边，松开就转回前方
-function cmdUp(m){if(m==='look'&&R){R.lkHold=false;return}if(m!=='scan'||!R||!R.scHold)return;R.scHold=false;R.scUp=R.scT}
+function cmdUp(m){if(m==='mir'&&R){R.mHold=false;return}if(m==='look'&&R){R.lkHold=false;return}if(m!=='scan'||!R||!R.scHold)return;R.scHold=false;R.scUp=R.scT}
 // ---------- 每一帧 ----------
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.mode;
  if(R.flQ&&R.flQ.length&&R.t>=R.flQ[0].t)flash(R.flQ.shift().s);
@@ -221,12 +221,12 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   else{const tg=sT<.55?-1.1:sT<1.25?.9:sT<1.8?-1.1:0;HTURN(R,tg,dt);if(sT>2.2&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0}}
   if(sT>.3&&R.scT>=0){R.lastScan=R.t;R.scanFront=Math.max(R.scanFront==null?-99:R.scanFront,f[1]);if(see(-40,-2.75)&&see(-40,-6.25))R.scanClear=true}}
  // 右后观察：中镜→右镜→右后盲区
- if(R.lookT>=0){R.lookT+=dt*1.4*LOOKK*(R.lookT<1?MSLOW:1);const lt=R.lookT,k9=Math.min(1,dt*12);
+ if(R.lookT>=0){R.lookT+=dt*1.4*LOOKK*(R.lookT<1?MSLOW:1);if(R.mHold&&!R.lkQ){if(R.lkK==='mir'&&R.lookT>.95)R.lookT=.95;if(R.lkK==='mirC'&&R.lookT>.45)R.lookT=.45}      /* 按住“中、侧镜”：头停在中镜和右镜之间，两面都看得到 */const lt=R.lookT,k9=Math.min(1,dt*12);
   const K=R.lkK,E=K==='mirC'?.5:K==='mir'?1:0;
   if(K==='mir'&&lt>=.5&&!GSTD()&&!R.mirLk){R.mirLk=true;R.lastLook=R.t}      /* G2：看镜子也算做过右后观察（G2 不分镜子和盲点） */
   if(E&&lt>=E&&K==='mir'&&R.lkQ==='bs'){R.lkK='bs';R.lkQ=null;mk()}      // 镜子看完、排着盲点：不转回来，接着多转一点看盲点
   else if(E&&lt>=E){R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(lt-E>.35)endLook()}      // 只看镜子：看完转回正前方
-  else if(lt<.5){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(lt<1){R.yaw+=(MRYAW-R.yaw)*k9;R.pit+=(MRPIT-R.pit)*k9}
+  else if(lt<.5){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(lt<1){const hm=R.mHold&&lt>=.9;R.yaw+=((hm?(MRYAW+MYAW)/2:MRYAW)-R.yaw)*k9;R.pit+=((hm?(MRPIT+MPIT)/2:MRPIT)-R.pit)*k9}
   else{R.lastLook=R.t;R.pit+=(0-R.pit)*k9;      // 盲点：转到约 129°，按住就一直看着
    if(R.lkHold&&lt>1.9)R.lookT=1.9;
    if(lt>=2&&(R.lkQ==='mir'||R.lkQ==='mirC'))startLook(R.lkQ);      // 盲点看完、排着镜子：直接转到中镜、右镜
