@@ -56,7 +56,7 @@ const pedPos=(p,t)=>{const q=p.path(Math.min(p.off+pedD(p,t),Math.min(p.len,p.pa
 // 0 让行人和车流：左右两边各来一个过街行人，让完还要等左边直行车流的空档
 // 1 让对面左转车：你停下时横向刚变红灯，对面开始放左转（两种灯型随机），只有 1 辆，让它转完你就可以红灯右转
 // 2 红灯变绿：同上，但对面 3 辆左转车，让完恰好变成本方圆灯绿灯——按绿灯右转处理，注意右后方有没有过街行人
-// 3 右侧左转车：你到路口时，右边横路的车正在左转（左转箭头）——它们和你的路线不交叉，但红灯右转必须先停稳（不停车直接不合格）；转完后横向直行车流放行，要让左边的车流和远处过来的行人
+// 3 右侧左转车：你到路口时，右边横路的车正在左转（左转箭头）——它们和你的路线不交叉，但红灯右转必须先停稳（不停车直接不合格）；转完后横向直行车流放行，要让左边的车流
 window.SITDEF={key:'rt_sit_red-right',get item(){return (window.LIC||'g2')+'|hard'},list:['让行人和车流','让对面左转车','红灯变绿','右侧左转车'],when:()=>DIFF==='hard'&&!window.MOCK};
 const sitN=()=>window.SITUI&&typeof SITUI.cur==='number'&&SITDEF.when();
 const rlb=t=>{const u=1-t,P=[[9,2.75],[-1,2.75],[-2.75,-1],[-2.75,-11]];return[0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k])};
@@ -71,7 +71,7 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  TR.list.forEach(s=>live.push(s.c));
  const peds=[],P=a=>a[Math.random()*a.length|0];
  // 行人：0–2 个，从左边或右边走来，大约在车流变少、你想走的时候正好走到你车头前
- const np=SIT==null?(hard?2:0):SIT===0?2:SIT===3?1:0;for(let i=0;i<np;i++){const fromL=SIT===0?i===0:SIT===3?true:Math.random()<.6,v=1.25+Math.random()*.3,o=ped(PCOL[Math.random()*5|0]);live.push(o);
+ const np=SIT==null?(hard?2:0):SIT===0?2:0;      /* 情况 3：右边左转车转完、横向直行车流放行，不再加过街行人 */for(let i=0;i<np;i++){const fromL=SIT===0?i===0:SIT===3?true:Math.random()<.6,v=1.25+Math.random()*.3,o=ped(PCOL[Math.random()*5|0]);live.push(o);
   const pts=fromL?[[-30,-13.8+i*.5],[13.25,-13.8+i*.5],[13.25,-60]]:[[13.25,-40],[13.25,-13.6-i*.5],[-30,-13.6-i*.5]];
   const pp={k:'X',o,path:path(pts),len:120,sg:[{t:0,v}],off:0},tMeet=LEADR+(SIT===0?3.5+i*3+Math.random():SIT===3?11+Math.random()*2:hard?6+i*1.5+Math.random()*1.5:cyc?5+Math.random()*(TR.Tc-9):TR.Tg+Math.random()*2.5);      // 走到你车头前（x≈6.5）的时间
   let dTo=0;for(let d=0;d<120;d+=.2){const q=pp.path(d);if(Math.abs(q[1]+13.7)<.8&&Math.abs(q[0]-6.5)<.25){dTo=d;break}}pp.off=Math.max(0,dTo-v*tMeet);peds.push(pp)}
@@ -148,7 +148,7 @@ Object.assign(TXT,{
  gWait:["停车等待时没有观察","G 牌路考：在路口停车等待（让行人、等左转车等）时，不能一直盯着一个地方，要继续观察路口、镜子和盲点（按“观察路口”“中、侧镜”或“盲点”），情况随时会变。"],
  gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中镜”），了解后面的车有没有跟上来、距离多远。"]});
 function gUI(){const bm=$('bm');if(!bm||!R)return;const af=R.u>=ce-6;if(bm.dataset.af===(af?'1':'0'))return;bm.dataset.af=af?1:0;bm.innerHTML=af?'中镜<small>Mirror</small>':'中、侧镜<small>Mirrors</small>'}      // 右后观察类的提示晚 2.5 秒再闪，不打扰正在转弯的玩家
-function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noLastLook','noLook2'].includes(tk||key))return;      /* G2：转弯不查镜子、盲点观察（没让行人、切自行车道照样是严重错误） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else flash(TT(t[0]))}
+function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noLastLook','noLook2','noScan','noCreep','noRR'].includes(tk||key))return;      /* G2：转弯不查观察路口、镜子、盲点（不扣分就不提示；真有冲突没让，照样判没有让行）（没让行人、切自行车道照样是严重错误） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else flash(TT(t[0]))}
 // 线段（视线）是否穿过一个长方形（SUV 的车身）
 function hitBox(x0,z0,x1,z1,xa,xb,za,zb){let t0=0,t1=1;const dx=x1-x0,dz=z1-z0;
  for(const [p,d,lo,hi] of [[x0,dx,xa,xb],[z0,dz,za,zb]]){if(Math.abs(d)<1e-9){if(p<lo||p>hi)return false}else{let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return false}}return true}

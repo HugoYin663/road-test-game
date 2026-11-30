@@ -212,7 +212,7 @@ Object.assign(TXT,{
  gBlindA:["接近路口时没有看左盲点","G 牌路考：接近路口准备左转时，除了看镜子，还要转头看左后盲点（按“盲点”），镜子看不到的车就在那里。和后视镜是两个分开的扣分项。"],
  gWait:["停车等待时没有观察","G 牌路考：在路口里停车等候时，不能一直盯着一个地方，要继续观察路口、镜子和盲点（按“观察路口”“中、侧镜”或“盲点”），情况随时会变。"],
  gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中、侧镜”），了解后面的车有没有跟上来、距离多远。"]});
-function ev(key,tk){if(R.ev.some(e=>e.key===key))return;const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});flash(TT(t[0]))}
+function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noScanL'].includes(tk||key))return;      /* G2：转弯不查观察路口（不扣分就不提示；真有冲突没让，照样判没有让行） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});flash(TT(t[0]))}
 // ---------- 冲突判断 ----------
 // 你从现在开始一直开，车尾离开某条对面车道要多久
 function tClear(L){let u=R.u,v=R.v,t=0;while(t<12){const a=myPath(u);if(a[0]-2.35*Math.sin(a[2])<L-1.9)return t;const vt=vGo(u);v=Math.min(vt,v+2.5*.05);u+=v*.05;t+=.05}return t}
