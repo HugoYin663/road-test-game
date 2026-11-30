@@ -67,7 +67,8 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  const SIT=hard&&!window.MOCK?(sitN()?SITUI.cur:Math.random()*4|0):null;      // 模拟考的困难还是原来的全部叠加
  const cyc=hard&&(SIT==null||SIT===1||SIT===2);      // 变灯：情况 1、2 和模拟考
  const TR=makeTraffic(cyc,hard,SIT===1||SIT===2?-.5:null);      // 情况 1、2：你停下的时候横向刚变红灯
- if(SIT===3){TR.list.forEach(c=>c.tc+=6);TR.Tg+=6}      // 情况 3：横向直行车流晚一点来（先放右边的左转车）TR.list.forEach(s=>live.push(s.c));
+ if(SIT===3){TR.list.forEach(c=>c.tc+=6);TR.Tg+=6}      // 情况 3：横向直行车流晚一点来（先放右边的左转车）
+ TR.list.forEach(s=>live.push(s.c));
  const peds=[],P=a=>a[Math.random()*a.length|0];
  // 行人：0–2 个，从左边或右边走来，大约在车流变少、你想走的时候正好走到你车头前
  const np=SIT==null?(hard?2:0):SIT===0?2:SIT===3?1:0;for(let i=0;i<np;i++){const fromL=SIT===0?i===0:SIT===3?true:Math.random()<.6,v=1.25+Math.random()*.3,o=ped(PCOL[Math.random()*5|0]);live.push(o);
