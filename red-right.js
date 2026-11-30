@@ -52,7 +52,7 @@ function makeTraffic(cyc,hard){const L=[],v0=()=>15.3+Math.random()*1.9;let t=-2
 const pedD=(p,t)=>{if(p.dd!=null)return p.dd;let d=0;const g=p.sg;for(let i=0;i<g.length;i++){const a=g[i].t,b=i+1<g.length?g[i+1].t:1e9;if(t<=a)break;d+=g[i].v*(Math.min(t,b)-a)}return d};
 const pedSeg=(p,t)=>{let c=p.sg[0];for(const g of p.sg)if(t>=g.t)c=g;return c};
 const pedPos=(p,t)=>{const q=p.path(Math.min(p.off+pedD(p,t),Math.min(p.len,p.path.len)-.06));return[q[0]+(p.ox||0),q[1]+(p.oz||0),q[2]]};      // 包括绕车时的偏移
-function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;UEND=GSTD()?UENDG:UEND0;parkAll();
+function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;UEND=UENDG;parkAll();
  const hard=DIFF==='hard',easy=!hard,cyc=hard;      // 简单：横路车很少，没有行人、自行车，也不变灯，停稳看清就能转；困难：每次都变灯，情况全部叠加
  const TR=makeTraffic(cyc,hard);TR.list.forEach(s=>live.push(s.c));
  const peds=[],P=a=>a[Math.random()*a.length|0];
@@ -156,7 +156,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(R.flQ&&R.flQ.length&&R.t>=R.flQ[0].t)flash(R.flQ.shift().s);
  if(m==='drive'){const vt=vDrive(u);v=v>vt?Math.max(vt,v-4*dt):Math.min(vt,v+2*dt)}    // 不停车的话会慢慢滑过停车线
  else if(m==='stop'){const dS=R.stopT-u;if(dS>.05)v=Math.min(v,Math.sqrt(2*R.stopA*dS));else v=0}
-  else if(m==='turn'){const fz0=front(u)[1],cr=fz0<-13&&!R.goN;const vt=cr?1.3:4.2+2.8*ss(ce-6,ce+14,u)+(GSTD()?9.7*ss(ce+6,ce+70,u):0);      /* G 牌：转完弯后正常加速到 60 左右 */v=Math.min(vt,v+(cr?1.5:2.2)*dt)}      // 车头进横向道路之前慢慢往前挪（creep），随时可以按停车
+  else if(m==='turn'){const fz0=front(u)[1],cr=fz0<-13&&!R.goN;const vt=cr?1.3:4.2+2.8*ss(ce-6,ce+14,u)+9.7*ss(ce+6,ce+70,u);      /* 转完弯后正常加速到 60 左右（G2、G 都是） */v=Math.min(vt,v+(cr?1.5:2.2)*dt)}      // 车头进横向道路之前慢慢往前挪（creep），随时可以按停车
  if(v<.05&&m==='stop'){v=0;R.stT+=dt;if(R.stopAt==null||R.stT<dt*1.5)R.stopAt=R.t;if(!R.full&&front(u)[1]<-11.5){R.full=true;R.fullT=R.t;const fz=front(u)[1];if(fz>=-15.1)ev('stopXw');else if(fz>-17)ev('stopOver')}}      // 第一次完全停车：停在哪里都算停了，但停过线、停在人行横道上要扣分else R.stT=0;      // 车头在停车线后完全停住
  u+=v*dt;R.v=v;R.u=u;
  const a=myPath(u),f=front(u);

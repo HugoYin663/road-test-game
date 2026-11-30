@@ -11,7 +11,7 @@ const bzK=t=>{const u=1-t,P=[[6.25,-16.5],[6.25,-8],[9,-6.25],[17,-6.25]];return
 const pathK=path([[6.25,-110],[6.25,-16.5],...Array.from({length:40},(_,i)=>bzK((i+1)/40)),[260,-6.25]]);let MP=pathN;
 const myPath=u=>u<0?[6.25,-110+u,0]:MP(u);      // u<0：起点再往后的直路（现在从更远的地方开过来）      // 平时走原路线（在虚线末端借用一点虚线转弯）；事先发现了右后方的自行车，就换成不碰虚线的路线
 let cs=0,ce=0;for(let i=1;i<=41;i++){ce+=Math.hypot(myPts[i][0]-myPts[i-1][0],myPts[i][1]-myPts[i-1][1]);if(i===1)cs=ce}
-const vOf=u=>7+4*(1-ss(cs-48,cs-30,u))-2.8*ss(cs-18,cs+6,u)+2.8*ss(ce-6,ce+14,u)+(GSTD()?9.7*ss(ce+6,ce+70,u):0);      // G 牌：转完弯后正常加速到 60 左右（转完要在加速到车流速度之前看中镜）      // 远处约 40 km/h，离停车线约 45 米开始慢下来
+const vOf=u=>7+4*(1-ss(cs-48,cs-30,u))-2.8*ss(cs-18,cs+6,u)+2.8*ss(ce-6,ce+14,u)+9.7*ss(ce+6,ce+70,u);      // 转完弯后正常加速到 60 左右（G2、G 都是；G 牌转完要在加速到车流速度之前看中镜）      // 远处约 40 km/h，离停车线约 45 米开始慢下来
 // ================= 游戏逻辑（第一步）=================
 const AB=5,U0=60,U0N=-18,UEND0=ce+44,UENDG=ce+88;let UEND=UEND0;      // G 牌：转完弯后多开一段（约 6–7 秒），加速到 60，留出看中镜的时间
       // U0N：现在从更远的地方开过来（离停车线约 110 米），场景里的行人等时间往后推 LEADG 秒      // 转完弯以后再往前开 30 米（经过路边的广告牌）
@@ -107,7 +107,7 @@ function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round
  {const f=flows[1];if(!f.c0){f.c0=f.c;CRU=car(0x101114);const L=polDeco(CRU);L.rd.visible=L.bu.visible=false}const pc=CS!=='6'&&Math.random()<.5;f.c=pc?CRU:f.c0;(pc?f.c0:CRU).position.y=-50}
  MP=pathN;
  LASTF={sp:spT,E:!!R.emg,cru:!!(lc&&lc.isP),six:CS==='6'};
- gt=0;UEND=GSTD()?UENDG:UEND0;gUI();flows.forEach(f=>{f.s=null;f.cv=null});setLight('g');setCross('r');$('exl').textContent=EX?(MODE==='g'?'模拟考 G':'模拟考 G2')+' · 第 '+(EX.i+1)+'/'+EX.n+' 个路口':'';mk();$('sp').textContent='0'}
+ gt=0;UEND=UENDG;gUI();flows.forEach(f=>{f.s=null;f.cv=null});setLight('g');setCross('r');$('exl').textContent=EX?(MODE==='g'?'模拟考 G':'模拟考 G2')+' · 第 '+(EX.i+1)+'/'+EX.n+' 个路口':'';mk();$('sp').textContent='0'}
 function cmdUp(m){if(!R)return;if(m==='look'){R.lkHold=false;return}if(m!=='scan'||!R.scHold)return;R.scHold=false}      // 松开“右后观察”：按住时一直回头看右后      // 松开“观察路口”：按住时一直看左边
 function mk(){if(true){      // 两个观察键（G2、G 都一样）：正在看的和排着队等着看的观察键都亮着（白框），玩家知道连按的第二下也按上了
   const on=x=>(R.lookT>=0&&(R.lkK===x||(x==='mir'&&R.lkK==='mirC')))||R.lkQ===x||(x==='mir'&&R.lkQ==='mirC'),md=R.mode==='slow'?'turn':R.mode;
