@@ -31,12 +31,12 @@ function parkAll(){SUV.visible=SUV2.visible=true;[SUV,SUV2].forEach(c=>c.userDat
 const bgFlows=[0,70,140].map((o,i)=>({c:car(C[[2,7,4][i]]),p:path([[150,6.25],[-150,6.25]]),off:o,v:16.5}));
 // ---------- 横向直行车（从左往右，两条车道：内道 z=-2.75，外道/右道 z=-6.25）----------
 // sched：每辆车经过路口中线（x=0）的时间；先是连续的车流，然后出现空档
-function makeTraffic(cyc,hard){const L=[],v0=()=>15.3+Math.random()*1.9;let t=-2;      /* 限速 60：55–62 km/h */
+function makeTraffic(cyc,hard,TcF){const L=[],v0=()=>15.3+Math.random()*1.9;let t=-2;      /* 限速 60：55–62 km/h */
  if(DIFF==='easy'){const Tg=3+Math.random()*3;      // 简单：横路车很少——开头过去 1–2 辆，之后空档 20 多秒，再来一两辆
   for(let k=0,n=1+(Math.random()*2|0);k<n;k++){t+=2+Math.random()*2.5;L.push({lane:Math.random()<.55?-6.25:-2.75,tc:t,v:v0()})}
   t=Math.max(t,Tg)+22+Math.random()*4;for(let k=0;k<2;k++){t+=3+Math.random()*3;L.push({lane:Math.random()<.5?-6.25:-2.75,tc:t,v:v0()})}
   return{list:L.map(s=>Object.assign(s,{c:car(C[1+Math.random()*8|0]),x:-s.v*s.tc,cv:s.v})),Tg,gap:22,leftOnly:false}}
- if(cyc){const Tc=12+Math.random()*4,run=hard||Math.random()<.5;      // 变灯：Tc 时横向变黄灯；车流一直很密，没有空档
+ if(cyc){const Tc=TcF!=null?TcF:12+Math.random()*4,run=TcF==null&&(hard||Math.random()<.5);      // 变灯：Tc 时横向变黄灯；车流一直很密，没有空档
   while(t<Tc+16){t+=1.4+Math.random()*1.3;L.push({lane:Math.random()<.55?-6.25:-2.75,tc:t,v:v0()})}
   const K=L.filter(s=>{const x=s.v*(Tc-s.tc);return !(x>-19.6-s.v*s.v/7-4&&x<12)});      // 黄灯时离停车线太近、停不下来的车先去掉
   if(run){const v=13+Math.random(),x=-21.6-Math.random()*3;K.push({lane:Math.random()<.5?-6.25:-2.75,tc:Tc-x/v,v,run:true})}   // 抢黄灯的车：黄灯时离停车线只有几米，冲过去
@@ -52,34 +52,49 @@ function makeTraffic(cyc,hard){const L=[],v0=()=>15.3+Math.random()*1.9;let t=-2
 const pedD=(p,t)=>{if(p.dd!=null)return p.dd;let d=0;const g=p.sg;for(let i=0;i<g.length;i++){const a=g[i].t,b=i+1<g.length?g[i+1].t:1e9;if(t<=a)break;d+=g[i].v*(Math.min(t,b)-a)}return d};
 const pedSeg=(p,t)=>{let c=p.sg[0];for(const g of p.sg)if(t>=g.t)c=g;return c};
 const pedPos=(p,t)=>{const q=p.path(Math.min(p.off+pedD(p,t),Math.min(p.len,p.path.len)-.06));return[q[0]+(p.ox||0),q[1]+(p.oz||0),q[2]]};      // 包括绕车时的偏移
+// 困难分 4 种情况轮流练（点标题切换），都练过后随机出：
+// 0 让行人和车流：左右两边各来一个过街行人，让完还要等左边直行车流的空档
+// 1 让对面左转车：你停下时横向刚变红灯，对面开始放左转（两种灯型随机），只有 1 辆，让它转完你就可以红灯右转
+// 2 红灯变绿：同上，但对面 3 辆左转车，让完恰好变成本方圆灯绿灯——按绿灯右转处理，注意右后方有没有过街行人
+// 3 右侧左转车：你到路口时，右边横路的车正在左转（左转箭头）——它们和你的路线不交叉，但红灯右转必须先停稳（不停车直接不合格）；转完后横向直行车流放行，要让左边的车流和远处过来的行人
+window.SITDEF={key:'rt_sit_red-right',get item(){return (window.LIC||'g2')+'|hard'},list:['让行人和车流','让对面左转车','红灯变绿','右侧左转车'],when:()=>DIFF==='hard'&&!window.MOCK};
+const sitN=()=>window.SITUI&&typeof SITUI.cur==='number'&&SITDEF.when();
+const rlb=t=>{const u=1-t,P=[[9,2.75],[-1,2.75],[-2.75,-1],[-2.75,-11]];return[0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k])};
+const RLP=path([[95,2.75],...Array.from({length:31},(_,i)=>rlb(i/30)),[-2.75,-170]]);      // 右边横路的车左转（往南开进对面车道），不经过你的转弯路线
 function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;UEND=UENDG;parkAll();
- const hard=DIFF==='hard',easy=!hard,cyc=hard;      // 简单：横路车很少，没有行人、自行车，也不变灯，停稳看清就能转；困难：每次都变灯，情况全部叠加
- const TR=makeTraffic(cyc,hard);TR.list.forEach(s=>live.push(s.c));
+ const hard=DIFF==='hard',easy=!hard;
+ if(window.SITUI&&hard){SITUI.begin();SITUI.refresh()}
+ const SIT=hard&&!window.MOCK?(sitN()?SITUI.cur:Math.random()*4|0):null;      // 模拟考的困难还是原来的全部叠加
+ const cyc=hard&&(SIT==null||SIT===1||SIT===2);      // 变灯：情况 1、2 和模拟考
+ const TR=makeTraffic(cyc,hard,SIT===1||SIT===2?-.5:null);      // 情况 1、2：你停下的时候横向刚变红灯
+ if(SIT===3){TR.list.forEach(c=>c.tc+=6);TR.Tg+=6}      // 情况 3：横向直行车流晚一点来（先放右边的左转车）TR.list.forEach(s=>live.push(s.c));
  const peds=[],P=a=>a[Math.random()*a.length|0];
  // 行人：0–2 个，从左边或右边走来，大约在车流变少、你想走的时候正好走到你车头前
- const np=hard?2:0;for(let i=0;i<np;i++){const fromL=Math.random()<.6,v=1.25+Math.random()*.3,o=ped(PCOL[Math.random()*5|0]);live.push(o);
+ const np=SIT==null?(hard?2:0):SIT===0?2:SIT===3?1:0;for(let i=0;i<np;i++){const fromL=SIT===0?i===0:SIT===3?true:Math.random()<.6,v=1.25+Math.random()*.3,o=ped(PCOL[Math.random()*5|0]);live.push(o);
   const pts=fromL?[[-30,-13.8+i*.5],[13.25,-13.8+i*.5],[13.25,-60]]:[[13.25,-40],[13.25,-13.6-i*.5],[-30,-13.6-i*.5]];
-  const pp={k:'X',o,path:path(pts),len:120,sg:[{t:0,v}],off:0},tMeet=LEADR+(hard?6+i*1.5+Math.random()*1.5:cyc?5+Math.random()*(TR.Tc-9):TR.Tg+Math.random()*2.5);      // 走到你车头前（x≈6.5）的时间
+  const pp={k:'X',o,path:path(pts),len:120,sg:[{t:0,v}],off:0},tMeet=LEADR+(SIT===0?3.5+i*3+Math.random():SIT===3?11+Math.random()*2:hard?6+i*1.5+Math.random()*1.5:cyc?5+Math.random()*(TR.Tc-9):TR.Tg+Math.random()*2.5);      // 走到你车头前（x≈6.5）的时间
   let dTo=0;for(let d=0;d<120;d+=.2){const q=pp.path(d);if(Math.abs(q[1]+13.7)<.8&&Math.abs(q[0]-6.5)<.25){dTo=d;break}}pp.off=Math.max(0,dTo-v*tMeet);peds.push(pp)}
  // 自行车：横向自行车道（z=-8.75）里从左边骑过来
- if(hard&&Math.random()<.5){const o=cyclist(PCOL[Math.random()*5|0]);live.push(o);const v=5+Math.random(),tMeet=LEADR+(cyc?4+Math.random()*(TR.Tc-6):TR.Tg+.5+Math.random()*3);
+if(hard&&SIT==null&&Math.random()<.5){const o=cyclist(PCOL[Math.random()*5|0]);live.push(o);const v=5+Math.random(),tMeet=LEADR+(cyc?4+Math.random()*(TR.Tc-6):TR.Tg+.5+Math.random()*3);
   peds.push({k:'K',o,bike:true,path:path([[-150,-8.75],[150,-8.75]]),len:300,sg:[{t:0,v}],off:Math.max(0,150+8-v*tMeet)})}
  // 变灯：右侧路口角上站着一个等着过你要转入那条路的行人（本方绿灯后才走）
  const aP=S=>{const o=ped(PCOL[Math.random()*5|0]);live.push(o);const x=hard?(S?12.9:13.6):13.25;      // 困难：两个人一南一北，错开一点走
   peds.push({k:'A',side:S?'near':'far',o,late:!S&&hard,path:path(S?[[x,-11.2],[x,14],[x,60]]:[[x,11.2],[x,-11.4],[x,-60]]),len:70,sg:[{t:0,v:0}],off:0})};
- if(hard){aP(true);aP(false)}else if(cyc&&Math.random()<.6)aP(Math.random()<.65);
+ if(hard&&SIT==null){aP(true);aP(false)}else if(SIT===2){if(Math.random()<.7)aP(true)}else if(SIT==null&&cyc&&Math.random()<.6)aP(Math.random()<.65);      // 情况 2（红灯变绿）：多半有人从你右后方过街
  TR.list.forEach(c=>{c.tc+=LEADR;c.x=-c.v*c.tc});TR.Tg+=LEADR;if(TR.Tc!=null)TR.Tc+=LEADR;      // 车流、变灯都往后推
- R={t:0,u:U0N,v:11,lead:LEADR,mode:'drive',over:false,peds,TR,ev:[],cyc,sig:false,sigChk:false,lookT:-1,scT:-1,yaw:0,pit:0,full:false,stopAt:null,lastLook:null,lastScan:null,stT:0,hitT:null};
+ R={sit:SIT,t:0,u:U0N,v:11,lead:LEADR,mode:'drive',over:false,peds,TR,ev:[],cyc,sig:false,sigChk:false,lookT:-1,scT:-1,yaw:0,pit:0,full:false,stopAt:null,lastLook:null,lastScan:null,stT:0,hitT:null};
  {const fc=car(C[Math.random()*9|0]);live.push(fc);R.fol={car:fc,u:R.u-16,v:R.v}}
  setHeads(HEADS,'r');setHeads(CHEADS,'g');setArrow('off');banner('红灯右转','#ff5a5a');
  bgFlows.forEach(f=>{f.go=undefined;f.lx=null});
  if(cyc){OC[0].visible=false;
   // 两种变灯：both＝两个方向同时左转箭头（你看到红灯 + 左转箭头，你左边的 SUV 也左转）；lead＝只有对面先放行（圆灯绿灯 + 左转箭头，你看不到，你这边一直是红灯）
-  const kind=Math.random()<.5?'both':'lead',LT=[],n=hard?5:kind==='lead'?(Math.random()<.6?5:4):(Math.random()<.6?4:3),slow=!hard&&kind==='both'&&Math.random()<.4;
-  for(let i=0;i<n;i++){const c=car(C[[2,4,7,3,8][i]]);live.push(c);LT.push({c,u:100.4-6.9*i,v:0,rel:null,hold:false,gone:false,wait:kind==='lead'&&i===3})}      // lead：第 4 辆开进路口里等
+  const kind=Math.random()<.5?'both':'lead',LT=[],n=SIT===1?1:SIT===2?3:hard?5:kind==='lead'?(Math.random()<.6?5:4):(Math.random()<.6?4:3),slow=!hard&&kind==='both'&&Math.random()<.4;
+  for(let i=0;i<n;i++){const c=car(C[[2,4,7,3,8][i]]);live.push(c);LT.push({c,u:100.4-6.9*i,v:0,rel:null,hold:false,gone:false,wait:kind==='lead'&&i===3&&n>3})}      // lead：第 4 辆开进路口里等
   const OL=[];if(kind==='both'){const c3=car(C[5]);live.push(c3);[SUV,SUV2,c3].forEach((c,i)=>OL.push({c,u:100.95-7.45*i,v:0,rel:null,gone:false}))}      // 本方左转：SUV 和后面两辆
   R.cy={Tc:TR.Tc,ph:0,kind,LT,OL,slowK:slow?1+(Math.random()*2|0):9,slowD:5+Math.random()*1.5,MOV:[]}}
  setPedSig('M','hand');setPedSig('X','walk');
+ if(SIT===3){setHeads(CHEADS,'r');setPedSig('X','hand');R.TR.list.forEach(c=>c.stop=true);R.s4rel=LEADR+8.5;      // 横向直行先是红灯（右边横路在放左转）
+  R.RL=[0,1,2,3].map(i=>{const c=car(C[[3,6,2,8][i]]);live.push(c);return{c,ti:LEADR-1.8+i*2.3}})}
  gt=0;mk();$('sp').textContent='0'}
 function setHeads(L,c){L.forEach(lm=>{for(const k of ["r","y","g"])lm[k].m.material=k===c?lm[k].on:lm[k].off})}
 const ME=0,OPP=Math.PI,dirHeads=r=>HEADS.filter(l=>Math.abs(l.rot-r)<.01);      // 本方看到的灯（rot 0）／对面的灯（rot π，你只看到背面）
@@ -162,6 +177,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  const a=myPath(u),f=front(u);
  // 没有完全停车就过了停车线
  if(!R.full&&!R.ns&&R.tG==null&&f[1]>-11.5){R.ns=true;ev('noStop')}
+ if(R.s4rel&&!R.s4go&&R.t>=R.s4rel){R.s4go=true;setHeads(CHEADS,'g');setPedSig('X','walk');R.TR.list.forEach(c=>c.stop=false)}      // 右边的左转车转完，横向直行变绿灯
  if(GSTD()&&!R.gA&&(R.full||f[1]>-11.5)){R.gA=true;if(R.lastMir==null)ev('gMirA');if(R.lastLook==null)ev('gBlindA')}      // G 牌：接近路口（到第一次停稳为止）要看过镜子、看过盲点（两个分开的扣分项）
  if(GSTD()&&u<ce){if(v<.05){if(R.wS==null){R.wS=R.t;R.wOb=false}if(R.lookT>=0||R.scT>=0)R.wOb=true}else if(v>.3&&R.wS!=null){if(R.t-R.wS>2&&!R.wOb)ev('gWait');R.wS=null}}      // G 牌：停车等候超过 2 秒，起步前这段时间里要有观察
  gUI();if(GSTD()&&u>ce&&!R.mcJ&&!R.crash&&(v>=15||u>=UEND)){R.mcJ=true;if(R.lastMirC==null)ev('gMirC')}      // G 牌：转完弯后、加速到车流速度之前要看一眼中镜      // 一直没停就开进了横向道路
@@ -252,7 +268,7 @@ function cycle(dt){const C=R.cy,t=R.t;
  if(C.ph===4&&t>=C.Tc+4){C.ph=5;C.tA=t;C.LT.forEach((L,i)=>L.rel=t+.8+i*.9+(i>=C.slowK?C.slowD:0));
   if(both){setArrow('g');C.OL.forEach((L,i)=>L.rel=t+.8+i*.9);banner('红灯 + 左转箭头','#2ee66b')}      // 两个方向同时左转
   else{setHeads(dirHeads(OPP),'g');setArrow('g',OPP);[[1,1],[2,2.2]].forEach(onc);banner('本方红灯','#ff5a5a')}}      // 对面已经是绿灯 + 左转箭头（你看不到），这里只说你看到的      // 只有对面放行：你这边灯不变，只看得到对面左转车开始转、对面直行车开过来
- if(C.ph===5&&(C.LT[2].u>=98.5||t>C.tA+16)){C.ph=6;C.tY=t;setArrow('y',both?null:OPP);if(both){C.LT.forEach(L=>{if(L.u<99.5&&100.4-L.u>=L.v*L.v/7)L.hold=true});banner('左转箭头变黄','#ffc21a')}}      // 3 辆转过去，箭头变黄；后面能停的停下
+ if(C.ph===5&&(C.LT.length>=3?(C.LT[2].u>=98.5||t>C.tA+16):t>C.tA+15)){C.ph=6;C.tY=t;setArrow('y',both?null:OPP);if(both){C.LT.forEach(L=>{if(L.u<99.5&&100.4-L.u>=L.v*L.v/7)L.hold=true});banner('左转箭头变黄','#ffc21a')}}      // 3 辆转过去，箭头变黄；后面能停的停下
  if(C.ph===6&&t>=C.tY+1.5){C.ph=7;R.tG=t;setArrow('off');setHeads(HEADS,'g');setPedSig('M','walk');banner('绿灯 · 右转让行人','#2ee66b');
   if(both)[[1,1],[2,2.2]].forEach(onc);else[[SUV,2.75,-19.05,0,1.2],[SUV2,2.75,-26.5,0,2.4]].forEach(a=>C.MOV.push({o:a[0],x:a[1],z:a[2],h:a[3],t0:t+a[4],v:0}));
   R.peds.forEach(p=>{if(p.k==='A')p.sg.push({t:t+.7+Math.random()*.8+(p.late?1.5:0),v:1.25+Math.random()*.3})})}
@@ -278,12 +294,14 @@ function finish(){R.over=true;R.sig=false;$('sg').style.display='none';mk();cons
  const turned=R.u>=ce;
  if(!R.ev.length)h=turned?'<h2>驾驶总结</h2><div class="st">★★★</div><p>完全停车、看清左边、找到空档再转，红灯右转处理得很好。</p>':'<h2>驾驶总结</h2><p>你一直没有转弯。红灯右转不是必须的，看不清或没有把握时可以等绿灯；但路考时考官通常希望你在安全的空档里完成右转。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
+ if(window.SITUI&&SITUI.cur!=null&&R.sit!=null){if(typeof SITUI.cur==='number')SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
  o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // ================= 渲染循环 =================
 let last=0,fovH=FOVD;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);const t=R.t;
  R.TR.list.forEach(s=>{place(s.c,s.x,s.lane,Math.PI/2+(s.spin||0));s.c.visible=s.x>-160&&s.x<160});
+ if(R.RL)R.RL.forEach(L=>{const d=86+8*(t-L.ti);L.c.visible=d>0&&d<RLP.len-1;if(d>0){const q=RLP(Math.min(d,RLP.len-1));place(L.c,q[0],q[1],q[2])}});      // 右边横路的左转车
  bgFlows.forEach(f=>{const q=f.p(f.off);place(f.c,q[0],q[1],q[2]+(f.spin||0))});
  R.peds.forEach(p=>{const q=p.path(Math.min(p.off+pedD(p,t),Math.min(p.len,p.path.len)-.06));p.o.visible=true;place(p.o,q[0]+(p.ox||0),q[1]+(p.oz||0),q[2],.1);
   if(p.hit){p.o.rotation.order='YXZ';if(p.bike){p.o.rotation.z=Math.min(1.45,(p.o.rotation.z||0)+.12);p.o.position.y=.15}else{p.o.rotation.x=Math.max(-1.45,(p.o.rotation.x||0)-.12);p.o.position.y=.2}return}
