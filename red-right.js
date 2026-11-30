@@ -185,7 +185,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  // 停在人行横道上
  // 开始转弯（车头进入横向道路）：检查观察和让行
  if(!R.entered&&f[1]>-9.5){R.entered=true;
-  if(R.tG==null&&R.goOK!=null?R.goConf:lConf())ev('yieldL');      // 车头进入横向道路的这一刻，对面左转车正在转或马上开出来：没有让行（车头进横向道路之前停下都算让行）
+  if(R.tG==null&&R.goOK?false:lConf())ev('yieldL');      // 车头进横向道路时，对面左转车还在路口里、没转过你要进的地方，才算抢；它已经转过去了（哪怕你在它转的时候就起步了），不算      // 车头进入横向道路的这一刻，对面左转车正在转或马上开出来：没有让行（车头进横向道路之前停下都算让行）
   if(!(R.lastScan!=null&&R.lastScan>=(R.fullT==null?0:R.fullT)))ev('noScan');
   else if(R.full&&R.tG==null&&!R.scanClear)ev('noCreep');      // 观察时视线真的被挡、看不到左边远处，才算没有挪出来看      // 车头要挪进人行横道约 1 米，才看得清 SUV 后面的远处      // 看过左边，但只是在 SUV 后面看的，没有挪出来看
 }
