@@ -170,6 +170,7 @@ function cmdUp(m){if(m==='mir'&&R){R.mHold=false;return}if(m==='look'&&R){R.lkHo
 // ---------- 每一帧 ----------
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.mode;
  if(R.flQ&&R.flQ.length&&R.t>=R.flQ[0].t)flash(R.flQ.shift().s);
+ if(m==='drive'&&R.entered){R.mode=m='turn';mk()}      // 一直没按停车、直接滑进路口转了弯：转完照常加速到 60，开完结束（没有停车＝严重错误）
  if(m==='drive'){const vt=vDrive(u);v=v>vt?Math.max(vt,v-4*dt):Math.min(vt,v+2*dt)}    // 不停车的话会慢慢滑过停车线
  else if(m==='stop'){const dS=R.stopT-u;if(dS>.05)v=Math.min(v,Math.sqrt(2*R.stopA*dS));else v=0}
   else if(m==='turn'){const fz0=front(u)[1],cr=fz0<-13&&!R.goN;const vt=cr?1.3:4.2+2.8*ss(ce-6,ce+14,u)+9.7*ss(ce+6,ce+70,u);      /* 转完弯后正常加速到 60 左右（G2、G 都是） */v=Math.min(vt,v+(cr?1.5:2.2)*dt)}      // 车头进横向道路之前慢慢往前挪（creep），随时可以按停车
@@ -314,7 +315,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=t
  if(R.fol){const fq=myPath(R.fol.u);place(R.fol.car,fq[0],fq[1],fq[2])}
  if(R.sig&&playing&&!R.over){const on=Math.sin(ts/1000*9.4)>0;$('sg').style.opacity=on?1:.15;if(on!==loop.sgOn){loop.sgOn=on;tick(on)}}
  const q=myPath(R.u);place(mine,q[0],q[1],q[2]);
- if(view===1){const h=q[2]+HY.y+yawD,L=R.lookT>=0||R.scT>=0?14:10;cam.fov=Math.min(105,2*Math.atan(Math.tan(fovH*Math.PI/360)/cam.aspect)*180/Math.PI);cam.updateProjectionMatrix();R.ln=R.ln||0;R.ln+=((R.u>uS-8&&!R.entered&&R.v<4&&!(R.lookT>=0))?1:0)-R.ln>0?Math.min(dt*1.6,1-R.ln):Math.max(-dt*2.5,-R.ln);      /* 停在线前、往前挪的时候身体往前右探一点（真人开车也这样）：左 A 柱让开对面的左转车道；转弯、看镜子、看盲点时坐回去 */
+ if(view===1){const h=q[2]+HY.y+yawD,L=R.lookT>=0||R.scT>=0?14:10;cam.fov=Math.min(105,2*Math.atan(Math.tan(fovH*Math.PI/360)/cam.aspect)*180/Math.PI);cam.updateProjectionMatrix();R.ln=R.ln||0;{const tg=(R.u>uS-8&&!(R.mode==='turn'&&R.v>.5&&front(R.u)[1]>-14))?1:0;R.ln+=Math.max(-dt*.6,Math.min(dt*1.2,tg-R.ln))}      /* 停在线前、慢慢往前挪的时候头往右偏一点，让左 A 柱让开对面左转车道；开始转弯后慢慢（约 1.7 秒）坐回去，不会一下子缩回去 */
   const lk=R.ln*R.ln*(3-2*R.ln),lx=.38-.06*lk,lz=0,ox=lx*Math.cos(q[2])-lz*Math.sin(q[2]),oz=lx*Math.sin(q[2])+lz*Math.cos(q[2]),bx0=-q[0]+Math.sin(q[2])*.2,bz0=q[1]-Math.cos(q[2])*.2;const sk=R.crash&&R.t-R.crash.t<.7?(1-(R.t-R.crash.t)/.7)*.12:0;cam.position.set(bx0+ox+(Math.random()-.5)*sk,1.25+(Math.random()-.5)*sk,bz0+oz+(Math.random()-.5)*sk);      // 撞车时镜头晃一下
  cam.lookAt(-q[0]-Math.sin(h)*L+ox,1.25+L*BASEP+HY.p*L,q[1]+Math.cos(h)*L+oz);
   cockpit.visible=true;cockpit.position.set(bx0,1.25,bz0);cockpit.rotation.y=-q[2];
