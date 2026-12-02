@@ -316,7 +316,9 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=t
  if(R.sig&&playing&&!R.over){const on=Math.sin(ts/1000*9.4)>0;$('sg').style.opacity=on?1:.15;if(on!==loop.sgOn){loop.sgOn=on;tick(on)}}
  const q=myPath(R.u);place(mine,q[0],q[1],q[2]);
  if(view===1){const h=q[2]+HY.y+yawD,L=R.lookT>=0||R.scT>=0?14:10;cam.fov=Math.min(105,2*Math.atan(Math.tan(fovH*Math.PI/360)/cam.aspect)*180/Math.PI);cam.updateProjectionMatrix();R.ln=R.ln||0;{const tg=(R.u>uS-8&&!(R.mode==='turn'&&R.v>.5&&front(R.u)[1]>-14))?1:0;R.ln+=Math.max(-dt*.6,Math.min(dt*1.2,tg-R.ln))}      /* 停在线前、慢慢往前挪的时候头往右偏一点，让左 A 柱让开对面左转车道；开始转弯后慢慢（约 1.7 秒）坐回去，不会一下子缩回去 */
-  const lk=R.ln*R.ln*(3-2*R.ln),lx=.38-.06*lk,lz=0,ox=lx*Math.cos(q[2])-lz*Math.sin(q[2]),oz=lx*Math.sin(q[2])+lz*Math.cos(q[2]),bx0=-q[0]+Math.sin(q[2])*.2,bz0=q[1]-Math.cos(q[2])*.2;const sk=R.crash&&R.t-R.crash.t<.7?(1-(R.t-R.crash.t)/.7)*.12:0;cam.position.set(bx0+ox+(Math.random()-.5)*sk,1.25+(Math.random()-.5)*sk,bz0+oz+(Math.random()-.5)*sk);      // 撞车时镜头晃一下
+  R.lf=R.lf||0;{const tg=R.scT>=0&&R.yaw<-.5?Math.max(0,Math.min(1,(q[2]-.06)/.18)):0;R.lf+=Math.max(-dt*1.5,Math.min(dt*1.5,tg-R.lf))}      /* 车身已经斜向右了还往左看路口：B 柱会挡住远处，头往前探再往左看（只在这种情况） */
+  const lf=R.lf*R.lf*(3-2*R.lf);if(window.PANOSP){PANOSP.rotation.y=.3*lf;if(window.PANOROT)PANOROT.value=.3*lf}      // 车内全景图只是一张图，没有远近，头往前探时把它往后转一点，近处的 B 柱就往后让开
+  const lk=R.ln*R.ln*(3-2*R.ln),lx=.38-.06*lk,lz=.16*lf,ox=lx*Math.cos(q[2])-lz*Math.sin(q[2]),oz=lx*Math.sin(q[2])+lz*Math.cos(q[2]),bx0=-q[0]+Math.sin(q[2])*.2,bz0=q[1]-Math.cos(q[2])*.2;const sk=R.crash&&R.t-R.crash.t<.7?(1-(R.t-R.crash.t)/.7)*.12:0;cam.position.set(bx0+ox+(Math.random()-.5)*sk,1.25+(Math.random()-.5)*sk,bz0+oz+(Math.random()-.5)*sk);      // 撞车时镜头晃一下
  cam.lookAt(-q[0]-Math.sin(h)*L+ox,1.25+L*BASEP+HY.p*L,q[1]+Math.cos(h)*L+oz);
   cockpit.visible=true;cockpit.position.set(bx0,1.25,bz0);cockpit.rotation.y=-q[2];
   const dh=normA(q[2]-lastH)/Math.max(dt,.001);lastH=q[2];wheel.rotation.z+=((Math.max(-2.6,Math.min(2.6,dh*2.4)))-wheel.rotation.z)*Math.min(1,dt*10)}
