@@ -146,7 +146,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  if(sc.BI){const o=cyclist(PCOL[Math.random()*5|0]);live.push(o);const v=5+Math.random(),tMeet=sc.Y?sc.Ty-6:G.s+1+Math.random()*2;
   R.peds.push({k:'K',o,bike:true,path:path([[-11.25,150],[-11.25,-150]]),len:300,sg:[{t:0,v}],off:Math.max(0,150-ZC0[-11.25]-v*tMeet)})}
  // 横向等红灯的车（两边各两条车道）：只有黄灯情况下横向变绿后才开
- [[-1,-5.25],[-1,-8.75],[1,5.25],[1,8.75]].forEach((a,i)=>{const c=car(C[[2,4,6,8][i]]);live.push(c);R.XQ.push({c,dir:-a[0],z:a[1],x:a[0]*(hwM+10.1),h:a[0]<0?Math.PI/2:-Math.PI/2,cv:0})});
+ [[-1,-5.25],[-1,-8.75],[1,5.25],[1,8.75]].filter(a=>!(DIFF==='hard'&&a[0]>0&&a[1]>8)).forEach((a,i)=>{const c=car(C[[2,4,6,8][i]]);live.push(c);R.XQ.push({c,dir:-a[0],z:a[1],x:a[0]*(hwM+10.1),h:a[0]<0?Math.PI/2:-Math.PI/2,cv:0})});
  {const fc=car(C[Math.random()*9|0]);live.push(fc);R.fol={car:fc,u:R.u-16,v:R.v}}
  setHeads(HEADS,'g');setHeads(CHEADS,'r');setArrow('off');banner('绿灯左转','');setPedSig('M','walk');setPedSig('X','hand');
  if(sc.AR&&AM){R.arrow=null;setArrow('off');setHeads(HEADS,'r');R.light='r';setPedSig('M','hand');      /* 开局红灯，ATG 秒后亮箭头（lights() 里） */
@@ -337,10 +337,10 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
    B.forEach((q,bi)=>{const sn=Math.sin(q[2]),cs=Math.cos(q[2]),gp=bi===0?2.15:2.6;[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([f,l])=>{const cx=q[0]+sn*2.3*f+cs*.95*l,cz=q[1]+cs*2.3*f-sn*.95*l;if(Math.abs(cx-s.lane)<.95&&cz<s.z+2.3&&s.z-gp-cz<.01){s.z=Math.max(s.z,cz+gp);s.cv=0}})})}      /* 对你的车：最多刚好碰上（算撞车），不会开进去 */      /* 你的车、转弯的车挡在它车道上：它停在前面，不会开进去 */if(s.z<-170)s.gone=true});      /* 无论如何不会开进前车里 */
  // 对面右转车：慢下来转弯，让人行横道上的行人
  if(R.RT&&!R.RT.gone&&R.t>=R.RT.t0-.05&&!R.RT.on){const q=ORT(R.RT.u);if(R.OC.some(o=>!o.gone&&o.lane===-8.75&&Math.abs(o.z-q[1])<14))R.RT.t0+=.3;else R.RT.on=true}      /* 右转车出现的时候，同一车道上不能正好有直行车（不然两辆车叠在一起） */
- if(R.RT&&!R.RT.gone&&R.RT.on){const T=R.RT,q=ORT(T.u);if(T.crash)T.v=0;else{let vt=q[1]>45?16:q[1]>16?Math.max(4.5,16-(45-q[1])*.45):4.5;if(q[0]<-(hwM+10))vt=Math.min(18,4.5+(-(hwM+10)-q[0])*.4);      /* 转进去以后加速到约 65 km/h，跟上车流 */if(T.stop)vt=Math.min(vt,Math.sqrt(14*Math.max(0,q[1]-OSZ)));if(q[0]>-(hwM-1.7))R.OC.forEach(o=>{if(!o.gone&&o.lane===-8.75&&o.z<q[1]&&q[1]-o.z<30)vt=Math.min(vt,Math.max(0,o.cv+(q[1]-o.z-8)*1.2))});      /* 跟着前面的直行车，不会撞上去 */
+ if(R.RT&&!R.RT.gone&&R.RT.on){const T=R.RT,q=ORT(T.u);if(T.crash)T.v=0;else{let vt=q[1]>45?16:q[1]>16?Math.max(4.5,16-(45-q[1])*.45):4.5;if(q[0]<-(hwM+10))vt=Math.min(19.4,4.5+(-(hwM+10)-q[0])*.6);      /* 转进去以后加速到约 65 km/h，跟上车流 */if(T.stop)vt=Math.min(vt,Math.sqrt(14*Math.max(0,q[1]-OSZ)));if(q[0]>-(hwM-1.7))R.OC.forEach(o=>{if(!o.gone&&o.lane===-8.75&&o.z<q[1]&&q[1]-o.z<30)vt=Math.min(vt,Math.max(0,o.cv+(q[1]-o.z-8)*1.2))});      /* 跟着前面的直行车，不会撞上去 */
    const pb=R.peds.some(p=>{if(p.bike||p.hit||!walking(p))return false;const c=pedPos(p,R.t);return c[0]>-(hwM+6.8)&&c[0]<-(hwM+.7)&&(c[1]>5&&c[1]<hwX+1||(p.dir>0&&c[1]>-hwX&&c[1]<=5))});
    if(pb&&q[0]>-12.3)vt=Math.min(vt,Math.sqrt(7*Math.max(0,q[0]+12.3)));      // 车头停在人行横道前
-   T.v=T.v>vt?Math.max(vt,T.v-(T.stop?7:5)*dt):Math.min(vt,T.v+2.2*dt);T.u+=T.v*dt;if(q[0]<-880)T.gone=true}}
+   T.v=T.v>vt?Math.max(vt,T.v-(T.stop?7:5)*dt):Math.min(vt,T.v+(q[0]<-(hwM+4)?3:2.2)*dt);T.u+=T.v*dt;if(q[0]<-880)T.gone=true}}
  // 对面在路口里等的大车：时机到了就左转
  // 我们这边的直行车：跟车；黄灯能停的停在停车线后；对面左转车挡在车道上时减速
  R.SD.forEach(s=>{if(s.gone)return;if(s.crash){s.cv=0;return}let vt=s.v;
@@ -360,7 +360,7 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
   L.v=L.v>vt?Math.max(vt,L.v-4*dt):Math.min(vt,L.v+3*dt);L.u+=L.v*dt;if(ocBlock(P.p(L.u))){L.u-=L.v*dt;L.v=0}if(L.u>myLen-2)L.u=myLen-2;if(L.u>myLen-40)L.c.visible=false}      /* 开到路的尽头（远处雾里）就去掉 */      /* 前面那辆左转车：不会开进对面直行车里 */
  // 横向车：横向变绿后起步；你挡在它的车道上就不走
  const inBox=Math.abs(a[0])<hwM&&f[1]>CWE&&a[1]<hwX+2&&u<ce;      // 你过了停车线、还在路口里      // 你还在路口里：横向的车看到了，先不走
- R.XQ.forEach(q=>{if(R.xgT==null||R.t<R.xgT+1.3||q.crash){q.cv=0;return}let vt=inBox&&q.dir*q.x<-(hwM+4)?0:18;if(q.dir<0)wCars().forEach(o=>{if(o.o===q||Math.abs(o.z-q.z)>2.4)return;const al=q.x-o.x;if(al>0&&al<60)vt=Math.min(vt,Math.sqrt(o.v*o.v+2*4*Math.max(0,al-4.6-7)))});const g=(a[0]-q.x)*q.dir;if(Math.abs(a[1]-q.z)<2.6&&g>0&&g<40)vt=Math.min(vt,Math.max(0,(g-6)*1.3));if(q.dir>0&&R.BK){const b=BKP(R.BK.u);if(Math.abs(b[1]-q.z)<2.6){const al=b[0]-q.x;if(al>0&&al<60)vt=Math.min(vt,Math.sqrt(R.BK.v*R.BK.v+2*4*Math.max(0,al-4.6-4)))}}
+ R.XQ.forEach(q=>{if(R.xgT==null||R.t<R.xgT+1.3||q.crash){q.cv=0;return}let vt=inBox&&q.dir*q.x<-(hwM+4)?0:(q.dir<0&&q.x<-(hwM+2)?19.4:18);if(q.dir<0)wCars().forEach(o=>{if(o.o===q||Math.abs(o.z-q.z)>2.4)return;const al=q.x-o.x;if(al>0&&al<60)vt=Math.min(vt,Math.sqrt(o.v*o.v+2*4*Math.max(0,al-4.6-7)))});const g=(a[0]-q.x)*q.dir;if(Math.abs(a[1]-q.z)<2.6&&g>0&&g<40)vt=Math.min(vt,Math.max(0,(g-6)*1.3));if(q.dir>0&&R.BK){const b=BKP(R.BK.u);if(Math.abs(b[1]-q.z)<2.6){const al=b[0]-q.x;if(al>0&&al<60)vt=Math.min(vt,Math.sqrt(R.BK.v*R.BK.v+2*4*Math.max(0,al-4.6-4)))}}
   q.cv=q.cv>vt?Math.max(vt,q.cv-7*dt):Math.min(vt,q.cv+2*dt);q.x+=q.dir*q.cv*dt});
  // 转向灯
  if(!R.sigChk&&f[1]>SL){R.sigChk=true;if(!R.sig)ev('sig');else if(R.sigU>uS-12)ev('sig','sigL')}
@@ -478,7 +478,7 @@ function lookStep(dt,t){
    else{R.yaw+=(0-R.yaw)*Math.min(1,dt*12);R.pit+=(0-R.pit)*k9;if(L.t>1.3){R.oT2[L.side]=t;R.look=null;R.yaw=0;R.pit=0;mk();const n=R.q.shift();if(n)krAct(n);mk()}}}}}
 // 后车：停在停车线后面等下一次绿灯（简单模式：转完弯后后面没有车）。
 // 困难模式：你转完弯开出约 14 米时，后面路口出来一辆车，在左车道快速追上来，打右转灯换到右车道，从右边超过你——你要等它过去再换
-function folStep(dt,u){if(DIFF==='hard'&&!R.psOn&&u>=ce+14&&!R.crash){const ok=wCars().every(c=>Math.abs(c.x+22)>14);if(ok){R.psOn=true;const c=car(C[[1,3,5,7][Math.random()*4|0]]);live.push(c);R.fol={car:c,free:true,go:true,x:-22,z:TZ,h:-Math.PI/2,lane:'L',v:15.5}}}
+function folStep(dt,u){if(DIFF==='hard'&&!R.psOn&&u>=ce+6&&!R.crash){const x0=myPath(u)[0]+14,ok=wCars().every(c=>Math.abs(c.x-x0)>14);if(ok){R.psOn=true;const c=car(C[[1,3,5,7][Math.random()*4|0]]);live.push(c);R.fol={car:c,free:true,go:true,x:x0,z:TZR,h:-Math.PI/2,lane:'R',v:19.4}}}      /* 困难：你刚转完，右车道后面一辆车以约 70 km/h 开上来，几秒就从右边超过去——等它过去再换 */
  const fo=R.fol;if(fo.gone)return;
  if(!fo.free){if(u>=ce){fo.v=0;return}      /* 你转走了：它停在停车线后面等 */const gap=u-fo.u-4.6;let vt=Math.max(0,Math.min(11,2.2*(gap-2.5)));
   if(!fo.go)vt=Math.min(vt,Math.sqrt(2*3*Math.max(0,uS-fo.u)));else vt=Math.min(Math.max(vt,0),vGo(fo.u)+(fo.u>ce?3:0));
@@ -487,7 +487,7 @@ function folStep(dt,u){if(DIFF==='hard'&&!R.psOn&&u>=ce+14&&!R.crash){const ok=w
   if(fo.go&&fo.u>=ce+2){const q=myPathRaw(fo.u);Object.assign(fo,{free:true,x:q[0],z:TZ,h:-Math.PI/2,lane:'L'})}
   return}
  if(fo.crash){fo.v=Math.max(0,fo.v-9*dt);fo.x-=fo.v*dt;return}
- const a=myPath(u);let vt=fo.lane==='R'?18:17.2;      /* 转完以后：限速 60，别的车开 60～65 */
+ const a=myPath(u);let vt=19.4;      /* 右边超你的车开到约 70 km/h，很快超过去，你换右车道的机会来得早一些 */
  // 跟前车（你的车在它车道上也算）
  const ahead=[{x:a[0],z:a[1],v:R.v}].concat(wCars().filter(c=>c.o!==fo));
  ahead.forEach(o=>{if(Math.abs(o.z-fo.z)>2.4)return;const al=fo.x-o.x;if(al>0&&al<70)vt=Math.min(vt,Math.sqrt(o.v*o.v+2*4*Math.max(0,al-4.6-6)))});
