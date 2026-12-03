@@ -37,7 +37,7 @@ const U0=-330,UEND={green:130,red:175};      // 离停车线约 310 米开始（
 function setLights(main,cross){R.lt={main,cross};setHeads(HEADS,main);setHeads(CHEADS,cross);setPedSig('M',main==='g'?'walk':'hand');setPedSig('X',cross==='g'?'walk':'hand');
  const lt=$('lt');if(lt){const c={g:'#2ee66b',y:'#ffc21a',r:'#ff3b3b'}[main];lt.style.background=c;lt.style.boxShadow='0 0 8px '+c}}
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;
- R={t:0,u:U0,v:60/3.6,a:0,acc:false,dec:false,over:false,ev:[],cars:[],lt:{},yaw:0,pit:0,mirT:-1,scT:-1,lastMir:null,mirs:[],scans:[],ph:0,crash:null,acc0:{fast:0,slow:0,close:0}};
+ R={t:0,u:U0,v:60/3.6,a:0,keepSel:false,slowSel:false,stopReq:false,goP:false,over:false,ev:[],cars:[],lt:{},yaw:0,pit:0,mirT:-1,scT:-1,lastMir:null,mirs:[],scans:[],ph:0,crash:null,acc0:{fast:0,slow:0,close:0}};
  const red=VAR==='red';
  if(red){setLights('r','g');
   R.lead=addCar('me',U0+45,60/3.6,60/3.6);
@@ -52,10 +52,11 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
   ['e1','e2','w1','w2'].forEach(l=>{addCar(l,SC,0,15);if(Math.random()<.7)addCar(l,SC-7,0,15)});      // 横向红灯：停着等
   banner('绿灯直行 · 保持 60','#2ee66b')}
  R.fol=addCar('me',U0-28,60/3.6,60/3.6);
+ {const red2=VAR==='red',sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};sh('bkp',!red2);sh('bsd',!red2);sh('bgo',red2);sh('bst',red2)}
  gt=0;mk();$('sp').textContent='60'}
 function setHeads(L,c){L.forEach(lm=>{for(const k of ["r","y","g"])lm[k].m.material=k===c?lm[k].on:lm[k].off})}
 function banner(t,col){const b=$('bn');b.textContent=TT(t);b.style.color=col}
-function mk(){document.querySelectorAll('.b').forEach(b=>{const m=b.dataset.m;b.classList.toggle('on',m==='acc'?!!R.acc:m==='dec'?!!R.dec:m==='mir'?R.mirT>=0:m==='scan'?R.scT>=0:false)})}
+function mk(){document.querySelectorAll('.b').forEach(b=>{const m=b.dataset.m;b.classList.toggle('on',m==='keep'?!!R.keepSel:m==='slowd'?!!R.slowSel:m==='stop'?!!R.stopReq&&!R.goP:m==='go'?!!R.goP:m==='mir'?R.mirT>=0:m==='scan'?R.scT>=0:false)})}
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 // ---------- 提示 ----------
 const TXT={
@@ -72,22 +73,31 @@ const TXT={
  noMirStop:["停下后没有看后视镜","在红灯前停稳以后，要再看一次中镜，看后面的车有没有停稳、会不会追尾。"],
  red:["闯红灯","红灯时车头越过了停车线。"],
  slowGo:["绿灯后起步太慢","变绿灯、前车开走以后，你过了很久才起步，妨碍后面的车。"],
+ slowX:["绿灯直行无故减速","绿灯、路口没有危险时，要保持车流速度（60 左右）开过路口；无故减速会妨碍后面的车，也会让后车以为你要转弯。观察靠转头看，不靠减速。"],
  slowAfter:["过路口后没有加速到车流速度","过了路口要平稳地加速到 60 左右，开得太慢会妨碍后面的车。"]};
 const SER=['crash','red'];
 function ev(key){if(R.ev.some(e=>e.key===key))return;const t=TXT[key];R.ev.push({key,tk:key,title:TT(t[0]),text:t[1],img:snap3D()||''});flash(TT(t[0]))}
 // ---------- 操作 ----------
-const accN=v=>Math.max(.6,2.37-.045*v);      // 和上高速一样的油门：50 km/h 时约 1.7 m/s²
 function cmd(m){if(!playing||!R||R.over||R.crash)return;
- if(m==='acc'||m==='dec'){R[m]=true;if(m==='dec'&&R.v>10&&R.brk0==null)R.brk0=R.t;mk();return}
+ if(m==='keep'){R.keepSel=true;R.slowSel=false;mk();return}
+ if(m==='slowd'){if(!R.slowSel&&R.u-HL<15.1)ev('slowX');R.slowSel=true;R.keepSel=false;mk();return}      // 绿灯：保持速度＝对，减速慢行＝错
+ if(m==='stop'){if(!R.goP&&R.v>.05)R.stopReq=true;mk();return}
+ if(m==='go'){if(R.v<.5&&R.lt.main==='g'){R.goP=true;R.stopReq=false}mk();return}      // 红灯：停车由你决定停在哪里；绿灯后按行驶起步
  if(m==='mir'||m==='look'){if(R.mirT>=0)return;R.scT=-1;yawD=0;R.mirT=0;mk();return}
  if(m==='scan'){if(R.scT>=0)return;R.mirT=-1;R.pit=0;yawD=0;R.scT=0;R.scOK=false;mk();return}}
-function cmdUp(m){if(!R)return;if(m==='acc'||m==='dec'){R[m]=false;mk()}}
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowUp')cmd('acc');if(e.key==='ArrowDown')cmd('dec');if(e.key==='m')cmd('mir')});addEventListener('keyup',e=>{if(e.key==='ArrowUp')cmdUp('acc');if(e.key==='ArrowDown')cmdUp('dec')});
+function cmdUp(m){}
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowUp')cmd(VAR==='red'?'go':'keep');if(e.key==='ArrowDown')cmd(VAR==='red'?'stop':'slowd');if(e.key==='m')cmd('mir')});
 const gapLead=()=>R.lead&&!R.lead.gone&&R.lead.s>R.u?R.lead.s-R.u-2*HL:1e9;
 // ---------- 每一帧 ----------
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t,red=VAR==='red';
  // 你的车：按住加速／减速；都不按就慢慢减速（松油门滑行，约 0.45 m/s²）；很慢时松开就停住（像踩着刹车）
- if(!R.crash){const aT=R.acc?accN(R.v):R.dec?-3.5:R.v<1?-2.5:-.45;R.a+=(aT-R.a)*Math.min(1,dt*(R.dec?5:4));R.v=Math.max(0,Math.min(25,R.v+R.a*dt));if(R.v===0&&R.a<0)R.a=0}
+ // 车速由系统控制：绿灯 60（选了减速慢行就在路口前后降到约 40）；红灯跟着前车减速，溜近前车时只有很慢的速度，你按停车决定停在哪里
+ if(!R.crash){const fz0=R.u+HL,rz0=R.u-HL,g=gapLead(),L=R.lead;let vt=60/3.6,amax=1.7;
+  if(!red){if(R.slowSel&&fz0>-80&&rz0<20)vt=40/3.6}
+  else if(!R.goP){if(R.stopReq)vt=0;else if(L&&g<60&&L.v<R.v+1)vt=Math.min(vt,Math.max(L.v<.5?1.5:0,Math.sqrt(Math.max(0,2*1.8*(g-11)))+L.v*.6));if(g<=2.2)vt=0}
+  if(red&&R.goP||!red){if(L&&!L.gone&&g<80)vt=Math.min(vt,Math.max(0,L.v+(g-(3+1.4*R.v))*.5))}
+  if(red&&!R.goP&&R.brk0==null&&vt<R.v-1&&R.v>8)R.brk0=t;      // 系统开始减速：这时要看后视镜
+  const dv=vt-R.v,acc=dv>0?Math.min(amax,dv*1.2):Math.max(R.stopReq?-3.5:-3,dv*2.5);R.a=acc;R.v=Math.max(0,Math.min(25,R.v+acc*dt));if(R.stopReq&&R.v<.05){R.v=0}}
  R.u+=R.v*dt;const u=R.u,fz=u+HL,rz=u-HL;
  R.cars.forEach(m=>moveCar(m,dt));
  // 观察：后视镜（中镜）
@@ -99,9 +109,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t,red=VAR=
   if(sT>=1.25&&!R.scOK){R.scOK=true;R.scans.push({t,fz})}if(sT>2.2&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0;mk()}}
  const mirSince=(a,b)=>R.mirs.some(o=>o.t>=a&&o.t<=(b==null?1e9:b));
  // 车速
- const kmh=R.v*3.6;R.acc0.fast=kmh>67?R.acc0.fast+dt:0;if(R.acc0.fast>1.5)ev('fast');
- if(!red&&t>3){const blocked=gapLead()<1.8*R.v+8;R.acc0.slow=kmh<49&&!blocked?R.acc0.slow+dt:0;if(R.acc0.slow>4)ev('slow')}
- {const g=gapLead();R.acc0.close=R.v>8&&g<1.25*R.v?R.acc0.close+dt:0;if(R.acc0.close>2.5)ev('tooClose')}
+ // 车速由系统控制：不再判超速、太慢、跟车太近
  if(R.crash){}
  else if(!red){
   if(fz>=-140&&R.tA==null)R.tA=t;      // 开始接近路口（离停车线约 120 米）
@@ -126,26 +134,25 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t,red=VAR=
  if(R.tX==null&&rz>=15.1)R.tX=t;
  // 和别的车相撞
  if(!R.crash){const me=[LANE,u,0,2.3,.95];const H=R.cars.find(m=>{if(m.gone)return false;const p=posOf(m);return Math.abs(p[0]-LANE)<12&&Math.abs(p[1]-u)<12&&obbHit(me,[p[0],p[1],p[2],2.3,.95])});
-  if(H){H.crash=true;R.crash={t};R.v=0;R.a=0;R.acc=R.dec=false;crashSnd();ev('crash');mk()}}
+  if(H){H.crash=true;R.crash={t};R.v=0;R.a=0;crashSnd();ev('crash');mk()}}
  if(R.crash&&t-R.crash.t>3){finish();return}
  if(u>=UEND[VAR]||t>90)finish()}
 function cardsHtml(list){return'<div class="cards">'+list.map(e=>`<div class="card">${e.img?`<img src="${e.img}">`:''}<b>${e.title}${SER.includes(e.tk)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>'}
 function finish(){if(R.over)return;
- if(!R.crash&&R.u>=UEND[VAR]){if(R.tX!=null&&!R.mirs.some(o=>o.t>=R.tX))ev('noMirB');if(VAR==='red'&&R.v*3.6<48)ev('slowAfter')}
- R.over=true;R.acc=R.dec=false;mk();const o=$('ov');let h;
+ if(!R.crash&&R.u>=UEND[VAR]){if(R.tX!=null&&!R.mirs.some(o=>o.t>=R.tX))ev('noMirB')}
+ R.over=true;mk();const o=$('ov');let h;
  if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>'+(VAR==='red'?'停车位置、后视镜、起步加速都做得很好。':'车速稳、后视镜和路口观察都做到了。')+'</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
  o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // 车速提示：开头几秒告诉你车速现在由你控制；练习时车速偏离 60 再提醒（模拟考只有开头那句）
 function tip(t){const e=$('tp');if(!e)return;if(!t){e.style.opacity=0;tip.c='';return}if(tip.c===t)return;tip.c=t;e.textContent=TT(t);e.style.opacity=1}
-function tipTick(){if(!R||R.over||!playing||R.crash){tip('');return}const t=R.t,k=R.v*3.6,red=VAR==='red',mk2=!!window.MOCK;
- if(t<6){tip('车速由你控制：按住 ▲加速 保持 60，不按会慢慢变慢');return}
+function tipTick(){if(!R||R.over||!playing||R.crash){tip('');return}const t=R.t,red=VAR==='red',mk2=!!window.MOCK;
+ if(t<6){tip(red?'车速由系统控制：前面红灯，车会慢慢溜近前车，看准了按“停车”':'车速由系统控制：绿灯，选“保持速度”或“减速慢行”');return}
  if(mk2){tip('');return}
- if(red&&R.tG==null){if(R.lead.v<15&&R.v>1&&!R.dec)tip('前面红灯，前车在减速：按住 ▼减速，停在前车后面');else tip('');return}
- if(red&&R.v<1&&R.lead.v>.5){tip('绿灯了，前车已经走了：按住 ▲加速 跟上');return}
- const blocked=gapLead()<1.8*R.v+8;
- if(k>64&&R.acc)tip('快超速了：松开 ▲加速');else if(k>65)tip('超过 60 了：按一下 ▼减速');else if(k<54&&!R.acc&&!blocked)tip('车速在下降：按住 ▲加速，回到 60');else if(tip.c&&(k>=57&&k<=63||R.acc||R.dec))tip('')}
+ if(red&&!R.goP&&!R.stopReq&&R.v>.3&&R.v<2&&gapLead()<14){tip('车在慢慢溜近前车：看准位置按“停车”');return}
+ if(red&&R.v<.5&&R.lt.main==='g'&&R.lead.v>.5&&!R.goP){tip('绿灯了，前车已经走了：按“行驶”跟上');return}
+ tip('')}
 // ================= 渲染循环 =================
 let last=0,fovH=FOVD;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);
