@@ -121,7 +121,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t,red=VAR=
   if(R.brk0==null&&R.v<8&&R.lead.v<1&&!R.chkB){R.brk0=t}      // 没按减速、松开加速慢慢滑停的：也从这时起算
   // 停下：和前车的距离（两辆车都停稳以后量）
   if(R.v<.05&&R.lead.v<.05&&fz<SL&&R.stopAt==null){R.stopAt=t;R.stopU=u}
-  if(R.stopAt!=null&&!R.chkP&&t>R.stopAt+.6){R.chkP=true;const g=gapLead();if(g<3.6)ev('stopClose');else if(g>9)ev('stopFar')      /* 从驾驶座看：留 4 米左右，前车车尾下面的路面刚好露出来 */}
+  if(R.stopAt!=null&&!R.chkP&&t>R.stopAt+.6){R.chkP=true;const g=gapLead();if(g<3.6)ev('stopClose')      /* 从驾驶座看：留 4 米左右，前车车尾下面的路面刚好露出来 */}
   // 变灯：停稳 6 秒后（前车停了很久你还没停，也会变）横向变黄 → 全红 → 本方绿灯
   if(R.ph===0&&((R.stopAt!=null&&t>R.stopAt+6)||(R.lead.v<.05&&(R.lst=(R.lst||0)+dt)>14))){R.ph=1;R.tY=t;R.lt.cross='y';setHeads(CHEADS,'y');setPedSig('X','hand');R.cars.forEach(m=>{if(LN[m.ln].g==='cross')m.stopY=SC-m.s>m.v*m.v/7})}
   if(R.ph===1&&t>=R.tY+3){R.ph=2;R.lt.cross='r';setHeads(CHEADS,'r')}

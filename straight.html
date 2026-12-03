@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>直行通过路口 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1203f"></script>
+<script src="lib/mockfx.js?v=1203g"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -73,24 +73,24 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <details><summary>规则说明（第一次玩请先看）</summary><div style="text-align:left">
 <p><b>操作</b>：方向和车速由系统控制。<b>绿灯</b>时右边是<b>保持速度</b>（以 60 开过路口）和<b>减速慢行</b>（过路口时减速，过了再加速）；<b>红灯</b>时右边是<b>停车</b>和<b>行驶</b>。<b>后视镜</b>：看一眼中镜。<b>观察路口</b>：左、右、再左看一遍。</p>
 <p><b>绿灯直行</b>：绿灯时没有理由减速，按<b>保持速度</b>以 60 开过路口（按一下或按住都可以；什么都不按也是保持速度）；按<b>减速慢行</b>会无故放慢、妨碍后车，算错。离路口 100 多米、开始接近路口时看一次<b>后视镜</b>；车头进路口前（离路口几十米时）按<b>观察路口</b>左右看，确认横向没有闯红灯的车、没有还在过街的行人；开过路口以后再看一次<b>后视镜</b>。</p>
-<p><b>红灯直行</b>：前面是红灯，你前面有一辆车，它会在停车线前停下，你是第二辆。系统开始帮你减速时看一次<b>后视镜</b>；车会慢慢溜近前车，你看准了按<b>停车</b>，停在<b>能看到前车后轮和地面接触</b>的地方（前车车尾下面的路面刚好露出来，大约留 4～6 米），不要太近也不要太远；停稳后再看一次<b>后视镜</b>，等灯时也可以左右看看路口。变绿灯、前车开走后按<b>行驶</b>跟着起步（不要等太久），加速到 60 的过程中再看一次<b>后视镜</b>。</p>
+<p><b>红灯直行</b>：前面是红灯，你前面有一辆车，它会在停车线前停下，你是第二辆。系统开始帮你减速时看一次<b>后视镜</b>；车会慢慢溜近前车，你看准了按<b>停车</b>，停在<b>能看到前车后轮和地面接触</b>的地方（前车车尾下面的路面刚好露出来，大约留 4～6 米），不要太近（稍远一点不算错）；停稳后再看一次<b>后视镜</b>，等灯时也可以左右看看路口。变绿灯、前车开走后按<b>行驶</b>跟着起步（不要等太久），加速到 60 的过程中再看一次<b>后视镜</b>。</p>
 <p>做错的地方当场提示，最后汇总。撞到前车、闯红灯是严重错误。</p>
 </div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1203f"></script>
-<script src="lib/en.js?v=1203f"></script>
-<script src="lib/intersection.js?v=1203f"></script>
-<script src="lib/actors.js?v=1203f"></script>
-<script src="lib/ads.js?v=1203f"></script>
-<script src="lib/billboard.js?v=1203f"></script>
-<script src="lib/mirgeo.js?v=1203f"></script>
-<script src="lib/cockpit.js?v=1203f"></script>
-<script src="lib/hq.js?v=1203f"></script>
-<script src="lib/ui.js?v=1203f"></script>
-<script src="straight.js?v=1203f"></script>
-<script src="lib/voice.js?v=1203f"></script>
-<script src="lib/mock.js?v=1203f"></script>
-<script src="lib/sit.js?v=1203f"></script>
+<script src="lib/core.js?v=1203g"></script>
+<script src="lib/en.js?v=1203g"></script>
+<script src="lib/intersection.js?v=1203g"></script>
+<script src="lib/actors.js?v=1203g"></script>
+<script src="lib/ads.js?v=1203g"></script>
+<script src="lib/billboard.js?v=1203g"></script>
+<script src="lib/mirgeo.js?v=1203g"></script>
+<script src="lib/cockpit.js?v=1203g"></script>
+<script src="lib/hq.js?v=1203g"></script>
+<script src="lib/ui.js?v=1203g"></script>
+<script src="straight.js?v=1203g"></script>
+<script src="lib/voice.js?v=1203g"></script>
+<script src="lib/mock.js?v=1203g"></script>
+<script src="lib/sit.js?v=1203g"></script>
 </body></html>
