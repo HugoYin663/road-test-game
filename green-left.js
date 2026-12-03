@@ -28,8 +28,8 @@ let myPts,myLen,myPath,myPathRaw,cs,ce,UEND,uW,ZC;
 // 广告牌原则：任务做完、结束前的 2～3 秒里玩家看得到——换到右车道以后，前方约 120 米右边路边慢慢出现一块，结束时它还在前面
 const BBX=-380,BBK=billboard('turn-left');placeBB(BBK,BBX,17.5,-Math.PI/2);
 const BB1=-210;placeBB(billboard('turn-left/2'),BB1,17.5,-Math.PI/2);      // 转完弯在左车道等后车超过去时，右边路边就能看到
-placeBB(billboard('turn-left/3'),-540,17.5,-Math.PI/2);      // 路的远处再一块
-[35,140].forEach(d=>{const g=speedSign(-(d+hwM),hwX+1.7);g.rotation.y=Math.PI})      /* 限速 60：放远一些（不和路口的灯杆、右边车门柱挡在一起），后面再立一块 */      // 左转进去以后约 30 米：限速 60      // 一直立在那里：转完弯就能远远看见，换完线后越来越近，结束时还在前面 40 多米
+      // 路的远处再一块
+[35].forEach(d=>{const g=speedSign(-(d+hwM),hwX+1.7);g.rotation.y=Math.PI})      /* 限速 60：放远一些（不和路口的灯杆、右边车门柱挡在一起），后面再立一块 */      // 左转进去以后约 30 米：限速 60      // 一直立在那里：转完弯就能远远看见，换完线后越来越近，结束时还在前面 40 多米
 function usePath(k){const P=PK[k];myPts=P.pts;myLen=P.len;myPathRaw=P.p;myPath=u=>latPath(P.p,u);cs=P.cs;ce=P.ce;uW=P.uW;ZC=P.ZC;UEND=ce+215}      // 转完弯以后再往前开约 190 米：在这一段里要换到右车道      // 转完弯以后再往前开 30 米（经过路边的广告牌）
 // 转完弯后换车道：在路线上加一个往右（+z）的横向偏移，按走过的距离平顺地过去
 const qn=k=>k*k*k*(10-15*k+6*k*k),qd=k=>30*k*k*(1-k)*(1-k);
@@ -77,7 +77,7 @@ function makeOpp(sc){if(sc.E)return{list:[],G:{s:0,e:1e9,a0:0,a1:0}};const L=[],
  const G={};
  if(sc.LC){G.a0=10+Math.random();G.a1=G.a0+11}      /* 前车大约 7.7 秒开到路口里等候；你开到停车线前（约 10～11 秒）时它找到空档转走：你要先停在停车线后，等它走了再开进路口 */      /* 空档对准你开上来停下的时间，留够前车安全转走的时间 */      /* 你是第二辆：前车在路口里等，等你开上来停下后，用这个空档转走 */
  const skipLC=tt=>sc.LC&&tt>G.a0-.6&&tt<G.a1;
- const sp=()=>sc.LC&&t<G.a1?2.6+Math.random()*2.2:1.3+Math.random()*1.5;      /* 有前车左转时，它转走之前对面车少、车距大 */
+ const sp=()=>sc.LC&&t<G.a1?2.6+Math.random()*2.2:sc.LITE?2.8+Math.random()*2.6:1.3+Math.random()*1.5;      /* LITE：箭头页面困难，对面直行车少一些 */      /* 有前车左转时，它转走之前对面车少、车距大 */
  if(sc.Y){while(t<sc.Ty+16){t+=sp();if(!skipLC(t))push(t)}      // 一直很密，等不到空档
   if(sc.rush){      /* 困难模式：1～2 辆车黄灯时加速抢灯。最后一辆：车头过白线时还是黄灯，车尾过白线时已经红灯 */
    const ln=-5.25,ln2=-5.25,/* 都走内侧车道：外侧车道有右转车减速会挡住 */add=(lane,dz)=>{const v=16.67,tc=sc.Ty+(OSZ+dz-ZC0[lane])/v;for(let i=L.length-1;i>=0;i--)if(L[i].lane===lane&&Math.abs(L[i].tc-tc)<1.3)L.splice(i,1);L.push({lane,tc,v,rush:1})};
@@ -109,7 +109,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  if(hard&&CUR!=null&&CUR!=='mix')sc=Object.assign({},SITS[CUR][1]);      /* 困难练习：这一局只出这一种情况（对面车流、后车照常） */
  else if(hard){sc={BK:1,RT:1,PW:1,BI:Math.random()<.6,Y:Math.random()<.8,LC:Math.random()<.4,BKS:Math.random()<.5};      /* BKS：我们这边直行车一直很密，对面左转车一直走不了，一直挡着你的视线 */      /* 困难模式：约 80% 的局会变黄灯 */}
  else sc={E:1};      /* 简单：对面没有直行车，也没有行人、自行车、右转车，绿灯直接转 */
- if(AM){const A={type:Math.random()<.5?'A':'B',pos:hard?4:(Math.random()<.5?1:2)};sc=hard?{BK:1,RT:1}:{};sc.AR=A}      /* 箭头左转不放行人、自行车（绿灯左转里已经练过） */
+ if(AM){const A={type:Math.random()<.5?'A':'B',pos:hard?4:(Math.random()<.5?1:2)};sc=hard?{BK:1,RT:1,LITE:1,PL:1}:{};sc.AR=A}      /* 箭头左转不放行人、自行车（绿灯左转里已经练过） */
  if(typeof FORCE!=='undefined'&&FORCE)sc=Object.assign({},FORCE);      // 测试用
  {const VAR=(typeof location!=='undefined'&&new URLSearchParams(location.search).get('var'))||null;      // 模拟考试用：var=green 一直是绿灯（找对面车流的空档），var=amber 等候时变黄灯
   if(!AM&&VAR==='amber'){if(hard)sc.Y=1;else sc={AR:{type:Math.random()<.5?'A':'B',pos:1}};delete sc.Y7}      /* 简单：黄灯那一项换成左转箭头，直接转 */
@@ -142,6 +142,8 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
    const tMeet=(sc.Y?sc.Ty-11:G.s-3.5)+i*1.2+Math.random()*1.5,pts=S?[[x,-hwX-1.7],[x,hwX+1.7],[x,150]]:[[x,hwX+1.7],[x,-hwX-1.7],[x,-150]];      // 大约 tMeet 时走到你的路线（z≈2.75）
    const pp={k:'W',dir:S?1:-1,o,path:path(pts),len:170,sg:[{t:0,v}],off:0},d0=S?hwX+1.7+2.75:hwX+1.7-2.75;pp.off=Math.max(0,d0-v*tMeet);
    if(d0-v*tMeet<0){pp.sg=[{t:0,v:0},{t:tMeet-d0/v,v}]}R.peds.push(pp)}}
+ // 箭头页面困难：左后方人行道上的行人，等对面右转车快转完时开始过西边的人行横道（你左转要经过的那条）
+ if(sc.PL){const o=ped(PCOL[Math.random()*5|0]);live.push(o);const x=-16.75+(Math.random()-.5)*.5;R.peds.push({k:'W',dir:1,o,path:path([[x,-hwX-1.7],[x,hwX+1.7],[x,150]]),len:170,sg:[{t:0,v:0}],off:0,wait:1})}
  // 自行车：对面自行车道（x=-8.75）直行过来
  if(sc.BI){const o=cyclist(PCOL[Math.random()*5|0]);live.push(o);const v=5+Math.random(),tMeet=sc.Y?sc.Ty-6:G.s+1+Math.random()*2;
   R.peds.push({k:'K',o,bike:true,path:path([[-11.25,150],[-11.25,-150]]),len:300,sg:[{t:0,v}],off:Math.max(0,150-ZC0[-11.25]-v*tMeet)})}
@@ -390,6 +392,7 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
  if(R.crash){const o=R.crash.o;o.spin=o.spinD*Math.min(1,(R.t-o.spin0)/.35)}
  // 后车：你开进路口后，它停在停车线后面
  // 后车：你开进路口后，它停在停车线后面。困难模式：你转完弯后，它看对面没有车也跟着左转，然后快速换到右车道超你
+ R.peds.forEach(p=>{if(p.wait&&(R.RT&&R.RT.on&&!R.RT.gone&&ORT(R.RT.u)[0]<-(hwM-2)||R.t>R.G.s+6)){p.wait=0;p.sg=[{t:0,v:0},{t:R.t,v:1.3+Math.random()*.2}]}});      // 对面右转车快转完了：左后方的行人开始过马路
  folStep(dt,u);
  if(!R.kr&&u>=ce+1&&!R.crash)krEnter();
  if(R.kr)krStep(dt);else if(R.look)lookStep(dt,R.t);
