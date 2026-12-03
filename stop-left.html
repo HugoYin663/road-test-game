@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>停牌左转 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1112k"></script>
+<script src="lib/mockfx.js?v=1202b"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -22,7 +22,7 @@ canvas{display:block;position:fixed;inset:0;width:100%!important;height:100%!imp
 .b small{display:block;font-size:11px;font-weight:400;opacity:.85}
 #bsig{background:#2f6fe0;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 #blk{background:#7b5bd6;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px))}
-#brk{background:#7b5bd6;position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+#bcm{background:#d98a1f;position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(166px + env(safe-area-inset-bottom,0px))}#brk{background:#7b5bd6;position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 #bstop{background:#d93a3a}#bcr{background:#d98a1f}#bgo{background:#2aa24a}
 #cf{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font-size:clamp(24px,5.2vw,40px);font-weight:800;color:#ffe27a;background:rgba(0,0,0,.6);padding:14px 28px;border-radius:16px;opacity:0;pointer-events:none;white-space:nowrap;z-index:3}
 #cf.go{animation:cfz 3.2s ease forwards}
@@ -55,6 +55,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <button class="b" id="bsig" data-m="sig">左转灯<small>Signal</small></button>
 <button class="b" id="blk" data-m="lookL">看左<small>按住一直看</small></button>
 <button class="b" id="brk" data-m="lookR">看右<small>按住一直看</small></button>
+<button class="b" id="bcm" data-m="mirC" style="display:none">中镜<small>Centre mirror</small></button>
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
 <h2>停牌路口左转 · 3D</h2>
@@ -74,16 +75,16 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1120d"></script>
-<script src="lib/en.js?v=1202a"></script>
-<script src="lib/actors.js?v=1112y"></script>
-<script src="lib/mirgeo.js?v=1202a"></script>
-<script src="lib/cockpit.js?v=1129g"></script>
-<script src="lib/hq.js?v=1117d"></script>
-<script src="lib/ui.js?v=1117s"></script>
-<script src="lib/houses.js?v=1106i"></script>
-<script src="stop-left.js?v=1126j"></script>
-<script src="lib/voice.js?v=1125e"></script>
-<script src="lib/mock.js?v=1121a"></script>
-<script src="lib/sit.js?v=1126c"></script>
+<script src="lib/core.js?v=1202b"></script>
+<script src="lib/en.js?v=1202b"></script>
+<script src="lib/actors.js?v=1202b"></script>
+<script src="lib/mirgeo.js?v=1202b"></script>
+<script src="lib/cockpit.js?v=1202b"></script>
+<script src="lib/hq.js?v=1202b"></script>
+<script src="lib/ui.js?v=1202b"></script>
+<script src="lib/houses.js?v=1202b"></script>
+<script src="stop-left.js?v=1202b"></script>
+<script src="lib/voice.js?v=1202b"></script>
+<script src="lib/mock.js?v=1202b"></script>
+<script src="lib/sit.js?v=1202b"></script>
 </body></html>

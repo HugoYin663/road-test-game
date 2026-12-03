@@ -26,10 +26,10 @@ function mkPath(xw){const TR=turnPts(xw),z0=TR[0][1],zW=z0-TURN.W,SP=[[XL,SL-2.0
 const PK={S:mkPath(XW),N:mkPath(XL)};
 let myPts,myLen,myPath,myPathRaw,cs,ce,UEND,uW,ZC;
 // 广告牌原则：任务做完、结束前的 2～3 秒里玩家看得到——换到右车道以后，前方约 120 米右边路边慢慢出现一块，结束时它还在前面
-const BBX=-400,BBK=billboard('turn-left');placeBB(BBK,BBX,17.5,-Math.PI/2);
-placeBB(billboard('turn-left/2'),-150,17.5,-Math.PI/2);      // 转完弯在左车道等后车超过去时，右边路边就能看到
-placeBB(billboard('turn-left/3'),-600,17.5,-Math.PI/2);      // 路的远处再一块
-[80,220].forEach(d=>{const g=speedSign(-(d+hwM),hwX+1.7);g.rotation.y=Math.PI})      /* 限速 60：放远一些（不和路口的灯杆、右边车门柱挡在一起），后面再立一块 */      // 左转进去以后约 30 米：限速 60      // 一直立在那里：转完弯就能远远看见，换完线后越来越近，结束时还在前面 40 多米
+const BBX=-300,BBK=billboard('turn-left');placeBB(BBK,BBX,17.5,-Math.PI/2);
+placeBB(billboard('turn-left/2'),-100,17.5,-Math.PI/2);      // 转完弯在左车道等后车超过去时，右边路边就能看到
+placeBB(billboard('turn-left/3'),-480,17.5,-Math.PI/2);      // 路的远处再一块
+[35,140].forEach(d=>{const g=speedSign(-(d+hwM),hwX+1.7);g.rotation.y=Math.PI})      /* 限速 60：放远一些（不和路口的灯杆、右边车门柱挡在一起），后面再立一块 */      // 左转进去以后约 30 米：限速 60      // 一直立在那里：转完弯就能远远看见，换完线后越来越近，结束时还在前面 40 多米
 function usePath(k){const P=PK[k];myPts=P.pts;myLen=P.len;myPathRaw=P.p;myPath=u=>latPath(P.p,u);cs=P.cs;ce=P.ce;uW=P.uW;ZC=P.ZC;UEND=ce+215}      // 转完弯以后再往前开约 190 米：在这一段里要换到右车道      // 转完弯以后再往前开 30 米（经过路边的广告牌）
 // 转完弯后换车道：在路线上加一个往右（+z）的横向偏移，按走过的距离平顺地过去
 const qn=k=>k*k*k*(10-15*k+6*k*k),qd=k=>30*k*k*(1-k)*(1-k);
@@ -462,7 +462,7 @@ function krStep(dt){const K=R.kr,t=R.t,u=R.u;
  if(K.lc&&u>=K.lc.u0+K.lc.len){const c=K.lc.cancel;K.off=K.lc.b;K.lane=K.lc.to;K.lc=null;if(!c){K.doneT=t;if(K.lane==='R')K.right=true}mk()}
  if(K.doneT!=null&&K.sig&&K.sigT<K.doneT&&t-K.doneT>5)ev('lcSigOn');
  if(!K.right&&!K.lc&&!K.told&&u>=ce+10){if(krGap(TZR))K.gapT=0;else K.gapT=(K.gapT||0)+dt}      /* 右车道真的空着（有空档可以换）才计时；右边有车、只能等的时候不算 */
- if(!K.right&&!K.lc&&!K.told&&(K.gapT||0)>=(K.sig==='R'?10:7)){K.told=1;ev('keepRight');banner('考官：当安全时，换到右车道（when safe, move into the right lane）','#ffe27a',1)}      /* 有空档可以换、你却一直没换（没打灯 7 秒；已经打了右转灯在准备 10 秒）：考官提醒你换到右车道，扣一分（不是严重错误） */
+ // 转完弯不再有考官提醒换右车道：自己在安全时换；一直没换，结束时扣最低一档（noRight）
  lookStep(dt,t)}
 // 看后视镜／回头看盲点（和换线项目一样）：换线时用，G 牌左转前也用
 function lookStep(dt,t){
