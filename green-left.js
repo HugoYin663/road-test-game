@@ -143,7 +143,8 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
    const pp={k:'W',dir:S?1:-1,o,path:path(pts),len:170,sg:[{t:0,v}],off:0},d0=S?hwX+1.7+2.75:hwX+1.7-2.75;pp.off=Math.max(0,d0-v*tMeet);
    if(d0-v*tMeet<0){pp.sg=[{t:0,v:0},{t:tMeet-d0/v,v}]}R.peds.push(pp)}}
  // 箭头页面困难：左后方人行道上的行人，等对面右转车快转完时开始过西边的人行横道（你左转要经过的那条）
- if(sc.PL){const o=ped(PCOL[Math.random()*5|0]);live.push(o);const x=-16.75+(Math.random()-.5)*.5;R.peds.push({k:'W',dir:1,o,path:path([[x,-hwX-1.7],[x,hwX+1.7],[x,150]]),len:170,sg:[{t:0,v:0}],off:0,wait:1})}
+ if(sc.PL){const o=ped(PCOL[Math.random()*5|0]);live.push(o);const x=-16.75+(Math.random()-.5)*.5,tA=R.RT?R.RT.t0+7.5:G.s+.4,L=Math.max(12,Math.min(150,1.4*tA)),zs=-hwX-3;      /* 从西边那条路的人行道远处走过来，到路口角上左转走上人行横道 */
+  R.peds.push({k:'W',dir:1,o,path:path([[x-L,zs],[x,zs],[x,hwX+1.7],[x,150]]),len:L+200,sg:[{t:0,v:1.4}],off:0,dd:0,wv:1.4,sync:L+3})}
  // 自行车：对面自行车道（x=-8.75）直行过来
  if(sc.BI){const o=cyclist(PCOL[Math.random()*5|0]);live.push(o);const v=5+Math.random(),tMeet=sc.Y?sc.Ty-6:G.s+1+Math.random()*2;
   R.peds.push({k:'K',o,bike:true,path:path([[-11.25,150],[-11.25,-150]]),len:300,sg:[{t:0,v}],off:Math.max(0,150-ZC0[-11.25]-v*tMeet)})}
@@ -392,7 +393,7 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
  if(R.crash){const o=R.crash.o;o.spin=o.spinD*Math.min(1,(R.t-o.spin0)/.35)}
  // 后车：你开进路口后，它停在停车线后面
  // 后车：你开进路口后，它停在停车线后面。困难模式：你转完弯后，它看对面没有车也跟着左转，然后快速换到右车道超你
- R.peds.forEach(p=>{if(p.wait&&(R.RT&&R.RT.on&&!R.RT.gone&&ORT(R.RT.u)[0]<-(hwM-2)||R.t>R.G.s+6)){p.wait=0;p.sg=[{t:0,v:0},{t:R.t,v:1.3+Math.random()*.2}]}});      // 对面右转车快转完了：左后方的行人开始过马路
+ R.peds.forEach(p=>{if(p.sync==null||p.hit)return;let v=1.4;const T=R.RT;if(T&&!T.gone&&p.dd<p.sync){const q=ORT(T.u),dz=q[1]-OSZ,tR=T.on?(dz>0?dz/Math.max(T.v,2):0):T.t0+7.5-R.t;if(tR>0)v=Math.max(.7,Math.min(2.2,(p.sync-p.dd)/tR))}p.wv=v;p.sg=[{t:0,v}]});      /* 走的距离由下面的行人逻辑按 wv 往前加 */      // 左后方的行人：边走边调整快慢，几乎和对面右转车进路口同时走上人行横道
  folStep(dt,u);
  if(!R.kr&&u>=ce+1&&!R.crash)krEnter();
  if(R.kr)krStep(dt);else if(R.look)lookStep(dt,R.t);
