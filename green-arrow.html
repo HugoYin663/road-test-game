@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>左转箭头 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1202b"></script>
+<script src="lib/mockfx.js?v=1203a"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -75,10 +75,10 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
 <h2>左转箭头 · 3D</h2>
-<p>你在左转专用道里排队，开局是<b>红灯</b>，大家都停着：先看清路口和排队情况，几秒后亮起<b>绿色左转箭头</b>，按<b>行驶</b>跟着前车起步。灯型随机：<b>红灯 + 左转箭头</b>（对面也一样，两边的左转车同时转），或<b>绿灯 + 左转箭头</b>（对面是红灯，你看不到）。箭头熄灭后就和绿灯左转一样（Zig-Zag 进路口等候、看对面空档），只是没有行人和自行车。</p>
+<p>你刚开进左转专用道，前面亮着<b>绿色左转箭头</b>：先打左转灯，看清前面排队的车和灯，决定是跟着转过去还是停下来。灯型随机：<b>红灯 + 左转箭头</b>（对面也一样，两边的左转车同时转），或<b>绿灯 + 左转箭头</b>（对面是红灯，你看不到）。箭头熄灭后就和绿灯左转一样（Zig-Zag 进路口等候、看对面空档），只是没有行人和自行车。</p>
 <div class="modes">
-<button class="md" data-diff="easy"><b>简单</b><span>你排第 1 或第 2 辆，箭头亮了按行驶，跟着前车转过去</span></button>
-<button class="md" data-diff="hard"><b>困难</b><span>你排第 4 辆，前面第 3 辆车开进路口时箭头变黄、熄灭：紧跟前车的可以跟着过；拉开了距离的，要看圆灯是红还是绿，判断停还是进</span></button>
+<button class="md" data-diff="easy"><b>简单</b><span>前面最多一辆车，箭头一直亮着：打灯、观察，不用停车，直接按箭头左转</span></button>
+<button class="md" data-diff="hard"><b>困难</b><span>看得到箭头，但前面还有 3 辆车，其实赶不上：箭头变黄、熄灭时你还在后面。圆灯是红灯就停在停车线后；是绿灯就开进路口（可以用 Zig-Zag），按绿灯左转的方法等空档再转</span></button>
 </div>
 <details><summary>规则说明（第一次玩请先看）</summary><div style="text-align:left">
 <p>1. 绿色左转箭头亮时，左转有保护：对面直行车是红灯。跟着前车顺畅地转过去，不要无故停车（停着不走会被后车催，算延误交通）。</p>
@@ -92,21 +92,21 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/ixo-ltl.js?v=1202b"></script>
-<script src="lib/core.js?v=1202b"></script>
-<script src="lib/en.js?v=1202b"></script>
-<script src="lib/intersection.js?v=1202b"></script>
-<script src="lib/actors.js?v=1202b"></script>
-<script src="lib/ads.js?v=1202b"></script>
-<script src="lib/billboard.js?v=1202b"></script>
-<script src="lib/mirgeo.js?v=1202b"></script>
-<script src="lib/cockpit.js?v=1202b"></script>
-<script src="lib/hq.js?v=1202b"></script>
-<script src="lib/rules.js?v=1202b"></script>
-<script src="lib/ui.js?v=1202b"></script>
-<script src="lib/arrow-mode.js?v=1202b"></script>
-<script src="green-left.js?v=1202b"></script>
-<script src="lib/voice.js?v=1202b"></script>
-<script src="lib/mock.js?v=1202b"></script>
-<script src="lib/sit.js?v=1202b"></script>
+<script src="lib/ixo-ltl.js?v=1203a"></script>
+<script src="lib/core.js?v=1203a"></script>
+<script src="lib/en.js?v=1203a"></script>
+<script src="lib/intersection.js?v=1203a"></script>
+<script src="lib/actors.js?v=1203a"></script>
+<script src="lib/ads.js?v=1203a"></script>
+<script src="lib/billboard.js?v=1203a"></script>
+<script src="lib/mirgeo.js?v=1203a"></script>
+<script src="lib/cockpit.js?v=1203a"></script>
+<script src="lib/hq.js?v=1203a"></script>
+<script src="lib/rules.js?v=1203a"></script>
+<script src="lib/ui.js?v=1203a"></script>
+<script src="lib/arrow-mode.js?v=1203a"></script>
+<script src="green-left.js?v=1203a"></script>
+<script src="lib/voice.js?v=1203a"></script>
+<script src="lib/mock.js?v=1203a"></script>
+<script src="lib/sit.js?v=1203a"></script>
 </body></html>

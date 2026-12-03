@@ -92,7 +92,7 @@ function makeOpp(sc){if(sc.E)return{list:[],G:{s:0,e:1e9,a0:0,a1:0}};const L=[],
 // ================= 左转箭头（ARROW 页面）=================
 // A：本方和对面都是 红灯 + 左转箭头（两边左转车同时转）；B：本方 绿灯 + 左转箭头，对面红灯（看不到它们的灯）
 const AM=typeof ARROW!=='undefined'&&!!ARROW,ME=0,OPP=Math.PI,dirHeads=r=>HEADS.filter(l=>Math.abs(l.rot-r)<.01);
-const ATG=AM?4:0;      /* 左转箭头页面：开局先红灯、大家排队停着，4 秒后才亮箭头（先看清路口、排队情况） */
+const ATG=0,AMZ=-110;      /* AMZ：箭头页面开局车头位置（刚进左转专用道，离停车线约 90 米） */      /* 左转箭头页面：开局就是箭头绿灯，你从刚进左转道的地方开过来 */      /* 左转箭头页面：开局先红灯、大家排队停着，4 秒后才亮箭头（先看清路口、排队情况） */
 const ocBlock=q=>!!(R&&R.OC)&&R.OC.some(s=>!s.gone&&Math.abs(s.z-q[1])<6&&obbHit([q[0],q[1],q[2],2.25,.9],[s.lane,s.z,Math.PI,2.25,.9]));      // 这个位置会不会和对面直行车叠在一起
 function vLead(P,u){return u<P.cs?Math.min(11,5.5+Math.max(0,P.cs-6-u)*.35):5.5+3*ss(P.ce-6,P.ce+14,u)+8.2*ss(P.ce+8,P.ce+60,u)}      /* 前面的左转车：转完弯后也加速到 60 左右，不挡着你 */
 function stepAQ(Ls,t,dt){const P=PK.N;Ls.forEach((L,k)=>{if(L.gone)return;let vt=t<L.rel?0:vLead(P,L.u);const ah=Ls[k-1];if(ah&&!ah.gone)vt=Math.min(vt,Math.max(0,(ah.u-L.u-7)*1.5));
@@ -116,12 +116,14 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
   if(!AM&&VAR==='green'){delete sc.Y;delete sc.Y7}}
  LEADL=!AM&&!sc.Y7?40/11:0;
  let Tay=null,T0=1e9;      /* 箭头变黄的时刻（第 4 辆车头刚要过停车线）；T0：箭头结束后放行（A：两边圆绿灯；B：对面绿灯） */
- if(sc.AR&&sc.AR.pos===4){const L=mkAQ(3,ATG+.6);for(let t=0;t<60;t+=1/60){stepAQ(L,t,1/60);if(frontZ(L[2].u)>SL+5){Tay=t;break}}T0=Tay+(sc.AR.type==='A'?3:1.5)}      /* 困难：你排第 4。前面第 3 辆车开进路口（车头过停车线约 5 米）时箭头变黄；箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */      /* 箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */
+ if(sc.AR&&sc.AR.pos===4){const L=mkAQ(3,0);for(let t=0;t<60;t+=1/60){stepAQ(L,t,1/60);if(frontZ(L[2].u)>SL+5){Tay=t;break}}
+  if(AM){sc.AR.rel0=.6;Tay+=.6;sc.AR.z0=Math.min(AMZ,SL-32-2.35-11*Tay)}else Tay+=ATG+.6;      /* 箭头页面困难：你开到离停车线约 32 米时，前面第 3 辆车刚进路口、箭头变黄——看得到箭头，其实赶不上，要停在线后（红灯）或开进路口按圆灯左转（绿灯） */
+  T0=Tay+(sc.AR.type==='A'?3:1.5)}      /* 困难：你排第 4。前面第 3 辆车开进路口（车头过停车线约 5 米）时箭头变黄；箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */      /* 箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */
  if(sc.Y){sc.Ty=23+LEADL+Math.random()*3;sc.run=hard||Math.random()<.5;if(hard&&sc.rush==null)sc.rush=Math.random()<.5?2:1}
  const OP=sc.AR&&!Tay?{list:[],G:{s:1e9,e:1e9}}:makeOpp(sc),G=OP.G;
  if(sc.AR&&Tay){OP.list.forEach(s=>s.tc+=T0);G.s+=T0;G.e+=T0}
- const U0=AM&&sc.AR?uOfZ(SL-.6-2.35-(sc.AR.pos-1)*7.2):uAt((sc.Y7?-105:sc.AR?(sc.AR.pos===2?-62:-70):-75)-LEADL*11);      /* 箭头左转：开局停在排队的位置上 */
- usePath('N');R={q:[],look:null,t:0,u:U0,v:AM?0:11,mode:AM?'stop':'go',PK:'N',over:false,sc,G,ev:[],light:'g',sig:false,sigChk:false,lookT:-1,scT:-1,yaw:0,pit:0,stT:0,hitT:null,lastScan:null,peds:[],OC:[],SD:[],XQ:[],Tay,T0,arrow:null,honked:false,cmtArm:true,kr:null,look:null,q:[],mT2:null,oT2:{}};
+ const U0=AM&&sc.AR?uOfZ(sc.AR.z0!=null?sc.AR.z0:AMZ):uAt((sc.Y7?-105:sc.AR?(sc.AR.pos===2?-62:-70):-75)-LEADL*11);      /* 箭头左转：开局停在排队的位置上 */
+ usePath('N');R={q:[],look:null,t:0,u:U0,v:11,mode:'go',PK:'N',over:false,sc,G,ev:[],light:'g',sig:false,sigChk:false,lookT:-1,scT:-1,yaw:0,pit:0,stT:0,hitT:null,lastScan:null,peds:[],OC:[],SD:[],XQ:[],Tay,T0,arrow:null,honked:false,cmtArm:true,kr:null,look:null,q:[],mT2:null,oT2:{}};
  R.OC=OP.list.map(s=>{const c=car(C[1+Math.random()*8|0]);live.push(c);return Object.assign(s,{c,z:ZC0[s.lane]+s.v*s.tc,cv:s.v})});
  if(sc.AR){[-5.25,-8.75].forEach(ln=>{for(let k=0;k<3;k++){const c=car(C[1+Math.random()*8|0]);live.push(c);R.OC.push({c,lane:ln,tc:0,v:16.67,z:OSZ+.4+k*7.3,cv:0})}});R.OC.forEach(s=>{if(s.z>OSZ-.5)s.stop=true})}      /* 对面直行车：红灯时在停车线后排队 */
  // 你前面的左转车（你是第二辆）
@@ -147,9 +149,9 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  [[-1,-5.25],[-1,-8.75],[1,5.25],[1,8.75]].forEach((a,i)=>{const c=car(C[[2,4,6,8][i]]);live.push(c);R.XQ.push({c,dir:-a[0],z:a[1],x:a[0]*(hwM+10.1),h:a[0]<0?Math.PI/2:-Math.PI/2,cv:0})});
  {const fc=car(C[Math.random()*9|0]);live.push(fc);R.fol={car:fc,u:R.u-16,v:R.v}}
  setHeads(HEADS,'g');setHeads(CHEADS,'r');setArrow('off');banner('绿灯左转','');setPedSig('M','walk');setPedSig('X','hand');
- if(sc.AR&&AM){R.arrow=null;setArrow('off');setHeads(HEADS,'r');R.light='r';setPedSig('M','hand');banner('红灯：前面在排队，先看清路口，等左转箭头','#ff5a5a');      /* 开局红灯，ATG 秒后亮箭头（lights() 里） */
-  const A=sc.AR;R.AQ=mkAQ(A.pos-1,ATG+.6);R.AQ.forEach(L=>{L.c=car(C[[3,5,7,2][Math.random()*4|0]]);live.push(L.c)});
-  R.OA=[];if(A.type==='A'){const us=R.BK?R.BK.us:(()=>{for(let u=0;u<200;u+=.05)if(BKP(u)[1]<=OSZ+.3)return u})();R.OAus=us;for(let k=0;k<3;k++){const c=car(C[1+Math.random()*8|0]);live.push(c);R.OA.push({c,u:us-.3-k*7.2,v:0,rel:ATG+.6+k*.9})}}}
+ if(sc.AR&&AM){R.arrow=null;setArrow('off');setHeads(HEADS,'r');R.light='r';setPedSig('M','hand');      /* 开局红灯，ATG 秒后亮箭头（lights() 里） */
+  const A=sc.AR;R.AQ=mkAQ(A.pos-1,A.rel0!=null?A.rel0:ATG+.6);R.AQ.forEach(L=>{L.c=car(C[[3,5,7,2][Math.random()*4|0]]);live.push(L.c)});
+  R.OA=[];if(A.type==='A'){const us=R.BK?R.BK.us:(()=>{for(let u=0;u<200;u+=.05)if(BKP(u)[1]<=OSZ+.3)return u})();R.OAus=us;for(let k=0;k<3;k++){const c=car(C[1+Math.random()*8|0]);live.push(c);R.OA.push({c,u:us-.3-k*7.2,v:0,rel:(A.rel0!=null?A.rel0:ATG+.6)+k*.9})}}}
  else if(sc.AR){const A=sc.AR;R.arrow='g';setPedSig('M','hand');
   if(A.type==='A'){setHeads(HEADS,'r');setArrow('g');R.light='r';banner('红灯 + 左转箭头','#2ee66b')}else{setHeads(dirHeads(OPP),'r');setArrow('g',ME);banner('绿灯 + 左转箭头','#2ee66b')}
   R.AQ=mkAQ(A.pos-1,A.pos===5?1:.6);R.AQ.forEach(L=>{L.c=car(C[[3,5,7,2][Math.random()*4|0]]);live.push(L.c)});      /* 你前面排队的左转车 */
