@@ -9,7 +9,7 @@ const myPathB=path(myPts),myPath=u=>u<0?[6.25,-110+u,0]:myPathB(u);      // u<0�
 let cs=0,ce=0;for(let i=1;i<=41;i++){ce+=Math.hypot(myPts[i][0]-myPts[i-1][0],myPts[i][1]-myPts[i-1][1]);if(i===1)cs=ce}
 const AB=5,U0=60,U0N=-18,UEND0=ce+44,UENDG=ce+88;let UEND=UEND0;      // G 牌：转完弯后多开一段（约 7 秒），加速到 60，留出看中镜的时间
       // U0N：现在从更远的地方开过来（离停车线约 110 米），有时间打灯、熟悉按键；场景里的车流、行人时间都往后推 LEAD 秒      // 转完弯以后再往前开 30 米（经过路边的广告牌）
-{const g=billboard('turn-right');placeBB(g,75,-17,Math.PI/2)}      // 广告牌离路口近一些（x≈75）：一转完弯就在正前方，开到结束（x≈60）前一直看得清      // 转进去的那条路右手边的广告牌
+{const g=billboard('turn-right');placeBB(g,126,-17,Math.PI/2)}      // 广告牌在结束点（转完弯约 88 米，x≈104）前方约 22 米：开到结束时正好看清楚      // 转进去的那条路右手边的广告牌
 const uAt=zz=>{for(let u=0;u<myLen;u+=.05)if(myPath(u)[1]>=zz)return u;return myLen};
 const uS=uAt(-19.3)-1.7,      // 停车线后的停车位置（车头离停车线约 0.6 米）
       uC=uAt(-17.7);          // 慢慢前移的最远位置：车头到人行横道边

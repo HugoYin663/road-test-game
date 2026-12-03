@@ -17,7 +17,7 @@ function turnShape(D,TH){const T=TURN,ds=.05,out=[[0,0]];let x=0,z=0,h=0,n=0;con
 // 开始转弯的位置固定（Z0），斜着进车道后约在 END 摆正；两者之间的斜穿角度按路线自动选（约 65°–80°）
 function turnPts(x0){let best=null;for(let d=60;d<=82;d+=.5){const TH=d*Math.PI/180,a=turnShape(0,TH);let D=(TZ-TURN.Z0-a[a.length-1][1])/Math.cos(TH);if(D<0)continue;let b=turnShape(D,TH);D+=(TZ-TURN.Z0-b[b.length-1][1])/Math.cos(TH);b=turnShape(D,TH);const e=Math.abs(x0+b[b.length-1][0]-TURN.END);if(!best||e<best.e)best={e,b}}
  return best.b.map(q=>[x0+q[0],TURN.Z0+q[1]])}
-function mkPath(xw){const TR=turnPts(xw),z0=TR[0][1],zW=z0-TURN.W,SP=[[XL,SL-2.05],[XL,SL+1.4],[xw,zW-2.2],[xw,zW]];      // Zig-Zag 做完停在等候点；起步后先直走一小段再转
+function mkPath(xw,zs){const TR=turnPts(xw),z0=TR[0][1],zW=z0-TURN.W,SP=zs==null?[[XL,SL-2.05],[XL,SL+1.4],[xw,zW-2.2],[xw,zW]]:[[XL,zs],[XL,zs+(zW-zs)*.4],[xw,zW-(zW-zs)*.4],[xw,zW]];      /* zs：已经开进路口后才按 Zig-Zag，从现在的位置斜着挪过去（距离短就挪得少一点） */      // Zig-Zag 做完停在等候点；起步后先直走一小段再转
  const pre=[[XL,-220],...Array.from({length:21},(_,i)=>cub(SP,i/20))],pts=[...pre,...TR,[-900,TZ]],p=path(pts);
  let L=0,cs=0,ce=0;for(let i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(i===pre.length)cs=L;if(i===pts.length-2)ce=L}
  const at=zz=>{for(let u=0;u<L;u+=.05)if(p(u)[1]>=zz)return u;return L};
@@ -26,9 +26,9 @@ function mkPath(xw){const TR=turnPts(xw),z0=TR[0][1],zW=z0-TURN.W,SP=[[XL,SL-2.0
 const PK={S:mkPath(XW),N:mkPath(XL)};
 let myPts,myLen,myPath,myPathRaw,cs,ce,UEND,uW,ZC;
 // 广告牌原则：任务做完、结束前的 2～3 秒里玩家看得到——换到右车道以后，前方约 120 米右边路边慢慢出现一块，结束时它还在前面
-const BBX=-300,BBK=billboard('turn-left');placeBB(BBK,BBX,17.5,-Math.PI/2);
-placeBB(billboard('turn-left/2'),-100,17.5,-Math.PI/2);      // 转完弯在左车道等后车超过去时，右边路边就能看到
-placeBB(billboard('turn-left/3'),-480,17.5,-Math.PI/2);      // 路的远处再一块
+const BBX=-380,BBK=billboard('turn-left');placeBB(BBK,BBX,17.5,-Math.PI/2);
+const BB1=-210;placeBB(billboard('turn-left/2'),BB1,17.5,-Math.PI/2);      // 转完弯在左车道等后车超过去时，右边路边就能看到
+placeBB(billboard('turn-left/3'),-540,17.5,-Math.PI/2);      // 路的远处再一块
 [35,140].forEach(d=>{const g=speedSign(-(d+hwM),hwX+1.7);g.rotation.y=Math.PI})      /* 限速 60：放远一些（不和路口的灯杆、右边车门柱挡在一起），后面再立一块 */      // 左转进去以后约 30 米：限速 60      // 一直立在那里：转完弯就能远远看见，换完线后越来越近，结束时还在前面 40 多米
 function usePath(k){const P=PK[k];myPts=P.pts;myLen=P.len;myPathRaw=P.p;myPath=u=>latPath(P.p,u);cs=P.cs;ce=P.ce;uW=P.uW;ZC=P.ZC;UEND=ce+215}      // 转完弯以后再往前开约 190 米：在这一段里要换到右车道      // 转完弯以后再往前开 30 米（经过路边的广告牌）
 // 转完弯后换车道：在路线上加一个往右（+z）的横向偏移，按走过的距离平顺地过去
@@ -243,11 +243,12 @@ function cmd(m){if((m==='mir'||m==='sho'||m==='mirC')&&R)R.hk=m;if(!playing||R.o
  if(m==='scanL'||m==='scanR'){R.scT=0;R.scRel=null;yawD=0;R.scQ=true;R.scSide=m==='scanL'?'L':'R';R.scHold=true;return}      // 路口里等候：左侧观察（人行横道上的行人）、右侧观察（紧急车辆）分开两个键，按住一直看
  // 和绿灯右转一样：不按停车，车就一直开进路口、转弯；玩家决定什么时候停、停在哪里。玩家不能打方向盘，所以 Zig-Zag 单独一个键：出白线前按，系统做 Zig-Zag 并停在等候点
  if(m==='stopN')m='stop';
- if(m==='stopS'){if(R.u<uZZ&&R.mode!=='enter'){usePath('S');R.PK='S';m='enter'}else return}
+ if(m==='stopS'){if(R.u<uZZ&&R.mode!=='enter'){usePath('S');R.PK='S';m='enter'}else if(zzLate()){const zc=myPathRaw(R.u)[1],zW=TURN.Z0-TURN.W,xt=XL-Math.min(XL-XW,(zW-zc)*.45);PK.Z=mkPath(xt,zc);usePath('Z');R.PK='S';m='enter'}else return}
  if(m==='turn')m='go';      // 行驶
  if(m===R.mode)return;
  if(m==='stop'){R.stopA=Math.max(5,Math.min(7,R.v*R.v/8));R.stopT=R.u+R.v*R.v/(2*R.stopA)}      // 从现在的位置果断刹车停下（低速时不再往前溜太多）
  R.mode=m;mk()}
+function zzLate(){return R&&!R.kr&&R.PK==='N'&&R.u<cs-.5&&R.mode!=='enter'&&myPathRaw(R.u)[1]<=TURN.Z0-TURN.W-2}      // 已经开进路口（过了 Zig-Zag 的分叉点）但还没开始转：还可以按 Zig-Zag 往左挪一点
 function scanOK(){return R.lastScan!=null&&R.lastScan>=(R.lineT==null?R.t:R.lineT)-15}      // 离停车线约 3 米前 15 秒以内（含在路口里等候时）看过路口
 function cmdUp(m){if(R&&(m==='mir'||m==='sho'||m==='mirC')&&R.hk===m){R.hk=null;return}if(!/^scan/.test(m)||!R||!R.scHold)return;R.scHold=false}
 // 开进路口等候：到停车线前减到很慢，出白线后极慢地溜出去做 Zig-Zag，到等候点停住（约 6 km/h）
@@ -365,7 +366,7 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
  // 转向灯
  if(!R.sigChk&&f[1]>SL){R.sigChk=true;if(!R.sig)ev('sig');else if(R.sigU>uS-12)ev('sig','sigL')}
  if(R.sig&&u>ce+2){R.sig=false;$('sg').style.display='none';mk()}
- {const inI=!R.kr&&(R.mode==='enter'||R.PK==='S'||u>=uZZ),sh=(id,on)=>{const e=$(id);if(e&&(e.style.display==='none')===on)e.style.display=on?'':'none'};if(GSTD()){sh('bc',false);sh('bcL',!R.kr);sh('bcR',!R.kr);sh('bcm',!R.kr)}else{sh('bc',!R.kr&&!inI);sh('bcL',inI);sh('bcR',inI)}if(!R.kr)sh('bs2',!inI)}      /* 进了路口：观察分成左侧、右侧两个键；Zig-Zag 键不用了 */
+ {const inI=!R.kr&&(R.mode==='enter'||R.PK==='S'||u>=uZZ),sh=(id,on)=>{const e=$(id);if(e&&(e.style.display==='none')===on)e.style.display=on?'':'none'};if(GSTD()){sh('bc',false);sh('bcL',!R.kr);sh('bcR',!R.kr);sh('bcm',!R.kr)}else{sh('bc',!R.kr&&!inI);sh('bcL',inI);sh('bcR',inI)}if(!R.kr)sh('bs2',!inI||zzLate())}      /* 进了路口：观察分成左侧、右侧两个键；Zig-Zag 键不用了 */
  // 观察路口：离路口远时左-右-左；到了停车线附近或在路口里，点一下看一眼左边，按住一直看
  if(R.scT>=0){R.scT+=dt*LOOKK*SCANK;const sT=R.scT;
   if(R.scQ&&R.scSide){if(R.scRel==null&&!R.scHold&&sT>.8)R.scRel=sT;const tg=R.scRel==null?(R.scSide==='R'?1.05:-1.35):0;HTURN(R,tg,dt);
@@ -394,7 +395,7 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
  if(R.kr)krStep(dt);else if(R.look)lookStep(dt,R.t);
  gChk(dt);
  // 结束
- {const x=a[0];if(R.kr&&R.kr.right&&R.kr.doneT!=null&&R.t-R.kr.doneT>5.5&&x<BBX+60||x<BBX+28&&!(R.kr&&R.kr.lc)&&!(R.kr&&!R.kr.right&&(R.kr.told||R.kr.sig==='R'||R.look||R.q.length)&&x>BBX-120)){finish();return}      /* 考官提醒换右道以后：给你时间换完（正在换线时不结束） */}      /* 换到右车道至少 5.5 秒（来得及关转向灯、看前面的广告牌），开到离广告牌约 60 米以内才结束；最晚离广告牌 28 米时结束 */
+ {const x=a[0],K=R.kr,ok=K&&K.right&&K.doneT!=null&&R.t-K.doneT>2,busy=K&&(K.lc||(!K.right&&(K.sig==='R'||R.look||R.q.length)));if(ok&&R.endX==null)R.endX=x>BB1+22?BB1+22:BBX+22;if(ok&&x<R.endX||!ok&&!busy&&x<BBX+22||x<BBX-60){finish();return}}      /* 结束时机：早早换到右车道的，开到第一块广告牌前约 22 米（看清楚了）结束；换得晚的，到第二块广告牌前结束；到第二块还没换（也没在换）＝没有换到右车道 */
  if(R.t>150+LEADL||R.t>110+LEADL&&!(R.kr&&(R.kr.lc||R.look||R.q.length||R.kr.sig==='R'&&!R.kr.right)))finish()}      // 时间到了，但你正在观察／换线就等你做完
 // ---------- 信号灯：黄灯情况 ----------
 function lights(){const sc=R.sc,t=R.t,f=front(R.u);
@@ -426,7 +427,8 @@ function lights(){const sc=R.sc,t=R.t,f=front(R.u);
 function cardsHtml(list){return'<div class="cards">'+list.map(e=>`<div class="card"><img src="${e.img}"><b>${e.title}${SER.includes(e.tk)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>'}
 function finish(){R.over=true;R.sig=false;$('sg').style.display='none';mk();const o=$('ov');let h;if(typeof CUR==='number')sitMark(CUR);ttlSet();
  const turned=R.u>=ce;
- if(turned&&R.kr&&!R.kr.right&&!R.crash&&R.hitT==null&&!R.ev.some(e=>e.key==='keepRight'))ev('noRight');      // 转完弯一直到结束都没有换到右车道（考官也没来得及提醒）：扣最低一档
+ if(turned&&R.kr&&!R.kr.right&&!R.crash&&R.hitT==null&&!R.ev.some(e=>e.key==='keepRight'))ev('noRight');
+ if(R.kr&&R.kr.doneT!=null&&R.kr.sig&&R.kr.sigT<R.kr.doneT)ev('lcSigOn');      // 换完车道到结束一直没关转向灯      // 转完弯一直到结束都没有换到右车道（考官也没来得及提醒）：扣最低一档
  if(!R.ev.length)h=turned&&R.arrowL!=null?'<h2>驾驶总结</h2><div class="st">★★★</div><p>灯变黄时停在了停车线后面，等横向绿灯过去，左转箭头亮了再左转，处理正确。</p>':turned?'<h2>驾驶总结</h2><div class="st">★★★</div><p>进入路口等候，看清对面车流、右转车和行人，空档足够再转，绿灯左转处理得很好。</p>':R.sc.Y7&&R.light==='r'?'<h2>驾驶总结</h2><div class="st">★★★</div><p>灯变黄时你离停车线还有足够距离，停在了停车线后面，处理正确。</p>':'<h2>驾驶总结</h2><p>你一直没有完成左转。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
  if(CUR!=null)h+='<p class="mu">'+TT('这次的情况')+'：'+(CUR==='mix'?TT('综合（多种叠加）'):(CUR+1)+' '+TT(SITS[CUR][0]))+(SIT==null?' · '+TT('已练')+' '+sitDone().length+'/'+SITS.length:'')+'</p>';
@@ -457,7 +459,7 @@ function krGap(laneZ){const a=myPath(R.u);let w=null;wCars().forEach(c=>{if(w||M
 function krStart(){const K=R.kr;if(K.lc||R.crash)return;const to=K.lane==='L'?'R':'L',t=R.t;
  if(K.sig!==to)ev('lcNoSig');else if(t-K.sigT<2)ev('lcSigShort');
  if(!(R.mT2!=null&&t-R.mT2<10))ev('lcNoMir');if(!(R.oT2[to]!=null&&t-R.oT2[to]<10))ev('lcNoSho');
- K.lc={a:K.off,b:to==='R'?TZR-TZ:0,u0:R.u,len:Math.max(20,R.v*4.8),to,from:K.lane};mk()}      /* 空档等压线那一刻再判 */
+ K.lc={a:K.off,b:to==='R'?TZR-TZ:0,u0:R.u,len:Math.max(20,R.v*3.4),to,from:K.lane};mk()}      /* 空档等压线那一刻再判 */
 function krCancel(){const K=R.kr,L=K.lc;if(!L||L.cancel||L.cross)return;const o=latOff(R.u)[0];K.lc={a:o,b:L.from==='R'?TZR-TZ:0,u0:R.u,len:Math.max(8,R.v*1.6),to:L.from,from:L.from,cancel:true};flash('取消换线，回到原车道');mk()}
 function krStep(dt){const K=R.kr,t=R.t,u=R.u;
  if(K.lc&&!K.lc.cancel&&!K.lc.cross&&Math.abs(latOff(u)[0]-K.lc.a)>.8){K.lc.cross=1;if(krGap(K.lc.to==='R'?TZR:TZ))ev('lcUnsafe');mk()}      /* 车轮压线：判空档，之后不能取消 */
