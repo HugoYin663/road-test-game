@@ -36,7 +36,7 @@ const U0=-330,UEND={green:130,red:175};      // 离停车线约 310 米开始（
 [U0+70,45].forEach(signZ);
 function setLights(main,cross){R.lt={main,cross};setHeads(HEADS,main);setHeads(CHEADS,cross);setPedSig('M',main==='g'?'walk':'hand');setPedSig('X',cross==='g'?'walk':'hand');
  const lt=$('lt');if(lt){const c={g:'#2ee66b',y:'#ffc21a',r:'#ff3b3b'}[main];lt.style.background=c;lt.style.boxShadow='0 0 8px '+c}}
-function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;
+function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;
  R={t:0,u:U0,v:60/3.6,a:0,acc:false,dec:false,over:false,ev:[],cars:[],lt:{},yaw:0,pit:0,mirT:-1,scT:-1,lastMir:null,mirs:[],scans:[],ph:0,crash:null,acc0:{fast:0,slow:0,close:0}};
  const red=VAR==='red';
  if(red){setLights('r','g');

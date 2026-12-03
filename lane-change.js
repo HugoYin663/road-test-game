@@ -24,7 +24,7 @@ const TXT={
  noChange:["一直没有完成换线","考官要求换线后，要在安全的时候尽快完成。空档不够可以等，但看到足够的空档就要果断换过去。"],
  crash:["换线时和旁边车道的车相撞","换线前一定要看后视镜和回头看盲区，确认旁边车道有足够的空档。"]};
 const SER=['unsafeB','unsafeR','unsafeF','crash'];
-function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;
+function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;
  R={t:0,x:LX.R,z:0,h:0,v:V0,lane:'R',lc:null,ph:0,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],done:{L:false,R:false},lastDone:-9,q:[]};
  const add=(lane,dz,v)=>{const c=car(C[1+Math.random()*8|0]);live.push(c);R.cars.push({c,lane,x:LX[lane],z:dz,vd:v,cv:v})};
  // 车流都是“一小团车（车距不够）→ 一个合适的空档 → 又一团车”：一开始不合适，过 1～3 辆车后出现空档，错过了又要等下一个

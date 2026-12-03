@@ -69,7 +69,7 @@ function pick1(){const hard=MODE==='g'||(MODE==='free'&&DIFF==='hard'),r=Math.ra
  if(K.includes('Y'))L.push(K.includes('P')?P(['5a','5b']):P(['5a','5b','5e']));
  if(K.includes('E'))L.push(E0?'E0':'E');
  return L}
-function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;const d=Math.min(1,Math.max(0,(round-1)/2));
+function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;const d=Math.min(1,Math.max(0,(round-1)/2));
  // 本局关卡：1a 后方直行 1b 后方右转 1c 后方突然跑 2a 对面直行 2b 对面左转 2c 对面突然跑
  if(window.SITUI){SITUI.begin();SITUI.refresh()}const LIST=R0.forceCS?(R0.forceCS==='1d'?['1a','1m']:R0.forceCS.split('+')):pickList();if(!R0.forceCS&&!sitN()&&'123'.includes(LIST[0][0])&&!LIST.some(c=>c==='4a'||c[0]==='5')&&Math.random()<.4)LIST.push('4a');   // 常有对面左转车在路口里等（不抢行）
  const CS=LIST.find(c=>'56'.includes(c[0]))||LIST[0],peds=[];

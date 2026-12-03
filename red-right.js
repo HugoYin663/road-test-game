@@ -61,7 +61,7 @@ window.SITDEF={key:'rt_sit_red-right',get item(){return (window.LIC||'g2')+'|har
 const sitN=()=>window.SITUI&&typeof SITUI.cur==='number'&&SITDEF.when();
 const rlb=t=>{const u=1-t,P=[[9,2.75],[-1,2.75],[-2.75,-1],[-2.75,-11]];return[0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k])};
 const RLP=path([[95,2.75],...Array.from({length:31},(_,i)=>rlb(i/30)),[-2.75,-170]]);      // 右边横路的车左转（往南开进对面车道），不经过你的转弯路线
-function newRun(inc){live.forEach(o=>scene.remove(o));live.length=0;if(inc)round++;UEND=UENDG;parkAll();
+function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;UEND=UENDG;parkAll();
  const hard=DIFF==='hard',easy=!hard;
  if(window.SITUI&&hard){SITUI.begin();SITUI.refresh()}
  const SIT=hard&&!window.MOCK?(sitN()?SITUI.cur:Math.random()*4|0):null;      // 模拟考的困难还是原来的全部叠加
