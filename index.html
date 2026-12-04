@@ -183,7 +183,7 @@ details.route summary{cursor:pointer}
       <a class="tile" href="#mock/g">
         <span class="badge">G</span>
         <span class="k"><span class="zh">G 路考</span><span class="en">G Road Test</span></span>
-        <span class="d"><span class="zh">路口转弯、换线和 G2 一样；小区那一段换成高速：上高速、出高速；回考场车头进车位（头进）。</span><span class="en">Same turns and lane changes as G2; the residential part is replaced by the highway (merge on, exit); park forward back at the centre.</span></span>
+        <span class="d"><span class="zh">路口转弯、换线和 G2 一样；小区那一段换成高速：进入高速、驶出高速；回考场车头进车位（头进）。</span><span class="en">Same turns and lane changes as G2; the residential part is replaced by the highway (merge on, exit); park forward back at the centre.</span></span>
         <span class="arrow"><span class="zh">选择难度 →</span><span class="en">Choose difficulty →</span></span>
       </a>
     </div>
@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1203i"></script>
-<script src="lib/voice.js?v=1203i"></script>
-<script src="lib/sheet.js?v=1203i"></script>
+<script src="lib/mockfx.js?v=1203j"></script>
+<script src="lib/voice.js?v=1203j"></script>
+<script src="lib/sheet.js?v=1203j"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1203i';
+const V='1203j';
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
  'green-right':{zh:'绿灯右转',en:'Right turn on green',dz:'行人和自行车、对面左转车、黄灯、警车，每次随机组合',de:'Pedestrians, cyclists, oncoming left-turners, amber lights and police cars in random combinations'},
@@ -247,8 +247,8 @@ const ITEMS={
  'stop-left-ns':{zh:'无停牌左转',en:'Left turn, no stop sign',href:'stop-left.html?var=nostop&',dz:'小区里没有停牌的路口：系统慢慢减速，你决定停还是走，让对面直行车和人行横道上的行人，找空档左转',de:'Uncontrolled residential intersection: the car slows down for you, you decide when to stop and go, yield to oncoming traffic and pedestrians, then turn left in a gap'},
  'stop-4way':{zh:'四面停牌右转',en:'Right turn at an all-way stop',dz:'四面停牌路口：人行横道前停稳，看左看右，先停稳的先走，对面左转车比你先到要让它；左边直行车比你晚到，你先走，轮到你时果断右转',de:'All-way stop: stop before the crosswalk, look both ways, first to stop goes first, let the earlier left-turner go, then proceed without hesitation'},
  'lane-change':{zh:'换线',en:'Lane change',dz:'SMOG：打灯、看后视镜、回头看盲区，等够空档再换线；换过去再换回来',de:'SMOG: signal, mirror, shoulder check, wait for a big enough gap, then change lanes and back again'},
- 'highway-on':{zh:'上高速',en:'Merging onto the highway',dz:'从匝道弯道开始，在加速车道里按车流提速、找空档并入 401',de:'From the ramp curve, match traffic speed in the acceleration lane and merge into a gap on the 401'},
- 'highway-off':{zh:'出高速',en:'Exiting the highway',dz:'主路 80，换一次线进最右的出口车道，离出口还远就加速到 110，快到出口再减速，开到匝道弯道',de:'From 80 on the main road, move once into the rightmost exit lane, speed up to about 110 while the exit is still far, and slow down only near the exit'},
+ 'highway-on':{zh:'进入高速',en:'Entering the highway',dz:'从匝道弯道开始，在加速车道里按车流提速、找空档并入 401',de:'From the ramp curve, match traffic speed in the acceleration lane and merge into a gap on the 401'},
+ 'highway-off':{zh:'驶出高速',en:'Exiting the highway',dz:'主路 80，换一次线进最右的出口车道，离出口还远就加速到 110，快到出口再减速，开到匝道弯道',de:'From 80 on the main road, move once into the rightmost exit lane, speed up to about 110 while the exit is still far, and slow down only near the exit'},
  'three-point':{zh:'三点调头',en:'Three-point turn',dz:'靠边停在 30 厘米内，每一步 M.S.B.，前、后、前三步调头，不原地打方向、不碰路缘',de:'Pull over within 30 cm, M.S.B. at every step, forward–reverse–forward, no dry steering, no curb contact'},
  'residential':{zh:'小区路段连考',en:'Residential street run',dz:'同一条街上一项接一项：坡道停车 → 三点调头 → 平行停车，和真路考一样不停下',de:'One street, back to back: hill parking, three-point turn, parallel parking — no breaks, like the real test'},
  'hill-park':{zh:'上下坡停车',en:'Parking on a hill',dz:'上坡有路缘车轮朝外，下坡、没有路缘车轮朝路边；停好再离开',de:'Uphill with a curb, wheels away from it; downhill or no curb, wheels toward the edge. Park, then move off'},
@@ -270,12 +270,12 @@ const STEP={exit:{zh:'出车位、出停车场，左转上大路',en:'Leave the 
  'stop-4way':{zh:'小区：四面停牌右转',en:'Residential: right turn at an all-way stop'},'residential':{zh:'小区：坡道停车 → 三点调头 → 平行停车',en:'Residential: hill parking, three-point turn, parallel parking'},'hill-park':{zh:'小区：坡道停车',en:'Residential: hill parking'},
  'three-point':{zh:'小区：三点调头',en:'Residential: three-point turn'},parallel:{zh:'小区：平行停车',en:'Residential: parallel parking'},
  'stop-left':{zh:'小区：停牌路口左转',en:'Residential: left turn at a stop sign'},stall:{zh:'回考场：倒车入位（尾进）',en:'Back at the centre: reverse into a stall'},
- 'highway-on':{zh:'上高速',en:'Merge onto the highway'},'highway-off':{zh:'出高速（换进最右出口车道，加速到 110，快到出口再减速）',en:'Exit the highway (move into the exit lane, speed up to 110, slow near the exit)'},
+ 'highway-on':{zh:'进入高速',en:'Enter the highway'},'highway-off':{zh:'驶出高速（换进最右出口车道，加速到 110，快到出口再减速）',en:'Exit the highway (move into the exit lane, speed up to 110, slow near the exit)'},
  headin:{zh:'回考场：车头进车位（头进）',en:'Back at the centre: park forward into a stall'},'headin:turninp':{zh:'右转回考场（没有停牌，让人行道上的行人）→ 车头进车位（头进）',en:'Turn right back into the test centre (no sign; yield to pedestrians), then park forward into a stall'}};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function buildSteps(k){const GL=shuf(['green-left:green','green-left:amber']);      // 路线像一圈：去的路上右转，三点调头往回开，回来的路上左转
  const L=k==='g2'?['exit','green-right','lane-change:left','green-left:green','red-right','lane-change:left','green-left:amber','stop-4way','residential:hill','stop-left:nostop','residential:tppk','stop-left','headin:turnin','stall']      /* G2 路线：出考场左转 → 绿灯右转 → 换到左道 → 绿灯左转（等空档）→ 红灯右转 → 换到左道 → 绿灯左转（黄灯）→ 四面停牌进小区 → 小区三项 → 停牌左转 → 右转回考场 → 倒车入位 */
-  :['exit','green-right','straight:green','lane-change:left','green-left:green','red-right','lane-change:left','green-left:amber','straight:red','highway-on','highway-off','headin:turninp'];      /* G 路线：和 G2 一样，只是把小区那一段换成上高速、出高速；最后右转回考场、车头进车位（头进） */
+  :['exit','green-right','straight:green','lane-change:left','green-left:green','red-right','lane-change:left','green-left:amber','straight:red','highway-on','highway-off','headin:turninp'];      /* G 路线：和 G2 一样，只是把小区那一段换成进入高速、驶出高速；最后右转回考场、车头进车位（头进） */
  return L.map(id=>{const [sc,vr]=id.split(':');return Object.assign({s:sc,var:vr||null},STEP[id])})}
 // 首页上显示的路线（红绿灯部分顺序每次随机）
 const ROUTES={
@@ -288,7 +288,7 @@ const ROUTES={
   {zh:'绿灯左转（等对面空档），转完换回右车道',en:'Left turn on green (wait for a gap), then back to the right lane'},{zh:'红灯右转',en:'Right turn on red'},{zh:'安全时换到左车道',en:'Change to the left lane when safe'},
   {zh:'绿灯左转（等候时变黄灯），转完换回右车道',en:'Left turn on green that turns amber, then back to the right lane'},
   {zh:'红灯直行（排在第二辆）',en:'Straight through on red (second in line)'},
-  {zh:'上高速',en:'Merge onto the highway',hw:1},{zh:'出高速：换进最右出口车道，加速到 110，快到出口再减速',en:'Exit: move into the exit lane, speed up to 110, slow near the exit',hw:1},
+  {zh:'进入高速',en:'Enter the highway',hw:1},{zh:'驶出高速：换进最右出口车道，加速到 110，快到出口再减速',en:'Exit: move into the exit lane, speed up to 110, slow near the exit',hw:1},
   {zh:'右转回考场（没有停牌）',en:'Turn right back into the test centre (no sign)'},{zh:'车头进车位（头进）',en:'Park forward into a stall'}]};
 // ---------- 语言 ----------
 const bi=(z,e)=>'<span class="zh">'+z+'</span><span class="en">'+e+'</span>';

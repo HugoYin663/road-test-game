@@ -1,7 +1,7 @@
 // ============================================================
-// highway-off.js — 项目：出高速（401 往东，你在右数第二条车道，车流约 80 → 换一次线进最右车道（出口专用道，前面直接分出去变匝道）→ 离出口还远，跟上车流加速到 110 左右 → 快到出口再减速 → 开到匝道弯道结束）
+// highway-off.js — 项目：驶出高速（401 往东，你在右数第二条车道，车流约 80 → 换一次线进最右车道（出口专用道，前面直接分出去变匝道）→ 离出口还远，跟上车流加速到 110 左右 → 快到出口再减速 → 开到匝道弯道结束）
 // ============================================================
-// 道路来自 lib/road2.js（城市道路，和换线、上高速同一条路），高速在路堤上，城市道路从桥上跨过去。出口在城市道路西边（桥前）
+// 道路来自 lib/road2.js（城市道路，和换线、进入高速同一条路），高速在路堤上，城市道路从桥上跨过去。出口在城市道路西边（桥前）
 // 路线坐标 (x,z)：x 向东为正，z 向北为正；画到场景里是 (-x, y, z)
 const H=ROADOPT.hwy,ZA=H.ZA,HY=3.2;
 const ZF1=ZA+3.75,ZF2=ZA+7.5,ZF3=ZA+11.25,ZMED=ZA+15.7,ZW1=ZA+20.15,ZW2=ZA+23.9,ZW3=ZA+27.65;      // 高速往东：最右是出口专用道（中心 z=ZA），再往左三条车道；中间隔离墙，往西三条
@@ -105,7 +105,7 @@ const TXT={
  lateRight:["快到出口才换到最右车道","看到出口预告牌（1 km）以后，就要找机会提早换到最右车道（出口专用道），不要拖到快到出口了还在主路车道上。"],
  noLane:["出口车道还没开始就往右并","出口减速车道从渐宽的地方（虚线开始）才有。之前右边是路肩，不能往右开。"],
  missExit:["错过了出口","要提早按 后视镜 → 看盲点 → 换线 换进最右车道，这条车道前面直接分出去就是出口匝道。过了分岔口还在主路上，就只能开到下一个出口。"],
- slowHwy:["还在高速主路上就开始减速","出高速要先换进最右的出口车道，快到出口时再在出口车道和匝道上减速。在主路上就减速，后面的车只能跟着急刹，非常危险。"],
+ slowHwy:["还在高速主路上就开始减速","驶出高速要先换进最右的出口车道，快到出口时再在出口车道和匝道上减速。在主路上就减速，后面的车只能跟着急刹，非常危险。"],
  rampFast:["匝道弯道上太快","出口匝道弯道的建议速度是 60 km/h。快到出口时就在出口车道里把车速降下来，进弯前降到 60 左右。"],
  noStop:["没有在停车线前停车","匝道尽头有停车标志（STOP），要在停车线前完全停住（车速为 0），再观察路口。"],
  farStop:["停车离停车线太远","要停在停车线后面、车头接近停车线的地方。停得太远，看不清路口的车，也容易让别人误会你的意图。"],
@@ -136,7 +136,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  for(let k=0;k<30;k++)add('F',ZF3,XW+k*115+Math.random()*30,30.5+Math.random()*2);      // 左车道快一些
  for(let k=0;k<36;k++)add('W',[ZW1,ZW2,ZW3][k%3],XW+k*95+Math.random()*40,-(29+Math.random()*3));
  mine.visible=false;setSig(null);banner('401 往东','');mk();$('sp').textContent='80'}
-const accN=v=>Math.max(.6,2.37-.045*v);      // 和上高速一样：50→100 约 10 秒
+const accN=v=>Math.max(.6,2.37-.045*v);      // 和进入高速一样：50→100 约 10 秒
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 function setSig(s){R.sig=s;R.sigT=R.t;const e=$('sg');e.style.display=s?'block':'none';e.textContent=s==='L'?'⬅':'➡';if(s)tick(true);mk()}
@@ -181,12 +181,12 @@ function startChange(){if(!canRight())return;const x=me()[0],t=R.t,toExit=R.d<5;
 function occ(c){const p=me();if(c.road==='P')return R.mz==null&&!c.gone&&Math.abs(R.d)<2.7;if(c.road==='F')return onHwy()&&Math.abs(p[1]-c.lane)<2.7;if(c.road==='A')return R.u>US-5&&Math.abs(p[0]-c.lane)<2.7;return false}
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;const p=me();
  // 指令和阶段
- if(!R.b0&&t>=.6){R.b0=1;banner('考官：从下一个出口（342 Maple Rd）出高速','#ffe27a',1)}
+ if(!R.b0&&t>=.6){R.b0=1;banner('考官：从下一个出口（342 Maple Rd）驶出高速','#ffe27a',1)}
  if(R.ph===1&&R.d<.5&&!R.lc){R.ph=2;banner(p[0]<XG-300?'进了最右车道（出口专用道）：离出口还远，跟上车流加速到 110':'进了最右车道（出口专用道）','#ffe27a')}
  if(R.ph===1&&!R.lr&&R.d>1.8&&!(R.lc&&R.lc.d1<1)&&p[0]>XG-450){R.lr=1;ev('lateRight')}
  if(R.ph<=2&&p[0]>=XG-300&&(R.ph===2||R.d<.5)){R.ph=3;banner('快到出口：现在开始减速，匝道弯道建议 60 km/h','#ffe27a')}
  if(R.ph<=3&&R.u>=UG){if(R.d>1.8&&!(R.lc&&R.lc.d1<1)){ev('missExit');R.ph=9;R.miss=t;R.mx=p[0];R.mz=p[1];R.lc=null;R.hd=0;setSig(null)}else{R.ph=4;banner('匝道：前方弯道，建议 60 km/h','#ffe27a')}}
- if(R.ph===4&&R.u>=UC1+2){if(R.v*3.6>76)ev('rampFastC',{add:'（进弯时 '+Math.round(R.v*3.6)+' km/h）'});R.ph=5;R.p5=t;banner('出高速完成','')}      /* 开到匝道第一个弯就结束（后面接城市道路） */
+ if(R.ph===4&&R.u>=UC1+2){if(R.v*3.6>76)ev('rampFastC',{add:'（进弯时 '+Math.round(R.v*3.6)+' km/h）'});R.ph=5;R.p5=t;banner('驶出高速完成','')}      /* 开到匝道第一个弯就结束（后面接城市道路） */
  if(R.ph<=2&&GSTD()&&!R.g5&&t>3&&t-Math.max(R.mCt||0,3)>7.5){R.g5=1;ev('gMir5')}      /* G 牌：在高速上行驶（出口前），每 5 秒左右要看一次中镜 */
  if(R.ph===9&&t>R.miss+3){finish();return}
  // 停车线：车头＝车中心往前 2.3 米

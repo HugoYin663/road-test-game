@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>上高速 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1203i"></script>
+<title>进入高速 · 3D 路考练习</title>
+<script src="lib/mockfx.js?v=1203j"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -63,7 +63,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 </style><style>html.sw #ov .pn{visibility:hidden}</style><script>if(!/[?&]mock=/.test(location.search))document.documentElement.classList.add('sw')</script>
 </head><body>
 <div id="hud"><div id="lt" style="display:none"></div><div><b id="sp">60</b> km/h</div><div id="sg" style="display:none;color:#2ee66b;font-size:24px;font-weight:700">⬅</div></div>
-<div id="bn">上高速</div><div id="cf"></div><div id="fl"></div>
+<div id="bn">进入高速</div><div id="cf"></div><div id="fl"></div>
 <button id="vb">俯视</button><button id="hm">首页</button><button id="fs">全屏</button>
 <div id="btns"><button class="b" id="bgo" data-m="go">换线<small>Go</small></button></div>
 <button class="b pd" id="bbr" data-m="dec" style="display:none">▼<small>减速</small></button>
@@ -75,26 +75,26 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <button class="b" id="bmc" data-m="mirC" style="display:none">中镜<small>Centre mirror</small></button>      <!-- G 牌高速：每 5 秒左右看一次中镜 -->
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
-<h2>上高速 · 3D</h2>
+<h2>进入高速 · 3D</h2>
 <p>你已经在去 401 高速往东的匝道弯道里（建议速度 50）。弯道由系统转，转向灯由系统打；你负责<b>车速</b>（右边的加速／减速，按住起作用，松开保持车速）、<b>观察</b>（左下角的<b>中、侧镜</b>：看中镜、左镜；<b>盲点</b>：回头看左盲点；两个分开扣分）和<b>换线</b>（右下角）。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>开始练习</b><span>匝道弯道 → 上坡出弯 → 加速车道提速 → 找空档并入高速</span></button></div>
 <details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>车速：<b>加速</b>、<b>刹车</b>（按住起作用）</li><li><b>中·侧镜</b>、<b>盲点</b>、<b>换线</b>（并入高速）</li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：匝道弯道、并线过程</li><li>左转向灯</li><li>跟前车太近时自动松油门（没按住加速时）</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1203i"></script>
-<script src="lib/en.js?v=1203i"></script>
-<script src="lib/actors.js?v=1203i"></script>
-<script src="lib/mirgeo.js?v=1203i"></script>
-<script src="lib/cockpit.js?v=1203i"></script>
-<script src="lib/hq.js?v=1203i"></script>
-<script src="lib/ui.js?v=1203i"></script>
-<script src="lib/hwy-opt.js?v=1203i"></script>
-<script src="lib/ads.js?v=1203i"></script>
-<script src="lib/billboard.js?v=1203i"></script>
-<script src="lib/road2.js?v=1203i"></script>
-<script src="highway-on.js?v=1203i"></script>
-<script src="lib/voice.js?v=1203i"></script>
-<script src="lib/mock.js?v=1203i"></script>
-<script src="lib/sit.js?v=1203i"></script>
+<script src="lib/core.js?v=1203j"></script>
+<script src="lib/en.js?v=1203j"></script>
+<script src="lib/actors.js?v=1203j"></script>
+<script src="lib/mirgeo.js?v=1203j"></script>
+<script src="lib/cockpit.js?v=1203j"></script>
+<script src="lib/hq.js?v=1203j"></script>
+<script src="lib/ui.js?v=1203j"></script>
+<script src="lib/hwy-opt.js?v=1203j"></script>
+<script src="lib/ads.js?v=1203j"></script>
+<script src="lib/billboard.js?v=1203j"></script>
+<script src="lib/road2.js?v=1203j"></script>
+<script src="highway-on.js?v=1203j"></script>
+<script src="lib/voice.js?v=1203j"></script>
+<script src="lib/mock.js?v=1203j"></script>
+<script src="lib/sit.js?v=1203j"></script>
 </body></html>
