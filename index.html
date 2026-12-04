@@ -4,11 +4,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="路考练习">
-<meta name="theme-color" content="#3d8fd6">
+<meta name="apple-mobile-web-app-title" content="EyesOnTest">
+<meta name="theme-color" content="#1b6fe0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<title>安省路考练习场</title>
+<title>EyesOnTest</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
@@ -136,7 +136,7 @@ details.route summary{cursor:pointer}
   <!-- 1. 选语言（第一次打开） -->
   <div class="view" id="v-lang" hidden>
     <header class="sign">
-      <div><h1>安省路考练习场<span class="en" style="display:block;opacity:.85">Ontario Road Test Practice</span></h1>
+      <div><h1>EyesOnTest<span style="display:block;opacity:.85;font-size:.55em">安省路考练习场 · Ontario Road Test Practice</span></h1>
         <p>请选择语言 · Choose your language</p></div>
       <span class="tag">ONTARIO · G2 / G</span>
     </header>
@@ -150,7 +150,7 @@ details.route summary{cursor:pointer}
   <!-- 2. 首页 -->
   <div class="view" id="v-home" hidden>
     <header class="sign">
-      <div><h1><span class="zh">安省路考练习场</span><span class="en">Ontario Road Test Practice</span></h1>
+      <div><h1>EyesOnTest<span class="zh" style="display:block;opacity:.85;font-size:.55em">安省路考练习场</span><span class="en" style="display:block;opacity:.85;font-size:.55em">Ontario Road Test Practice</span></h1>
         <p><span class="zh">按 G2、G 路考的要求练习。车自己开，你来决定什么时候停、什么时候走，难点在观察和时机。</span><span class="en">Practise for the Ontario G2 and G road tests. The car drives itself — you decide when to stop and go. Observation and timing are what count.</span></p></div>
       <span class="tag">ONTARIO · G2 / G</span>
     </header>
@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1203m"></script>
-<script src="lib/voice.js?v=1203m"></script>
-<script src="lib/sheet.js?v=1203m"></script>
+<script src="lib/mockfx.js?v=1204a"></script>
+<script src="lib/voice.js?v=1204a"></script>
+<script src="lib/sheet.js?v=1204a"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1203m';
+const V='1204a';
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
  'green-right':{zh:'绿灯右转',en:'Right turn on green',dz:'行人和自行车、对面左转车、黄灯、警车，每次随机组合',de:'Pedestrians, cyclists, oncoming left-turners, amber lights and police cars in random combinations'},
@@ -295,7 +295,7 @@ const bi=(z,e)=>'<span class="zh">'+z+'</span><span class="en">'+e+'</span>';
 let LANG=MST.lang();
 {const q=new URLSearchParams(location.search).get('lang');if(q==='zh'||q==='en')LANG=q}
 function setLang(l){LANG=l;MST.lang(l);apply()}
-function apply(){document.documentElement.lang=LANG==='en'?'en':'zh-CN';document.title=LANG==='en'?'Ontario Road Test Practice':'安省路考练习场';
+function apply(){document.documentElement.lang=LANG==='en'?'en':'zh-CN';document.title='EyesOnTest';
  const b=document.getElementById('langBtn');b.textContent=LANG==='en'?'中文':'English'}
 // ---------- 单项列表 ----------
 // 先选考 G2 还是 G（记在这台手机上，和模拟考试共用）：G2 不练高速和直行，G 不练小区项目；红绿灯、停牌、换线、停车场两种都练，场景按选的标准判分

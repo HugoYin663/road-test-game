@@ -1,12 +1,12 @@
 {
- "name": "安省路考练习场",
- "short_name": "路考练习",
+ "name": "EyesOnTest",
+ "short_name": "EyesOnTest",
  "start_url": "./index.html",
  "scope": "./",
  "display": "fullscreen",
  "orientation": "landscape",
- "background_color": "#3d8fd6",
- "theme_color": "#3d8fd6",
+ "background_color": "#1b6fe0",
+ "theme_color": "#1b6fe0",
  "icons": [
   {
    "src": "assets/icon-192.png",
