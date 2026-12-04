@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>驶出高速 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1203j"></script>
+<script src="lib/mockfx.js?v=1203k"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -59,7 +59,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 #bga,#bbr{left:auto!important;right:calc(14px + env(safe-area-inset-right,0px))!important;width:104px!important}#bga{bottom:calc(166px + env(safe-area-inset-bottom,0px))!important}#bbr{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}      /* 右边：加速、减速、换线 */
 #bmc{background:#d98a1f;left:calc(118px + env(safe-area-inset-left,0px));right:auto;bottom:calc(166px + env(safe-area-inset-bottom,0px));position:fixed}
 #bsl,#vb{display:none!important}#bmi{left:calc(14px + env(safe-area-inset-left,0px));right:auto;bottom:calc(166px + env(safe-area-inset-bottom,0px))}#bsh{left:calc(14px + env(safe-area-inset-left,0px));right:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}      /* 左边：中、侧镜（上）、右转灯（中）、盲点（下） */
-</style><style>html.sw #ov .pn{visibility:hidden}</style><script>if(!/[?&]mock=/.test(location.search))document.documentElement.classList.add('sw')</script>
+#bsl,#bsr{display:none!important}#bmi{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}#bmc{left:calc(14px + env(safe-area-inset-left,0px))!important}</style><style>html.sw #ov .pn{visibility:hidden}</style><script>if(!/[?&]mock=/.test(location.search))document.documentElement.classList.add('sw')</script>
 </head><body>
 <div id="hud"><div id="lt" style="display:none"></div><div><b id="sp">60</b> km/h</div><div id="sg" style="display:none;color:#2ee66b;font-size:24px;font-weight:700">⬅</div></div>
 <div id="bn">驶出高速</div><div id="cf"></div><div id="fl"></div>
@@ -78,24 +78,24 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <h2>驶出高速 · 3D</h2>
 <p>你在 401 高速往东的<b>右数第二条车道</b>，这条车道车多，大家只开 80 左右。考官会让你从下一个出口（EXIT 342 Maple Rd）驶出高速。画面是<b>全屏驾驶视角</b>。左边按键：<b>中、侧镜</b>（中镜 → 右镜）、<b>右转灯</b>、<b>盲点</b>（回头看右盲点）；右边：<b>加速</b>、<b>减速</b>、<b>换线</b>。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>开始练习</b><span>换一次线进最右车道（出口专用道）→ 加速到 110 → 快到出口再减速 → 匝道弯道</span></button></div>
-<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b>、<b>中·侧镜</b>、<b>盲点</b>、<b>换线</b></li><li>车速：<b>加速</b>、<b>刹车</b>（按住起作用）</li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：保持车道、换线过程</li><li>跟前车太近时自动松油门（没按住加速时）</li></ul></div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>中·侧镜</b>、<b>盲点</b>、<b>换线</b></li><li>车速：<b>加速</b>、<b>刹车</b>（按住起作用）</li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：保持车道、换线过程</li><li>右转向灯：听到考官指令后自动打上，换完自动关</li><li>跟前车太近时自动松油门（没按住加速时）</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1203j"></script>
-<script src="lib/en.js?v=1203j"></script>
-<script src="lib/actors.js?v=1203j"></script>
-<script src="lib/mirgeo.js?v=1203j"></script>
-<script src="lib/cockpit.js?v=1203j"></script>
-<script src="lib/hq.js?v=1203j"></script>
-<script src="lib/ui.js?v=1203j"></script>
-<script src="lib/hwy-opt.js?v=1203j"></script>
+<script src="lib/core.js?v=1203k"></script>
+<script src="lib/en.js?v=1203k"></script>
+<script src="lib/actors.js?v=1203k"></script>
+<script src="lib/mirgeo.js?v=1203k"></script>
+<script src="lib/cockpit.js?v=1203k"></script>
+<script src="lib/hq.js?v=1203k"></script>
+<script src="lib/ui.js?v=1203k"></script>
+<script src="lib/hwy-opt.js?v=1203k"></script>
 <script>ROADOPT.hwy.noRamp=true</script>
-<script src="lib/ads.js?v=1203j"></script>
-<script src="lib/billboard.js?v=1203j"></script>
-<script src="lib/road2.js?v=1203j"></script>
-<script src="highway-off.js?v=1203j"></script>
-<script src="lib/voice.js?v=1203j"></script>
-<script src="lib/mock.js?v=1203j"></script>
-<script src="lib/sit.js?v=1203j"></script>
+<script src="lib/ads.js?v=1203k"></script>
+<script src="lib/billboard.js?v=1203k"></script>
+<script src="lib/road2.js?v=1203k"></script>
+<script src="highway-off.js?v=1203k"></script>
+<script src="lib/voice.js?v=1203k"></script>
+<script src="lib/mock.js?v=1203k"></script>
+<script src="lib/sit.js?v=1203k"></script>
 </body></html>

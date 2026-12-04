@@ -182,6 +182,7 @@ function occ(c){const p=me();if(c.road==='P')return R.mz==null&&!c.gone&&Math.ab
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;const p=me();
  // 指令和阶段
  if(!R.b0&&t>=.6){R.b0=1;banner('考官：从下一个出口（342 Maple Rd）驶出高速','#ffe27a',1)}
+ if(R.b0&&!R.sgA&&t>=2.6&&!R.miss){R.sgA=1;setSig('R')}      /* 听完指令系统自动打右转灯（和进入高速一样，转向灯不用你管） */
  if(R.ph===1&&R.d<.5&&!R.lc){R.ph=2;banner(p[0]<XG-300?'进了最右车道（出口专用道）：离出口还远，跟上车流加速到 110':'进了最右车道（出口专用道）','#ffe27a')}
  if(R.ph===1&&!R.lr&&R.d>1.8&&!(R.lc&&R.lc.d1<1)&&p[0]>XG-450){R.lr=1;ev('lateRight')}
  if(R.ph<=2&&p[0]>=XG-300&&(R.ph===2||R.d<.5)){R.ph=3;banner('快到出口：现在开始减速，匝道弯道建议 60 km/h','#ffe27a')}
