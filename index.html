@@ -14,17 +14,17 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
 /* 首页：先选语言 → 首页（单项练习 / 模拟考试）→ 模拟考试选 G2 或 G → 选容易或困难 → 开始；单项练习是所有项目的列表
-   风格沿用路牌：安省路名牌的绿色做标题，信号灯的黄色做强调 */
+   配色跟图标一致：蓝到青绿做标题，信号灯的黄色做强调 */
 :root{
-  --bg:#eef1ee;--card:#ffffff;--ink:#17201b;--mute:#5c6a62;--line:#d3dad5;
-  --sign:#0f6b3a;--sign-ink:#ffffff;--signal:#e8aa1d;--live:#1f8a4c;--soon:#b7791f;--plan:#7a8780;--hard:#b4372b;
+  --bg:#eef3f7;--card:#ffffff;--ink:#16202b;--mute:#5a6878;--line:#d3dde6;
+  --sign:#1f78d8;--sign-ink:#ffffff;--sign2:linear-gradient(120deg,#1f78d8 0%,#1a9fc4 55%,#16b08c 100%);--signal:#e8aa1d;--live:#12937a;--soon:#b7791f;--plan:#7a8780;--hard:#b4372b;
   --f-display:"Overpass","Noto Sans SC",system-ui,sans-serif;
   --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#121815;--card:#1b2320;--ink:#e6ece8;--mute:#9aa8a0;--line:#2c3732;--sign:#14824a;--sign-ink:#ffffff;--signal:#f0b93a;--live:#43b072;--soon:#e0a54a;--plan:#87958d;--hard:#e0685b;color-scheme:dark}}
+  --bg:#10171f;--card:#19232e;--ink:#e6edf3;--mute:#9aa9b8;--line:#2a3845;--sign:#2a83e0;--sign-ink:#ffffff;--sign2:linear-gradient(120deg,#1f6fc8 0%,#1689ac 55%,#12977a 100%);--signal:#f0b93a;--live:#3cc2a2;--soon:#e0a54a;--plan:#87958d;--hard:#e0685b;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#121815;--card:#1b2320;--ink:#e6ece8;--mute:#9aa8a0;--line:#2c3732;--sign:#14824a;--sign-ink:#ffffff;--signal:#f0b93a;--live:#43b072;--soon:#e0a54a;--plan:#87958d;--hard:#e0685b;color-scheme:dark}
+  --bg:#10171f;--card:#19232e;--ink:#e6edf3;--mute:#9aa9b8;--line:#2a3845;--sign:#2a83e0;--sign-ink:#ffffff;--sign2:linear-gradient(120deg,#1f6fc8 0%,#1689ac 55%,#12977a 100%);--signal:#f0b93a;--live:#3cc2a2;--soon:#e0a54a;--plan:#87958d;--hard:#e0685b;color-scheme:dark}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
@@ -41,7 +41,7 @@ html[lang="en"] .en{display:inline;font-size:1em;opacity:1;font-weight:inherit;l
 .back[hidden]{display:none}
 .lang{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer}
 /* 路牌式标题 */
-.sign{background:var(--sign);color:var(--sign-ink);border-radius:10px;padding:18px 22px;border:3px solid var(--sign);box-shadow:inset 0 0 0 2px var(--sign-ink);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+.sign{background:var(--sign2);border-color:transparent!important;color:var(--sign-ink);border-radius:10px;padding:18px 22px;border:3px solid var(--sign);box-shadow:inset 0 0 0 2px var(--sign-ink);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
 .sign h1{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(26px,5vw,38px);line-height:1.15;text-wrap:balance}
 .sign h1 .en{font-size:.5em;margin-top:2px}
 .sign p{margin:6px 0 0;opacity:.92;max-width:56ch}
@@ -52,11 +52,11 @@ h2 .en{font-size:.62em}
 /* 大按钮（首页两项、G2/G、难度、语言） */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .tile{position:relative;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;cursor:pointer;min-width:0;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-.licbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 4px}.licbar .lb{font-size:14px;color:var(--mute);font-weight:600}
-.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:3px}
-.seg button{border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--mute);padding:6px 14px;border-radius:999px;cursor:pointer}
+.licbar{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 2px}.licbar .lb{font-size:14px;color:var(--mute);font-weight:600}
+.seg{display:inline-flex;background:var(--card);border:2px solid var(--sign);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;font:inherit;font-size:16px;font-weight:800;color:var(--mute);padding:8px 24px;border-radius:999px;cursor:pointer}
 .seg button.sel{background:var(--sign);color:var(--sign-ink)}.seg .en{display:inline;font-size:1em;opacity:1}html:not([lang="en"]) .seg .en{display:none}
-.lichint{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.lichint{font-size:13px;color:var(--mute);margin:2px 0 10px;text-align:center}
 .tile:hover,.tile:focus-visible{border-color:var(--signal);outline:none;transform:translateY(-1px)}
 .tile .k{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1.15}
 .tile .k .en{font-size:.55em;margin-top:2px}
@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1204b"></script>
-<script src="lib/voice.js?v=1204b"></script>
-<script src="lib/sheet.js?v=1204b"></script>
+<script src="lib/mockfx.js?v=1204c"></script>
+<script src="lib/voice.js?v=1204c"></script>
+<script src="lib/sheet.js?v=1204c"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1204b';
+const V='1204c';
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
  'green-right':{zh:'绿灯右转',en:'Right turn on green',dz:'行人和自行车、对面左转车、黄灯、警车，每次随机组合',de:'Pedestrians, cyclists, oncoming left-turners, amber lights and police cars in random combinations'},
