@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="路考练习">
-<meta name="theme-color" content="#0f6b3a">
+<meta name="theme-color" content="#4f9ad8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>安省路考练习场</title>
@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1203k"></script>
-<script src="lib/voice.js?v=1203k"></script>
-<script src="lib/sheet.js?v=1203k"></script>
+<script src="lib/mockfx.js?v=1203l"></script>
+<script src="lib/voice.js?v=1203l"></script>
+<script src="lib/sheet.js?v=1203l"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1203k';
+const V='1203l';
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
  'green-right':{zh:'绿灯右转',en:'Right turn on green',dz:'行人和自行车、对面左转车、黄灯、警车，每次随机组合',de:'Pedestrians, cyclists, oncoming left-turners, amber lights and police cars in random combinations'},
@@ -299,7 +299,7 @@ function apply(){document.documentElement.lang=LANG==='en'?'en':'zh-CN';document
  const b=document.getElementById('langBtn');b.textContent=LANG==='en'?'中文':'English'}
 // ---------- 单项列表 ----------
 // 先选考 G2 还是 G（记在这台手机上，和模拟考试共用）：G2 不练高速和直行，G 不练小区项目；红绿灯、停牌、换线、停车场两种都练，场景按选的标准判分
-const LICX={g2:['straight-g','straight-r','highway-on','highway-off'],g:['residential','three-point','hill-park','parallel']};
+const LICX={g2:['straight-g','straight-r','highway-on','highway-off'],g:['residential','three-point','hill-park','parallel','stall']};
 let PL='g2';try{PL=localStorage.getItem('rt_lic')==='g'?'g':'g2'}catch(e){}
 function setPL(k){PL=k;try{localStorage.setItem('rt_lic',k)}catch(e){}renderPractice()}
 function renderPractice(){document.querySelectorAll('#licPick button').forEach(b=>{b.classList.toggle('sel',b.dataset.lic===PL);b.setAttribute('aria-checked',b.dataset.lic===PL)});
