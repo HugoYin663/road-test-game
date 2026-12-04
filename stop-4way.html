@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>四面停牌右转 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1203h"></script>
+<script src="lib/mockfx.js?v=1203i"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -63,28 +63,21 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <button class="md" data-diff="easy"><b>简单</b><span>只有左边一辆车，比你晚到：你停稳、观察后先走</span></button>
 <button class="md" data-diff="hard"><b>困难</b><span>对面左转车最先到、你第二，左边直行车和右边的车都比你晚到，要等你先走</span></button>
 </div>
-<details><summary>规则说明（第一次玩请先看）</summary><div style="text-align:left">
-<p>1. 离路口约 30 米就打好<b>右转灯</b>。车会自己慢下来，但<b>不会自己停</b>：要按<b>停车</b>，在<b>粗白停车线前</b>完全停住（车头接近停车线、不压线）。没有完全停车就开过去，是严重错误。</p>
-<p>2. 停稳后按住<b>看左</b>、<b>看右</b>，看清路口四个方向的车，记住<b>谁先停稳</b>。</p>
-<p>3. <b>先停稳的先走</b>。比你先停下的车（比如对面要左转的车）要等它先通过、离开路口，再按<b>行驶</b>。两辆车同时停下时，让右边的车先走；左转的车让直行的车。</p>
-<p>4. 比你晚到的车要等你（左边过来的直行车会开进你要转进去的那条车道，有冲突，但你先停稳，你先走）。<b>轮到你时要果断开过去</b>：一直不走，别人会以为你在让它，反而更乱（扣分）。</p>
-<p>5. 行人在人行横道上（或正要走上来）时，等他走过去再走。</p>
-<p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>
-</div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b></li><li><b>停车</b>：车不会自己停，要自己按</li><li><b>看左</b>、<b>看右</b>（按住一直看）</li><li>轮到你时按<b>行驶</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：转弯</li><li>车速：接近路口自动减速</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1203h"></script>
-<script src="lib/en.js?v=1203h"></script>
-<script src="lib/actors.js?v=1203h"></script>
-<script src="lib/mirgeo.js?v=1203h"></script>
-<script src="lib/cockpit.js?v=1203h"></script>
-<script src="lib/hq.js?v=1203h"></script>
-<script src="lib/ui.js?v=1203h"></script>
-<script src="lib/houses.js?v=1203h"></script>
-<script src="stop-4way.js?v=1203h"></script>
-<script src="stop-left.js?v=1203h"></script>
-<script src="lib/voice.js?v=1203h"></script>
-<script src="lib/mock.js?v=1203h"></script>
-<script src="lib/sit.js?v=1203h"></script>
+<script src="lib/core.js?v=1203i"></script>
+<script src="lib/en.js?v=1203i"></script>
+<script src="lib/actors.js?v=1203i"></script>
+<script src="lib/mirgeo.js?v=1203i"></script>
+<script src="lib/cockpit.js?v=1203i"></script>
+<script src="lib/hq.js?v=1203i"></script>
+<script src="lib/ui.js?v=1203i"></script>
+<script src="lib/houses.js?v=1203i"></script>
+<script src="stop-4way.js?v=1203i"></script>
+<script src="stop-left.js?v=1203i"></script>
+<script src="lib/voice.js?v=1203i"></script>
+<script src="lib/mock.js?v=1203i"></script>
+<script src="lib/sit.js?v=1203i"></script>
 </body></html>

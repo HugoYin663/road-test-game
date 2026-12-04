@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>出高速 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1203h"></script>
+<script src="lib/mockfx.js?v=1203i"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -78,31 +78,24 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <h2>出高速 · 3D</h2>
 <p>你在 401 高速往东的<b>右数第二条车道</b>，这条车道车多，大家只开 80 左右。考官会让你从下一个出口（EXIT 342 Maple Rd）出高速。画面是<b>全屏驾驶视角</b>。左边按键：<b>中、侧镜</b>（中镜 → 右镜）、<b>右转灯</b>、<b>盲点</b>（回头看右盲点）；右边：<b>加速</b>、<b>减速</b>、<b>换线</b>。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>开始练习</b><span>换一次线进最右车道（出口专用道）→ 加速到 110 → 快到出口再减速 → 匝道弯道</span></button></div>
-<details><summary>规则说明（第一次玩请先看）</summary><div style="text-align:left">
-<p>1. <b>提早换进最右车道</b>：你右边就是最右车道，它是<b>出口专用道</b>，前面直接分出去变成出口匝道，只要换这一次线。看到“EXIT 342 · 1 km”预告牌后，按 SMOG 换过去：先打<b>右转灯</b>，再按<b>中、侧镜</b>和<b>盲点</b>（看中镜、右镜，再回头看右盲点），空档合适马上按<b>换线</b>（转向灯至少闪 3 秒）。最右车道的车一团一团的，比你快：等一团车从后面超过去、空档到了你旁边再换。拖到快到出口还没换会扣分；过了分岔口还没换进去，就错过了出口（严重错误）。</p>
-<p>2. <b>换过去后加速</b>：最右车道的车开 108 左右，刚换进去时离出口还很远：要<b>按住加速</b>，跟上车流开到 110 左右（限速 110，不要超过）。一直只开 80 会扣分。也不要还在原来的车道上就减速。</p>
-<p>3. <b>快到出口再减速</b>：看到带斜箭头的 EXIT 牌、离分岔口约 300 米时，按<b>减速</b>，在出口车道里把车速降下来。</p>
-<p>4. <b>匝道</b>：分岔后匝道往右转。黄牌建议速度 60 km/h：快到出口时就在出口车道里把车速降下来，进弯时超过约 76 会扣分。开到弯道，这个项目就结束了（后面接城市道路）。</p>
-<p>6. 在高速上和前车保持约 2 秒的距离。两个键都不按时，追近前车会自动松油门；一直按着加速往前冲就不会。</p>
-<p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>
-</div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b>、<b>中·侧镜</b>、<b>盲点</b>、<b>换线</b></li><li>车速：<b>加速</b>、<b>刹车</b>（按住起作用）</li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：保持车道、换线过程</li><li>跟前车太近时自动松油门（没按住加速时）</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1203h"></script>
-<script src="lib/en.js?v=1203h"></script>
-<script src="lib/actors.js?v=1203h"></script>
-<script src="lib/mirgeo.js?v=1203h"></script>
-<script src="lib/cockpit.js?v=1203h"></script>
-<script src="lib/hq.js?v=1203h"></script>
-<script src="lib/ui.js?v=1203h"></script>
-<script src="lib/hwy-opt.js?v=1203h"></script>
+<script src="lib/core.js?v=1203i"></script>
+<script src="lib/en.js?v=1203i"></script>
+<script src="lib/actors.js?v=1203i"></script>
+<script src="lib/mirgeo.js?v=1203i"></script>
+<script src="lib/cockpit.js?v=1203i"></script>
+<script src="lib/hq.js?v=1203i"></script>
+<script src="lib/ui.js?v=1203i"></script>
+<script src="lib/hwy-opt.js?v=1203i"></script>
 <script>ROADOPT.hwy.noRamp=true</script>
-<script src="lib/ads.js?v=1203h"></script>
-<script src="lib/billboard.js?v=1203h"></script>
-<script src="lib/road2.js?v=1203h"></script>
-<script src="highway-off.js?v=1203h"></script>
-<script src="lib/voice.js?v=1203h"></script>
-<script src="lib/mock.js?v=1203h"></script>
-<script src="lib/sit.js?v=1203h"></script>
+<script src="lib/ads.js?v=1203i"></script>
+<script src="lib/billboard.js?v=1203i"></script>
+<script src="lib/road2.js?v=1203i"></script>
+<script src="highway-off.js?v=1203i"></script>
+<script src="lib/voice.js?v=1203i"></script>
+<script src="lib/mock.js?v=1203i"></script>
+<script src="lib/sit.js?v=1203i"></script>
 </body></html>

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>左转箭头 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1203h"></script>
+<script src="lib/mockfx.js?v=1203i"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -80,33 +80,25 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <button class="md" data-diff="easy"><b>简单</b><span>前面最多一辆车，箭头一直亮着：打灯、观察，不用停车，直接按箭头左转</span></button>
 <button class="md" data-diff="hard"><b>困难</b><span>看得到箭头，但前面还有 3 辆车，其实赶不上：箭头变黄、熄灭时你还在后面。圆灯是红灯就停在停车线后；是绿灯就开进路口（可以用 Zig-Zag），按绿灯左转的方法等空档再转</span></button>
 </div>
-<details><summary>规则说明（第一次玩请先看）</summary><div style="text-align:left">
-<p>1. 绿色左转箭头亮时，左转有保护：对面直行车是红灯。跟着前车顺畅地转过去，不要无故停车（停着不走会被后车催，算延误交通）。</p>
-<p>2. 箭头变<b>黄</b>：和黄灯一样，能安全停下就要停。箭头随后熄灭，这时要看<b>圆灯</b>：</p>
-<p>· 圆灯是<b>红灯</b>（红灯 + 箭头的路口）：停在停车线后面，不能进路口。等圆灯变绿，再按<b>绿灯左转</b>的方法开进路口等候。</p>
-<p>· 圆灯是<b>绿灯</b>（绿灯 + 箭头的路口）：不用停车，慢慢开进路口，找好位置等候（可以用 Zig-Zag），然后按绿灯左转的方法：对面直行车马上就会开过来，看清两条车道的空档、右转车和行人再转。</p>
-<p>3. 绿灯左转部分的规则和「绿灯左转」一样：进路口等候要车正轮正，转弯前按<b>观察路口</b>看左边，让对面直行车、右转车、自行车和行人。</p>
-<p><b>转完以后：靠右行驶</b>。左转要转进最近的<b>左车道</b>（最里面那条画着黄色斜线的是隔离区，不能开）。左车道是超车道，转完后要在安全时换到<b>右车道</b>：这时按键会变成和“换线”项目一样——打<b>右转灯</b>、按<b>中、侧镜</b>看中镜和右镜、按<b>盲点</b>回头看右盲点（两个连着按，动作连贯），空档够了再按<b>换线</b>，换好后关掉转向灯。一直不换会扣分。<b>困难模式</b>里，后面会有车很快追上来，换到右车道超你：等它超过去、右车道空了再换。</p>
-<p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>
-</div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>左转灯</b></li><li><b>停车</b>／<b>行驶</b>：不按停车，车会跟着前车转过去</li><li><b>Zig-Zag</b>：开进路口里等候</li><li><b>观察键</b>（G2：观察路口、中·侧镜、盲点；G：左侧观察、中镜、右侧观察）</li><li>转完后换到右车道：<b>右转灯</b>、<b>中·侧镜</b>、<b>盲点</b>、<b>换线</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：进路口、转弯、换线</li><li>车速：接近路口自动减速，跟着前车，转完加速</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/ixo-ltl.js?v=1203h"></script>
-<script src="lib/core.js?v=1203h"></script>
-<script src="lib/en.js?v=1203h"></script>
-<script src="lib/intersection.js?v=1203h"></script>
-<script src="lib/actors.js?v=1203h"></script>
-<script src="lib/ads.js?v=1203h"></script>
-<script src="lib/billboard.js?v=1203h"></script>
-<script src="lib/mirgeo.js?v=1203h"></script>
-<script src="lib/cockpit.js?v=1203h"></script>
-<script src="lib/hq.js?v=1203h"></script>
-<script src="lib/rules.js?v=1203h"></script>
-<script src="lib/ui.js?v=1203h"></script>
-<script src="lib/arrow-mode.js?v=1203h"></script>
-<script src="green-left.js?v=1203h"></script>
-<script src="lib/voice.js?v=1203h"></script>
-<script src="lib/mock.js?v=1203h"></script>
-<script src="lib/sit.js?v=1203h"></script>
+<script src="lib/ixo-ltl.js?v=1203i"></script>
+<script src="lib/core.js?v=1203i"></script>
+<script src="lib/en.js?v=1203i"></script>
+<script src="lib/intersection.js?v=1203i"></script>
+<script src="lib/actors.js?v=1203i"></script>
+<script src="lib/ads.js?v=1203i"></script>
+<script src="lib/billboard.js?v=1203i"></script>
+<script src="lib/mirgeo.js?v=1203i"></script>
+<script src="lib/cockpit.js?v=1203i"></script>
+<script src="lib/hq.js?v=1203i"></script>
+<script src="lib/rules.js?v=1203i"></script>
+<script src="lib/ui.js?v=1203i"></script>
+<script src="lib/arrow-mode.js?v=1203i"></script>
+<script src="green-left.js?v=1203i"></script>
+<script src="lib/voice.js?v=1203i"></script>
+<script src="lib/mock.js?v=1203i"></script>
+<script src="lib/sit.js?v=1203i"></script>
 </body></html>

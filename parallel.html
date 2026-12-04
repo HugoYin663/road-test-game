@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>平行停车 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1203h"></script>
+<script src="lib/mockfx.js?v=1203i"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -85,32 +85,22 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <h2>平行停车 · 3D</h2>
 <p>小区路边停着两辆车，前面那辆白车是参考车（车顶上方有蓝色箭头），两车之间有一个约 8.5 米长的空位。你要<b>倒车平行停进去</b>。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>分步练习</b><span>从参考车旁边静止开始，车位约 8.5 米</span></button><button class="md" data-diff="exam"><b>考试模式</b><span>行驶中听考官指令，停到白车旁边，再倒进去</span></button><button class="md" data-diff="hard"><b>困难模式</b><span>考试模式＋倒车时后面有自行车骑过来</span></button></div>
-<details><summary>操作和规则（第一次玩请先看）</summary><div style="text-align:left">
-<p><b>两种玩法</b>：<b>分步练习</b>从静止开始，专门练倒车入位；<b>考试模式</b>和真实路考一样，车在路上行驶（系统保持车道，约 35 km/h），一开始考官就发指令。听到指令后看后视镜、打右转灯（有大约 10 秒）；快到的时候系统会自动减速到很慢（约 6 km/h），你在想停的地方点一下<b>停车</b>，车很快停住（和红灯停车一样）。停住后“停车”键变成<b>油门</b>，方向盘和挡位出现，后面自己操作。开过头没停下来算没完成。</p>
-<p><b>操作</b>：全屏是驾驶视角。右边：<b>油门</b>按住车就慢慢走（D 往前、R 往后），松开就刹车停住；<b>⟲ ⟳</b> 按住往左、往右打方向盘（打到底约 1.3 秒），旁边的小方向盘显示打了多少度（打到底是 540°，一圈半）；<b>P R D</b> 换挡（车停稳才能换）。左边：<b>右转灯</b>；<b>右侧观察</b>（依次看中间后视镜、右后视镜、右边盲点）；<b>360° 观察</b>（左后盲点、左镜、中镜、右镜、右后盲点、正后面依次看一遍，倒车前要做）；<b>左镜、右镜</b>（按住，画面拉近看外后视镜，用来找参考点）。可以同时按两个键，比如一边按住油门一边打方向。</p>
-<p>1. <b>开到参考车旁边</b>：打<b>右转灯</b>、按<b>右侧观察</b>（后面没有车紧跟着、右边没有自行车）；开到参考车旁边停住：和它平行、<b>相隔约 1 米</b>，你的<b>后保险杠和它的后保险杠对齐</b>，或者你的<b>后轮对准它的车尾</b>。</p>
-<p>2. <b>倒进去</b>：挂 <b>R</b>，做 <b>360° 观察</b>，慢慢倒车；方向盘<b>往右打到底</b>，往车位里转。考试要求倒车过程中一直观察：<b>倒车前、车身斜着回正时、往左打方向前</b>各做一次 360° 观察（至少 3 次，时间点不用很准）。停下以后“右侧观察”变成<b>看右前方</b>：按住就转头看右前方，右边 A 柱和右镜在画面偏左，用来找参考点。<b>困难模式</b>里，倒车时会有自行车从后面沿马路骑过来：发现了就停车让它先过去。</p>
-<p>3. 按住<b>左镜</b>看：能在左镜里看到<b>后车的两个车头灯</b>时（车身大约斜 30°），把方向盘<b>回正</b>，继续直着往后倒。方向盘回到“正”时会停一下，松开再按才会继续往那边打。</p>
-<p>4. 看前面：参考车的<b>左后角</b>和你车<b>右边 A 柱与前挡风玻璃的夹角</b>对齐时，方向盘<b>往左打到底</b>（宁早勿晚：晚了车尾会碰路缘；早一点只是离路缘远些，最后可以再调整），车尾往前摆、车身慢慢摆正；和路缘<b>平行</b>时（或者离后车很近时）停住。</p>
-<p>5. 按住<b>右镜</b>看和路缘的距离。挂 <b>D</b>，往前一点停在两辆车<b>中间</b>，离路缘 <b>30 厘米以内</b>、和路缘平行（有宽容度：前后轮都在 45 厘米内、前后相差不大都不算错；前后相差很多，比如前 50 后 10，就是“不平行于路缘”）；停在参考车旁边的起始位置不扣分，只影响后面好不好倒；关掉转向灯，挂 <b>P</b>。挂 P 以后，再点 P 档左边的<b>手刹键 (P)</b> 拉上手刹，这个项目才算完成（5 秒内没拉算错；拉好以后停 1.5 秒左右没有别的操作才算完成，挂了 P 又马上换掉当作误操作，可以继续）。</p>
-<p>倒进去以后，最多可以<b>调整两次</b>：往前、再往后算一次调整（挪不到 30 厘米不算），最后往前停到中间不另算。不要碰到前后的车（严重错误），车轮不要撞路缘。</p>
-<p>离路缘的距离靠自己看：挂 R 时右侧外后视镜会自动往下翻，能看到右后轮和路缘（要求 30 厘米以内，平行停车 45 厘米内不算错）。前车、后车离得近时，右上角会显示雷达弧线（像车上的倒车雷达）：弧线离小车越近、越短就越近，颜色从黄变到红。违规会当场闪现提示，结束后汇总成卡片。</p>
-</div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b>、<b>右侧观察</b>、<b>360° 观察</b>、<b>左镜</b>、<b>右镜</b></li><li>考试模式在路上：选好位置点<b>停车</b></li><li>停下以后自己开：<b>油门</b>（按住慢慢走）、方向盘 <b>⟲ ⟳</b>、档位 <b>P R D</b></li><li>停好后挂 <b>P</b>、拉<b>手刹</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>考试模式路上的方向和车速，快到参考车时自动降到很慢</li></ul></div></details>
 <p class="mu">参考 Canadian Pro Drivers 教材的步骤。仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1203h"></script>
-<script src="lib/en.js?v=1203h"></script>
-<script src="lib/actors.js?v=1203h"></script>
-<script src="lib/mirgeo.js?v=1203h"></script>
-<script src="lib/cockpit.js?v=1203h"></script>
-<script src="lib/hq.js?v=1203h"></script>
-<script src="lib/ui.js?v=1203h"></script>
-<script src="lib/houses.js?v=1203h"></script>
-<script src="lib/hood.js?v=1203h"></script>
-<script src="lib/lowspeed.js?v=1203h"></script>
-<script src="parallel.js?v=1203h"></script>
-<script src="lib/voice.js?v=1203h"></script>
-<script src="lib/mock.js?v=1203h"></script>
-<script src="lib/sit.js?v=1203h"></script>
+<script src="lib/core.js?v=1203i"></script>
+<script src="lib/en.js?v=1203i"></script>
+<script src="lib/actors.js?v=1203i"></script>
+<script src="lib/mirgeo.js?v=1203i"></script>
+<script src="lib/cockpit.js?v=1203i"></script>
+<script src="lib/hq.js?v=1203i"></script>
+<script src="lib/ui.js?v=1203i"></script>
+<script src="lib/houses.js?v=1203i"></script>
+<script src="lib/hood.js?v=1203i"></script>
+<script src="lib/lowspeed.js?v=1203i"></script>
+<script src="parallel.js?v=1203i"></script>
+<script src="lib/voice.js?v=1203i"></script>
+<script src="lib/mock.js?v=1203i"></script>
+<script src="lib/sit.js?v=1203i"></script>
 </body></html>

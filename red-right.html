@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>红灯右转 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1203h"></script>
+<script src="lib/mockfx.js?v=1203i"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -61,33 +61,23 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#2f6fe0;font-we
 <button class="md" data-std="g"><b>按 G 标准练习</b><span>同上，转弯前还要做一次右后观察</span></button>
 </div>
 <p id="dfw">难度：<label><input type="radio" name="df" value="easy" checked> 简单（横路车很少，没有行人，停稳看清就能转）</label>　<label><input type="radio" name="df" value="hard"> 困难（4 种情况轮流练：让行人和车流、让对面左转车、红灯变绿、右侧左转车；点画面上方的标题可以切换）</label></p>
-<details><summary>规则说明（第一次玩请先看）</summary><div style="text-align:left">
-<p>1. 打<b>右转灯</b>，按<b>停车</b>，在停车线后<b>完全停住</b>（车速 0）。一直不停车就转弯，路考直接不合格；停过了线或一下停到人行横道上，算停了车但位置不对，扣分；如果正好挡住过街行人，是严重错误。</p>
-<p>2. 左边的 SUV 挡着视线时，按<b>行驶</b>，车会很慢地往前挪（creep out），随时准备按<b>停车</b>。挪的时候可以<b>按住观察路口</b>，一直盯着左边，松开就转回前方。车头没进入横向道路之前，停在本方人行横道上是可以的，但有行人要过就不行。</p>
-<p>3. 车头大约挪进人行横道 1 米，才能从 SUV 前面看到远处。这时看左边：<b>观察路口</b>点一下，看一眼左边就转回前方；按住就一直看左边，松开转回。离路口还远时按，是“左—右—左”看一遍。横向是<b>两条车道</b>，两条都要看。左道（内道）的车虽然不会和你进同一条车道，也不能和它同时进入路口。还要看过街的<b>行人</b>和横向自行车道里的<b>自行车</b>。</p>
-<p>4. 出现明显的空档、而且没有行人和自行车时，再按<b>行驶</b>转弯；有任何冲突，就按停车继续等。按 G 标准时，起步前还要按一次<b>盲点</b>。</p>
-<p><b>观察按键</b>：<b>中、侧镜</b>看中镜和右镜，<b>盲点</b>转头看右后盲点（按住一直看）；两个连着按，动作连贯。G2 转弯不查镜子、盲点。<b>G 牌标准</b>：接近路口要按“中、侧镜”和“盲点”（分开扣分）；停车等待时继续观察；转完弯后“中、侧镜”变成“中镜”，在加速到车流速度之前看一眼。</p>
-<p><b>变灯的情况</b>（有时出现）：等待中横向的行人灯先闪、变红手，然后横向变<b>黄灯</b>。黄灯时如果没有车抢黄灯，是右转的好机会；如果有车冲黄灯，要继续让，等它过去，横向变红、四面全红的约 2 秒里也可以转。接下来有两种：</p>
-<p>① 本方和对面同时亮<b>红灯 + 左转箭头</b>：两个方向的左转车一起转（你左边的 SUV 也是左转）。对面左转车优先，你要让它们，有明显空档才能转。箭头很短，大约 3 辆车，之后箭头变黄、熄灭，本方变<b>绿灯</b>。</p>
-<p>② 只有对面先放行：你看到的灯<b>一直是红灯</b>，没有变化，但对面的左转车开始转了（它们那边是绿灯 + 左转箭头，你看不到），对面直行车也开过来。这时一样要让对面左转车。大约 3 辆转过去，第 4 辆开进路口里等，本方变<b>绿灯</b>。</p>
-<p>本方变绿灯后，就按<b>绿灯右转</b>的规则：右转比对面左转优先（在路口里等的左转车会让你），但要让你要转入那条路的人行横道上的行人，车头停在人行横道外面等；转之前做最后一次右后观察。</p>
-<p>红灯右转不是必须的：看不清或没把握，可以一直等。</p></div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b></li><li><b>停车</b>／<b>行驶</b>：停下后按行驶会慢慢往前探，再按停车停住</li><li><b>观察路口</b>（按住一直看左边）、<b>中·侧镜</b>、<b>盲点</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：转弯</li><li>车速：接近路口自动减速，转完加速到 60</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1203h"></script>
-<script src="lib/en.js?v=1203h"></script>
-<script src="lib/intersection.js?v=1203h"></script>
-<script src="lib/actors.js?v=1203h"></script>
-<script src="lib/ads.js?v=1203h"></script>
-<script src="lib/billboard.js?v=1203h"></script>
-<script src="lib/mirgeo.js?v=1203h"></script>
-<script src="lib/cockpit.js?v=1203h"></script>
-<script src="lib/hq.js?v=1203h"></script>
-<script src="lib/rules.js?v=1203h"></script>
-<script src="lib/ui.js?v=1203h"></script>
-<script src="red-right.js?v=1203h"></script>
-<script src="lib/voice.js?v=1203h"></script>
-<script src="lib/mock.js?v=1203h"></script>
-<script src="lib/sit.js?v=1203h"></script>
+<script src="lib/core.js?v=1203i"></script>
+<script src="lib/en.js?v=1203i"></script>
+<script src="lib/intersection.js?v=1203i"></script>
+<script src="lib/actors.js?v=1203i"></script>
+<script src="lib/ads.js?v=1203i"></script>
+<script src="lib/billboard.js?v=1203i"></script>
+<script src="lib/mirgeo.js?v=1203i"></script>
+<script src="lib/cockpit.js?v=1203i"></script>
+<script src="lib/hq.js?v=1203i"></script>
+<script src="lib/rules.js?v=1203i"></script>
+<script src="lib/ui.js?v=1203i"></script>
+<script src="red-right.js?v=1203i"></script>
+<script src="lib/voice.js?v=1203i"></script>
+<script src="lib/mock.js?v=1203i"></script>
+<script src="lib/sit.js?v=1203i"></script>
 </body></html>
