@@ -1,6 +1,6 @@
 {
- "name": "EyesOnTest",
- "short_name": "EyesOnTest",
+ "name": "RoadTest Ready",
+ "short_name": "RoadTest Ready",
  "start_url": "./index.html",
  "scope": "./",
  "display": "fullscreen",
