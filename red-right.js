@@ -158,6 +158,7 @@ function cmd(m){if(!playing||R.over||R.crash||(R.u>=ce+1&&m!=='mir'))return;    
  if(m==='look'||m==='mir'){if(m==='look')R.lkHold=true;else R.mHold=true;const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');if(R.lookT>=0){if(K!==R.lkK){R.lkQ=K;mk()}return}startLook(K);return}
   if(m==='scan'){R.lookT=-1;R.pit=0;R.lkK=null;R.lkQ=null;mk();R.scT=0;R.scRel=null;yawD=0;R.scQ=R.u>=uS-3;R.scHold=true;R.scUp=null;return}      // 随时可以重新看路口（会打断正在做的右后观察）
  if(m===R.mode)return;
+ if(m==='creep'){if(R.v>.2||!R.full){flash('先停车，再前移');return}R.mode='creep';mk();return}      /* 前移：按住慢慢往前（最远到人行横道边），松开就停 */
  if(m==='stop'){const dA=uS-R.u;if(R.u<uS-.2&&dA>R.v*R.v/(2*AB)+.2){R.stopT=uS;R.stopA=Math.max(AB,R.v*R.v/(2*Math.max(.1,dA)))}else{R.stopA=7;R.stopT=R.u+R.v*R.v/14}}
  if(m==='turn'){if(R.v<.05)R.goAt=R.t;if(front(R.u)[1]>=-14.6)R.goN=true}      // 已经挪出来看清了再按行驶：正常起步转弯
  if(m==='turn'&&!R.turnU)R.turnU=R.u;
@@ -166,12 +167,13 @@ function cmd(m){if(!playing||R.over||R.crash||(R.u>=ce+1&&m!=='mir'))return;    
  R.mode=m;mk()}
 function pickTgt(){return null}
 // 松开“观察路口”：按住的时候一直看左边，松开就转回前方
-function cmdUp(m){if(m==='mir'&&R){R.mHold=false;return}if(m==='look'&&R){R.lkHold=false;return}if(m!=='scan'||!R||!R.scHold)return;R.scHold=false;R.scUp=R.scT}
+function cmdUp(m){if(m==='creep'&&R&&R.mode==='creep'){R.mode='stop';R.stopA=4;R.stopT=R.u+R.v*R.v/8;mk();return}if(m==='mir'&&R){R.mHold=false;return}if(m==='look'&&R){R.lkHold=false;return}if(m!=='scan'||!R||!R.scHold)return;R.scHold=false;R.scUp=R.scT}
 // ---------- 每一帧 ----------
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.mode;
  if(R.flQ&&R.flQ.length&&R.t>=R.flQ[0].t)flash(R.flQ.shift().s);
  if(m==='drive'&&R.entered){R.mode=m='turn';mk()}      // 一直没按停车、直接滑进路口转了弯：转完照常加速到 60，开完结束（没有停车＝严重错误）
  if(m==='drive'){const vt=vDrive(u);v=v>vt?Math.max(vt,v-4*dt):Math.min(vt,v+2*dt)}    // 不停车的话会慢慢滑过停车线
+ else if(m==='creep'){const vt=u<uC-.05?Math.min(1.3,Math.sqrt(6*Math.max(0,uC-u))):0;v=v>vt?Math.max(vt,v-4*dt):Math.min(vt,v+1.5*dt);if(vt===0&&v<.05&&!R.crMax){R.crMax=1;flash('已经到人行横道边了，不能再往前')}}
  else if(m==='stop'){const dS=R.stopT-u;if(dS>.05)v=Math.min(v,Math.sqrt(2*R.stopA*dS));else v=0}
   else if(m==='turn'){const fz0=front(u)[1],cr=fz0<-13&&!R.goN;const vt=cr?1.3:4.2+2.8*ss(ce-6,ce+14,u)+9.7*ss(ce+6,ce+70,u);      /* 转完弯后正常加速到 60 左右（G2、G 都是） */v=Math.min(vt,v+(cr?1.5:2.2)*dt)}      // 车头进横向道路之前慢慢往前挪（creep），随时可以按停车
  if(v<.05&&m==='stop'){v=0;R.stT+=dt;if(R.stopAt==null||R.stT<dt*1.5)R.stopAt=R.t;if(!R.full&&front(u)[1]<-11.5){R.full=true;R.fullT=R.t;const fz=front(u)[1];if(fz>=-15.1)ev('stopXw');else if(fz>-17)ev('stopOver')}}      // 第一次完全停车：停在哪里都算停了，但停过线、停在人行横道上要扣分else R.stT=0;      // 车头在停车线后完全停住
