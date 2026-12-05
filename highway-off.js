@@ -183,12 +183,12 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;const p=
  // 指令和阶段
  if(!R.b0&&t>=.6){R.b0=1;banner('考官：从下一个出口（342 Maple Rd）驶出高速','#ffe27a',1)}
  if(R.b0&&!R.sgA&&t>=2.6&&!R.miss){R.sgA=1;setSig('R')}      /* 听完指令系统自动打右转灯（和进入高速一样，转向灯不用你管） */
- if(R.ph===1&&R.d<.5&&!R.lc){R.ph=2;banner(p[0]<XG-300?'进了最右车道（出口专用道）：离出口还远，跟上车流加速到 110':'进了最右车道（出口专用道）','#ffe27a')}
+ if(R.ph===1&&R.d<.5&&!R.lc){R.ph=2;R.p2=t;banner(p[0]<XG-300?'进了最右车道（出口专用道）：离出口还远，跟上车流加速到 110':'进了最右车道（出口专用道）','#ffe27a')}
  if(R.ph===1&&!R.lr&&R.d>1.8&&!(R.lc&&R.lc.d1<1)&&p[0]>XG-450){R.lr=1;ev('lateRight')}
  if(R.ph<=2&&p[0]>=XG-300&&(R.ph===2||R.d<.5)){R.ph=3;banner('快到出口：现在开始减速，匝道弯道建议 60 km/h','#ffe27a')}
  if(R.ph<=3&&R.u>=UG){if(R.d>1.8&&!(R.lc&&R.lc.d1<1)){ev('missExit');R.ph=9;R.miss=t;R.mx=p[0];R.mz=p[1];R.lc=null;R.hd=0;setSig(null)}else{R.ph=4;banner('匝道：前方弯道，建议 60 km/h','#ffe27a')}}
  if(R.ph===4&&R.u>=UC1+2){if(R.v*3.6>76)ev('rampFastC',{add:'（进弯时 '+Math.round(R.v*3.6)+' km/h）'});R.ph=5;R.p5=t;banner('驶出高速完成','')}      /* 开到匝道第一个弯就结束（后面接城市道路） */
- if(R.ph<=2&&GSTD()&&!R.g5&&t>3&&t-Math.max(R.mCt||0,3)>7.5){R.g5=1;ev('gMir5')}      /* G 牌：在高速上行驶（出口前），每 5 秒左右要看一次中镜 */
+ if(R.ph===2&&GSTD())R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,R.p2));if(R.ph>=3&&GSTD()&&!R.g5&&(R.g5m||0)>7.5){R.g5=1;ev('gMir5')}      /* G 牌：换进出口车道后、往前开的这段，每 5 秒左右看一次中镜；快到出口时再判 */      /* G 牌：在高速上行驶（出口前），每 5 秒左右要看一次中镜 */
  if(R.ph===9&&t>R.miss+3){finish();return}
  // 停车线：车头＝车中心往前 2.3 米
  if(false){const front=R.u+2.3,dist=US-front;

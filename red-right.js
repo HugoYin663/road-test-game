@@ -173,7 +173,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(R.flQ&&R.flQ.length&&R.t>=R.flQ[0].t)flash(R.flQ.shift().s);
  if(m==='drive'&&R.entered){R.mode=m='turn';mk()}      // 一直没按停车、直接滑进路口转了弯：转完照常加速到 60，开完结束（没有停车＝严重错误）
  if(m==='drive'){const vt=vDrive(u);v=v>vt?Math.max(vt,v-4*dt):Math.min(vt,v+2*dt)}    // 不停车的话会慢慢滑过停车线
- else if(m==='creep'){const vt=u<uC-.05?Math.min(1.3,Math.sqrt(6*Math.max(0,uC-u))):0;v=v>vt?Math.max(vt,v-4*dt):Math.min(vt,v+1.5*dt);if(vt===0&&v<.05&&!R.crMax){R.crMax=1;flash('已经到人行横道边了，不能再往前')}}
+ else if(m==='creep'){R.crept=true;v=Math.min(1.3,v+1.5*dt)}      /* 前移不设界限：玩家自己决定挪到哪里、什么时候走 */
  else if(m==='stop'){const dS=R.stopT-u;if(dS>.05)v=Math.min(v,Math.sqrt(2*R.stopA*dS));else v=0}
   else if(m==='turn'){const fz0=front(u)[1],cr=fz0<-13&&!R.goN;const vt=cr?1.3:4.2+2.8*ss(ce-6,ce+14,u)+9.7*ss(ce+6,ce+70,u);      /* 转完弯后正常加速到 60 左右（G2、G 都是） */v=Math.min(vt,v+(cr?1.5:2.2)*dt)}      // 车头进横向道路之前慢慢往前挪（creep），随时可以按停车
  if(v<.05&&m==='stop'){v=0;R.stT+=dt;if(R.stopAt==null||R.stT<dt*1.5)R.stopAt=R.t;if(!R.full&&front(u)[1]<-11.5){R.full=true;R.fullT=R.t;const fz=front(u)[1];if(fz>=-15.1)ev('stopXw');else if(fz>-17)ev('stopOver')}}      // 第一次完全停车：停在哪里都算停了，但停过线、停在人行横道上要扣分else R.stT=0;      // 车头在停车线后完全停住
@@ -202,7 +202,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(v>.3&&f[1]>-15.6)R.peds.forEach(p=>{if(p.bike||p.hit||p.k==='A')return;const c=pedPos(p,R.t);if(c[1]>-15&&c[1]<-11.5&&Math.abs(c[0])<10.5&&Math.abs(c[0]-f[0])<3.2)ev('yieldP')});
  // 本方绿灯后：和绿灯右转同一套判定——车身压到右侧人行横道时，人行横道上有行人就是没有让行；停在人行横道后面等不算
  if(GR.inBand(a))R.peds.forEach(p=>{if(p.k!=='A'||p.hit||!(p.dd!=null||pedSeg(p,R.t).v>0))return;if(GR.zone(pedPos(p,R.t)[1],p.side)===2)ev(p.side==='far'?'pedA':'pedB')});
- if(m==='stop'&&v<.05&&R.hitT==null&&!R.crash&&GR.onE(a))ev('xwalk');      // 停车时车身压在右侧人行横道上
+ if(m==='stop'&&v<.05&&R.hitT==null&&!R.crash&&!R.crept&&GR.onE(a))ev('xwalk');      /* 红灯时自己前移出来观察、停在人行横道上不扣 */      // 停车时车身压在右侧人行横道上
  // 撞到行人或自行车：倒地，急停
  R.peds.forEach(p=>{if(p.hit)return;const c=pedPos(p,R.t),dx=c[0]-a[0],dz=c[1]-a[1],fw=dx*Math.sin(a[2])+dz*Math.cos(a[2]),lat=dx*Math.cos(a[2])-dz*Math.sin(a[2]);
   if(Math.abs(fw)<2.45&&Math.abs(lat)<1.05&&v>.4){p.hit=true;p.dd=pedD(p,R.t);p.sg=[{t:0,v:0}];ev(p.bike?'hitB':'hitP');R.mode=m='stop';R.stopA=7;R.stopT=u+v*v/14;R.hitT=R.t;mk()}});
