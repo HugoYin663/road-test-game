@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>四面停牌右转 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1205g"></script>
+<script src="lib/mockfx.js?v=1205h"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -53,8 +53,8 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <button id="vb">俯视</button><button id="hm">首页</button><button id="fs">全屏</button>
 <div id="btns"><button class="b" id="bstop" data-m="stop">停车<small>Stop</small></button><button class="b" id="bcr" data-m="creep">前移<small>按住慢慢往前</small></button><button class="b" id="bgo" data-m="go">行驶<small>Go</small></button></div>
 <button class="b" id="bsig" data-m="sig">右转灯<small>Signal</small></button>
-<button class="b" id="blk" data-m="lookL">看左<small>按住一直看</small></button>
-<button class="b" id="brk" data-m="lookR">看右<small>按住一直看</small></button>
+<button class="b" id="blk" data-m="lookL">左侧观察<small>按住一直看</small></button>
+<button class="b" id="brk" data-m="lookR">右侧观察<small>按住一直看</small></button>
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
 <h2>四面停牌路口右转 · 3D</h2>
@@ -63,21 +63,21 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <button class="md" data-diff="easy"><b>简单</b><span>只有左边一辆车，比你晚到：你停稳、观察后先走</span></button>
 <button class="md" data-diff="hard"><b>困难</b><span>对面左转车最先到、你第二，左边直行车和右边的车都比你晚到，要等你先走</span></button>
 </div>
-<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b></li><li><b>停车</b>：车不会自己停，要自己按</li><li><b>看左</b>、<b>看右</b>（按住一直看）</li><li>轮到你时按<b>行驶</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：转弯</li><li>车速：接近路口自动减速</li></ul></div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b></li><li><b>停车</b>：车不会自己停，要自己按</li><li><b>左侧观察</b>、<b>右侧观察</b>（按住一直看）</li><li>轮到你时按<b>行驶</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：转弯</li><li>车速：接近路口自动减速</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1205g"></script>
-<script src="lib/en.js?v=1205g"></script>
-<script src="lib/actors.js?v=1205g"></script>
-<script src="lib/mirgeo.js?v=1205g"></script>
-<script src="lib/cockpit.js?v=1205g"></script>
-<script src="lib/hq.js?v=1205g"></script>
-<script src="lib/ui.js?v=1205g"></script>
-<script src="lib/houses.js?v=1205g"></script>
-<script src="stop-4way.js?v=1205g"></script>
-<script src="stop-left.js?v=1205g"></script>
-<script src="lib/voice.js?v=1205g"></script>
-<script src="lib/mock.js?v=1205g"></script>
-<script src="lib/sit.js?v=1205g"></script>
+<script src="lib/core.js?v=1205h"></script>
+<script src="lib/en.js?v=1205h"></script>
+<script src="lib/actors.js?v=1205h"></script>
+<script src="lib/mirgeo.js?v=1205h"></script>
+<script src="lib/cockpit.js?v=1205h"></script>
+<script src="lib/hq.js?v=1205h"></script>
+<script src="lib/ui.js?v=1205h"></script>
+<script src="lib/houses.js?v=1205h"></script>
+<script src="stop-4way.js?v=1205h"></script>
+<script src="stop-left.js?v=1205h"></script>
+<script src="lib/voice.js?v=1205h"></script>
+<script src="lib/mock.js?v=1205h"></script>
+<script src="lib/sit.js?v=1205h"></script>
 </body></html>

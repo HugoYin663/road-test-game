@@ -60,7 +60,7 @@ function cmd(m){if((m==='mir'||m==='sho')&&R)R.hk=m;if(!R||R.over||!playing)retu
  if(m==='obs'){if(R.look||R.q.length)return;doAct('mir');R.q.push('sho');return}      // 侧面观察：中镜＋外后视镜，接着回头看盲点
  if(m==='go'&&R.lc){cancelLC();return}      // 换线中再按一下：取消
  if(m==='mir'||m==='sho'||m==='go'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='go'&&R.q.includes('go')))R.q.push(m);mk();return}      /* 换线键只记一次：多按也不会变成“取消换线” */doAct(m)}}      // 手快的玩家：前一个动作（看镜子、看盲点）还没做完就按下一个，记下来，做完一个接着做下一个
-function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mir'?'M':'O',t:0,side:R.lc?R.lc.to:other()};mk()}
+function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mir'?'M':'O',t:0,side:R.lc?((m==='mir'&&GSTD()&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?(R.lc.to==='L'?'R':'L'):R.lc.to):other()};      /* G：换线过了一半，再按中、侧镜就看中镜和原来那一侧的镜子 */mk()}
 function nextAct(){const m=R.q.shift();if(m)doAct(m);mk()}
 function cmdUp(m){if(R&&(m==='mir'||m==='sho')&&R.hk===m)R.hk=null}
 // 空档够不够：旁边／盲区里有车不行；后车比你快、换过去会逼它刹车不行；前车比你慢、离得太近不行（前车比你快、正在开远就没关系）

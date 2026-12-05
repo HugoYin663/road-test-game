@@ -161,7 +161,7 @@ function cmd(m){if((m==='mir'||m==='sho')&&R)R.hk=m;if(!R||R.over||!playing)retu
  if(m==='mir'||m==='sho'||m==='go'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='go'&&R.q.includes('go')))R.q.push(m);mk();return}      /* 换线键只记一次：多按也不会变成“取消换线” */doAct(m)}}
 // 看完盲点：在加速车道的虚线段，系统马上并线（SMOG 的 G）；还在实线段只是看一眼
 function afterShoulder(){if(!onAcc()||R.merged||R.lc||R.over)return;const x=me()[0];if(x<XJ-5)return;if(x<XSOL){flash('这里还是实线，到虚线再并');return}startChange()}
-function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mirC'?'C':m==='mir'?'M':'O',t:0,side:R.lc?R.lc.to:other()};mk()}
+function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mirC'?'C':m==='mir'?'M':'O',t:0,side:R.lc?((m==='mir'&&GSTD()&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?(R.lc.to==='L'?'R':'L'):R.lc.to):other()};      /* G：换线过了一半，再按中、侧镜就看中镜和原来那一侧的镜子 */mk()}
 const GSTD=()=>{if(window.MOCK)return MOCK.level==='g';if(window.LIC)return LIC==='g';try{const q=new URLSearchParams(location.search).get('lic');if(q)return q==='g';return localStorage.getItem('rt_lic')==='g'}catch(e){return false}};
 function nextAct(){const m=R.q.shift();if(m)doAct(m);mk()}
 function cmdUp(m){if(!R)return;if((m==='mir'||m==='sho')&&R.hk===m)R.hk=null;if(m==='acc'||m==='dec'){R[m]=false;mk()}}

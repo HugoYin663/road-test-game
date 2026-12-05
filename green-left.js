@@ -102,7 +102,7 @@ function stepOA(Ls,t,dt,us){Ls.forEach((L,k)=>{if(L.gone)return;const q=BKP(L.u)
 const PN=()=>PK.N,uOfZ=zz=>{const P=PK.N;for(let u=0;u<P.len;u+=.05)if(P.p(u)[1]>=zz)return u;return 0},frontZ=u=>{const q=PK.N.p(u);return q[1]+2.35*Math.cos(q[2])};
 function mkAQ(n,rel0){const L=[];for(let k=0;k<n;k++)L.push({u:uOfZ(SL-.6-2.35-k*7.2),v:0,rel:rel0+k*.9});return L}
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;KRS=null;
- ['bg','bc','bs2','bs','bt'].forEach(id=>{const e=$(id);if(e)e.style.display=''});['bsl','bsr','bob','blc'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});{const g=GSTD();['bmi','bsh'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});['bcL','bcR','bcm'].forEach(id=>{const e=$(id);if(e)e.style.display=g?'':'none'});const e=$('bcR');if(e)e.style.bottom=g?'calc(166px + env(safe-area-inset-bottom,0px))':''}      /* G 牌：左边“左侧观察”（左侧、左盲点、左边人行横道），右边“中镜”“右侧观察”（路口右边：意外情况、紧急车辆），一直都在，不用“观察路口”键 */      /* G 牌：左转前也有“中、侧镜”“盲点”两个键（在 Zig-Zag 上面）；G2 左转前不要求 */      // 换右车道的按键先藏起来
+ ['bg','bc','bs2','bs','bt'].forEach(id=>{const e=$(id);if(e)e.style.display=''});['bsl','bsr','bob','blc'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});{const g=GSTD();['bmi','bsh'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});['bcL','bcR','bcm'].forEach(id=>{const e=$(id);if(e)e.style.display=g?'':'none'});const e=$('bcR');if(e)e.style.bottom=''}      /* Zig-Zag 放在“行驶”左边，右边一列（中镜、右侧观察、行驶）一直对齐 */      /* G 牌：左边“左侧观察”（左侧、左盲点、左边人行横道），右边“中镜”“右侧观察”（路口右边：意外情况、紧急车辆），一直都在，不用“观察路口”键 */      /* G 牌：左转前也有“中、侧镜”“盲点”两个键（在 Zig-Zag 上面）；G2 左转前不要求 */      // 换右车道的按键先藏起来
  const hard=DIFF==='hard',P=a=>a[Math.random()*a.length|0];
  let sc={};
  CUR=sitOn()&&hard&&!AM?sitPick():null;
@@ -282,9 +282,9 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(R.lineT==null&&u>=uS-3)R.lineT=R.t;
  // 第一辆左转车：绿灯时停在停车线后面不进路口
  const firstCar=(!R.LC||R.LC.st==='go'&&R.LC.u>PK.S.ce-4)&&!(R.AQ&&R.AQ.some(L=>!L.gone&&L.u>u&&L.u-u<16));
- if((AM||R.arrowL!=null)&&R.arrow==='g'&&v===0&&firstCar){R.awT=(R.awT||0)+dt;if(R.awT>2.5){ev('arrowWait');if(!R.hkT||R.t-R.hkT>4){R.hkT=R.t;honk()}}}else R.awT=0;      /* 箭头绿灯时停着不走 */
- if(sc.E&&v===0&&R.light==='g'&&u<ce&&!R.crash&&!(R.cmt&&a[0]<-4)){R.dlT=(R.dlT||0)+dt;if(R.dlT>3){ev('delayE');if(!R.hkT||R.t-R.hkT>4){R.hkT=R.t;honk()}}}else R.dlT=0;      /* 简单：路口没有对面车、行人，停下来超过 3 秒＝延误交通，后车按喇叭 */
- if(!sc.E&&v===0&&f[1]<SL&&R.light==='g'&&R.arrow!=='g'&&firstCar){R.neT=(R.neT||0)+dt;if(R.neT>3.5){ev('noEnter');if(!R.hkT||R.t-R.hkT>4){R.hkT=R.t;honk()}}}else R.neT=0;      // 后车按喇叭催
+ if((AM||R.arrowL!=null)&&R.arrow==='g'&&v===0&&firstCar){R.awT=(R.awT||0)+dt;if(R.awT>2.5){ev('arrowWait');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.awT=0;      /* 箭头绿灯时停着不走 */
+ if(sc.E&&v===0&&R.light==='g'&&u<ce&&!R.crash&&!(R.cmt&&a[0]<-4)){R.dlT=(R.dlT||0)+dt;if(R.dlT>3){ev('delayE');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.dlT=0;      /* 简单：路口没有对面车、行人，停下来超过 3 秒＝延误交通，后车按喇叭 */
+ if(!sc.E&&v===0&&f[1]<SL&&R.light==='g'&&R.arrow!=='g'&&firstCar){R.neT=(R.neT||0)+dt;if(R.neT>3.5){ev('noEnter');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.neT=0;      // 后车按喇叭催
  // 开始转弯的那一刻：检查对面车、右转车、自行车、行人、有没有观察
  if(m==='go'&&f[0]<-3.4&&v>.05&&R.cmtArm){      // 车头开始伸向对面车道：真正开始转弯的那一刻
  R.cmtArm=false;R.cmt=true;
@@ -376,7 +376,7 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
    if(sT>.5){R['scD'+R.scSide]=R.t;R.lastScan=R.t}      /* 路口里：看左边或右边都算观察过 */if(R.scRel!=null&&sT-R.scRel>.5&&Math.abs(R.yaw)<.04){R.scT=-1;R.scRel=null;R.scSide=null;R.yaw=0}
    if(R.scDL!=null&&R.scDR!=null&&Math.abs(R.scDL-R.scDR)<12)R.lastScan=Math.min(R.scDL,R.scDR)}      /* 左右都看过（12 秒内）才算观察过路口 */
   else if(R.scQ){if(R.scRel==null&&!R.scHold&&sT>1.5)R.scRel=sT;const tg=sT<.7?1.05:R.scRel==null?-1.35:0;HTURN(R,tg,dt);if(R.scRel!=null&&sT-R.scRel>.4&&Math.abs(R.yaw)<.04){R.scT=-1;R.scRel=null;R.yaw=0}}      /* 路口里：先看右边（有没有紧急车辆），再看左边（人行横道上的行人）；按住就一直看左边 */
-  else{const tg=sT<.55?-1.1:sT<1.25?.9:sT<1.8?-1.1:0;HTURN(R,tg,dt);if(sT>2.2&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0}}
+  else{const tg=sT<.9?-1.1:sT<2?.9:0;HTURN(R,tg,dt);if(sT>2.5&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0}}      /* 左-右，慢一点 */
   if(!R.scSide&&(R.scQ?sT>.9:sT>.3)&&R.scT>=0)R.lastScan=R.t}
  // 在路口里等候时，司机会稍微偏头、身体往左探，看对面远处的直行车
  {const w=R.atW!=null&&v===0&&m!=='go'&&R.scT<0&&u<cs;R.lean=(R.lean||0)+((w?1:0)-(R.lean||0))*Math.min(1,dt*2.5)}
@@ -457,7 +457,7 @@ function krCmd(m){if(m==='sigL'||m==='sigR'||m==='sig'){krSetSig(m==='sigR'?'R':
  if(m==='obs'){if(R.look||R.q.length)return;krAct('mir');R.q.push('sho');return}      // 右侧观察：中镜＋右镜，接着回头看右盲点
  if(m==='lc'&&R.kr.lc){krCancel();return}
  if(m==='mir'||m==='sho'||m==='lc'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='lc'&&R.q.includes('lc')))R.q.push(m);mk();return}      /* 换线键只记一次（多按不会变成取消），按下后显示“已按 · 稍等” */krAct(m)}}
-function krAct(m){if(m==='lc'){if(R.kr&&R.kr.lc)krCancel();else if(R.kr)krStart();return}R.look={k:m==='mir'?'M':m==='mirC'?'C':'O',t:0,side:R.kr?(R.kr.lane==='L'?'R':'L'):'L'};mk()}
+function krAct(m){if(m==='lc'){if(R.kr&&R.kr.lc)krCancel();else if(R.kr)krStart();return}R.look={k:m==='mir'?'M':m==='mirC'?'C':'O',t:0,side:R.kr?((m==='mir'&&GSTD()&&R.kr.lc&&!R.kr.lc.cancel&&(R.u-R.kr.lc.u0)/R.kr.lc.len>=.5)?R.kr.lc.from:(R.kr.lane==='L'?'R':'L')):'L'};      /* G：换线过了一半，再按中、侧镜就看中镜和原来那一侧（左）的镜子 */mk()}
 function krGap(laneZ){const a=myPath(R.u);let w=null;wCars().forEach(c=>{if(w||Math.abs(c.z-laneZ)>1.6)return;const al=a[0]-c.x,dv=c.v-R.v;      // al>0：那辆车在你前面
   if(al<5.6&&al>-12)w='B';else if(al<0){const g=-al-4.6;if(g<Math.max(6,.6*c.v)+Math.max(0,dv)**2/4)w='R'}else{const g=al-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='F'}});return w}
 function krStart(){const K=R.kr;if(K.lc||R.crash)return;const to=K.lane==='L'?'R':'L',t=R.t;

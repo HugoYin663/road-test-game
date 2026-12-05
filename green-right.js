@@ -153,7 +153,7 @@ Object.assign(TXT,{
  gMirA:["接近路口时没有看后视镜","G 牌路考：接近路口准备右转时，要先看中镜和右镜（按“中、侧镜”），了解后方和右后方的车、自行车。这是单独的扣分项。"],
  gBlindA:["接近路口时没有看右盲点","G 牌路考：接近路口准备右转时，除了看镜子，还要转头看右后盲点（按“盲点”），镜子看不到的自行车、行人就在那里。和后视镜是两个分开的扣分项。"],
  gWait:["停车等待时没有观察","G 牌路考：在路口停车等待（让行人、等左转车等）时，不能一直盯着一个地方，要继续观察路口、镜子和盲点（按“观察路口”“中、侧镜”或“盲点”），情况随时会变。"],
- gScan:["转弯前没有观察路口（左-右-左）","G 牌路考：开进路口转弯之前，要按“观察路口”做左-右-左观察，确认横向没有闯红灯的车或紧急车辆。"],
+ gScan:["转弯前没有观察路口（左-右）","G 牌路考：开进路口转弯之前，要按“观察路口”做左-右观察，确认横向没有闯红灯的车或紧急车辆。"],
  gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中镜”），了解后面的车有没有跟上来、距离多远。"]});
 function gUI(){const bm=$('bm'),bl=$('bl');if(!bm||!bl)return;bm.style.display='';
  const af=R&&R.u>=ce-6;bm.innerHTML=af?'中镜<small>Mirror</small>':'中、侧镜<small>Mirrors</small>';bl.innerHTML='盲点<small>按住回头看</small>';bl.style.background='#7b5bd6';      /* 镜子橙色、盲点紫色（和换线、下高速的按键一样）；G2、G 一样 */bm.dataset.af=af?1:0}      // 右后观察类的提示晚 2.5 秒再闪，不打扰正在转弯的玩家
@@ -206,7 +206,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  else{const t=vOf(u);v=v>t?Math.max(t,v-5*dt):Math.min(t,v+2.5*dt)}
  if(m==='stop'&&v<.05){v=0;R.stopped=true;
   if(canGo()){R.idle+=dt;const cj=R.peds.some(p=>{if(p.k!=='C')return false;const x=pedPos(p,R.t)[0];return x>14&&x<26});
-   if(R.idle>(cj?2:3)&&!R.dl&&!R.pastY){R.dl=true;const w=R.lc&&R.lc.type==='wait'&&R.lc.state==='idle';ev('delay',w?(R.lc.isP?'delayP':'delayL'):'delay');if(w)startLC()}}
+   if(R.idle>(cj?2:3)+(R.polPassT!=null?3:0)&&!R.dl&&!R.pastY){      /* 警车刚过去：要再看盲点、路口，后车多等 3 秒再按喇叭 */R.dl=true;const w=R.lc&&R.lc.type==='wait'&&R.lc.state==='idle';ev('delay',w?(R.lc.isP?'delayP':'delayL'):'delay');if(w)startLC()}}
   else{R.idle=0;R.dl=false}}
  else{R.idle=0;R.dl=false}
  R.sT=(m==='stop'&&v<.05)?(R.sT||0)+dt:0;
@@ -259,18 +259,18 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   R.wasB=behind()}
  if(R.emg&&!R.pol&&!R.emgE&&R.sT>1.2&&R.yT<0&&!R.fl&&R.peds.every(p=>pedZone(p,R.t+3)===0)){R.pol=makePolice(R.emg);R.emgOn=true}
  if(R.emgE&&!R.pol&&u>=uS-45){R.pol=makePolice('L');R.emgOn=true}      // 没有行人的警车局：你离停车线约 45 米时，警车从左边鸣笛开来——停在停车线后让它      // 你停车等行人时，警车鸣笛开过来
- R.polsOld.forEach(P=>{P.u=Math.min(P.u+P.vmax*dt,300)});
+ R.polsOld.forEach(P=>{P.u=Math.min(P.u+21*dt,560)});
  if(R.pol&&R.polPassT==null&&polPassed(R.pol)){R.polPassT=R.t}
  if(R.pol){const P=R.pol,pq=P.pp(P.u),a=myPath(u),dx=a[0]-pq[0],dz=a[1]-pq[1],fw=dx*Math.sin(pq[2])+dz*Math.cos(pq[2]),lat=dx*Math.cos(pq[2])-dz*Math.sin(pq[2]);
-  let vt=P.vmax;if(fw>0&&fw<24&&Math.abs(lat)<2.6)vt=Math.min(vt,Math.max(0,(fw-9)*1.6));
+  let vt=R.polPassT!=null?21:P.vmax;if(fw>0&&fw<24&&Math.abs(lat)<2.6)vt=Math.min(vt,Math.max(0,(fw-9)*1.6));
   if(P.chase&&a[0]<18)vt=Math.min(vt,Math.sqrt(2*7*Math.max(0,Math.hypot(dx,dz)-10)));       // 你没让路：警车刹车避让，然后跟在你后面        // 前面有你的车：减速跟在后面
-  P.v=P.v>vt?Math.max(vt,P.v-8*dt):Math.min(vt,P.v+4*dt);P.u=Math.min(P.u+P.v*dt,300);
+  P.v=P.v>vt?Math.max(vt,P.v-8*dt):Math.min(vt,P.v+4*dt);P.u=Math.min(P.u+P.v*dt,560);      /* 过了路口加速到 75 开远 */
   const fz=a[1]+2.35*Math.cos(a[2]);if(!R.polE&&!polPassed(P)&&fz>-9.5&&a[0]<16&&v>.3){R.polE=true;P.chase=true;ev('police')}      // 警车没过去，车头就进了路口
   if(!R.polE&&R.polPassT!=null&&!R.nsc&&fz>-9.5&&a[0]<16){R.nsc=true;if(!(R.lastScan>=R.pol.t0))ev('noScanP')}   // 警车过去后跟着走可以，但车头进路口前要再看一眼左边       // 警车通过路口时你还在开 → 严重错误
   if(P.chase){if(a[0]>16&&!R.po){R.po=true;R.mode=m='stop';R.stopA=3;R.stopT=Math.min(UEND-2,u+v*v/6+.5);mk();flash('警车示意你靠边停车')}
    if(v<.05){R.poT=(R.poT||0)+dt;if(R.poT>(R.po?2.5:3.5)){finish();return}}else R.poT=0}}
  if(R.scT>=0){R.scT+=dt*LOOKK*SCANK;const sT=R.scT;if(R.scQ){if(R.scRel==null&&!R.scHold&&sT>.75)R.scRel=sT;const tg=R.scRel==null?-1.3:0;HTURN(R,tg,dt);if(R.scRel!=null&&sT-R.scRel>.35&&Math.abs(R.yaw)<.04){R.scT=-1;R.scRel=null;R.yaw=0}}      /* 离路口近：点一下看一眼左边；按住就一直看左边，松开转回（和其他观察键一样） */
-  else{const tg=sT<.55?-1.1:sT<1.25?.9:sT<1.8?-1.1:0;HTURN(R,tg,dt);if(sT>2.2&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0}}}   // 观察路口：左-右-左
+  else{const tg=sT<.9?-1.1:sT<2?.9:0;HTURN(R,tg,dt);if(sT>2.5&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0}}}   // 观察路口：左-右（慢一点，不来回摆，不晕）
  R.peds.forEach(p=>{if(!p.bike||p.hit)return;const c=pedPos(p,R.t),a=myPath(u),ahead=a[1]-c[1],blk=c[1]<-9&&ahead>0&&ahead<3.7&&Math.abs(a[0]-c[0])<1.4;   // 你的车挡在自行车道里：自行车刹车停在后面
   if(blk||p.dd!=null){if(p.dd==null)p.dd=pedD(p,R.t);const vb=blk?0:Math.min(5,(p.vb||0)+3*dt);p.vb=vb;p.blk=blk;p.dd+=vb*dt;p.sg=[{t:0,v:vb}]}});
  R.peds.forEach(p=>{if(p.hit||!p.o.visible||p.hide)return;const c=pedPos(p,R.t),a=myPath(u),dx=c[0]-a[0],dz=c[1]+(p.oz||0)-a[1],fw=dx*Math.sin(a[2])+dz*Math.cos(a[2]),lat=dx*Math.cos(a[2])-dz*Math.sin(a[2]);
@@ -328,8 +328,8 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=t
   else{u.l.rotation.x=s;u.r.rotation.x=-s;u.al.rotation.x=-s*k;u.ar.rotation.x=s*k}});
  if(R.ld){const lq=myPath(R.ld.u),b=Math.sin(ts/1000*9.4)>0;place(R.ld.car,lq[0],lq[1],lq[2]);R.ld.car.visible=R.ld.u<myLen-1;R.ld.car.userData.bl.forEach(m=>m.visible=b&&R.ld.u<ce)}
  pedSigTick(ts);
- R.polsOld.forEach(P=>{const q=P.pp(P.u),b=Math.sin(ts/1000*14)>0;place(P.car,q[0],q[1],q[2]);P.car.visible=q[0]<160;P.rd.visible=b;P.bu.visible=!b});
- if(R.pol){const P=R.pol,pq=P.pp(P.u),b=Math.sin(ts/1000*14)>0;place(P.car,pq[0],pq[1],pq[2]);P.car.visible=pq[0]<160;P.rd.visible=b;P.bu.visible=!b;{const tq=P.pp(Math.max(0,P.u-P.gap)),T2=P.tail;place(T2.car,tq[0],tq[1],tq[2]);T2.car.visible=tq[0]<160&&P.u>P.gap;T2.rd.visible=!b;T2.bu.visible=b}
+ R.polsOld.forEach(P=>{const q=P.pp(P.u),b=Math.sin(ts/1000*14)>0;place(P.car,q[0],q[1],q[2]);P.car.visible=q[0]<400;P.rd.visible=b;P.bu.visible=!b});
+ if(R.pol){const P=R.pol,pq=P.pp(P.u),b=Math.sin(ts/1000*14)>0;place(P.car,pq[0],pq[1],pq[2]);P.car.visible=pq[0]<400;P.rd.visible=b;P.bu.visible=!b;{const tq=P.pp(Math.max(0,P.u-P.gap)),T2=P.tail;place(T2.car,tq[0],tq[1],tq[2]);T2.car.visible=tq[0]<400&&P.u>P.gap;T2.rd.visible=!b;T2.bu.visible=b}
   if(playing&&!R.over){if(!SIR)sirenOn();if(SIR){const a=myPath(R.u),d=Math.hypot(a[0]-pq[0],a[1]-pq[1]);SIR.o.frequency.value=950+380*Math.sin(ts/1000*2*Math.PI/3.2);SIR.g.gain.value=Math.min(.16,5/(d+25))}}else sirenOff()}
  if(R.fol){const fq=myPath(R.fol.u);place(R.fol.car,fq[0],fq[1],fq[2])}
  if(R.sig&&playing&&!R.over){const on=Math.sin(ts/1000*9.4)>0;$('sg').style.opacity=on?1:.15;if(on!==loop.sgOn){loop.sgOn=on;tick(on)}}

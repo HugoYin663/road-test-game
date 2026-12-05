@@ -68,7 +68,7 @@ const blades=(g,top)=>{const a=mesh(new T.PlaneGeometry(1.1,.21),new T.MeshBasic
 if(NOSTOP&&!/[?&]mock=1/.test(location.search)){document.title='无停牌左转 · 3D 路考练习';$('bn').textContent='无停牌左转';const pn=document.querySelector('#ov .pn');      /* 单项练习：开始卡片换成“无停牌左转”的说明 */
  pn.querySelector('h2').textContent='无停牌左转 · 3D';pn.querySelector('h2').nextElementSibling.innerHTML='加拿大的住宅小区，双向一条车道、路上不画线。前面是<b>没有停牌</b>的十字路口（四个方向都不停），考官让你在这里<b>左转</b>。对面的直行车不停，你要让它；你要转进去那条路上有人行横道，有行人也要让。';
  const md=pn.querySelectorAll('.md span');md[0].textContent='对面直行车一小团、一个大空档，有时有行人过马路';md[1].textContent='对面车更密、空档更短，更常有行人';
- pn.querySelector('details div').innerHTML='<p>1. 听到“前面路口左转”，打<b>左转灯</b>。系统会提前<b>慢慢减速</b>，到路口前开得很慢（约 10 km/h）。</p><p>2. 你只管<b>停车</b>和<b>行驶</b>（同一个键）：对面有直行车开过来、你要转进去那条路的人行横道上有行人，就按<b>停车</b>等；对面车过去了、空档够、行人走过了，按<b>行驶</b>，系统转过去。</p><p>3. 都不按：车开到路口边会<b>自己转过去</b>。这时对面有车或者有行人，就是抢了路权（严重错误）。</p><p>4. 转之前按<b>看左</b>、<b>看右</b>观察。对面没车、也没有行人还一直停着不走，算犹豫。</p><p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>'}
+ pn.querySelector('details div').innerHTML='<p>1. 听到“前面路口左转”，打<b>左转灯</b>。系统会提前<b>慢慢减速</b>，到路口前开得很慢（约 10 km/h）。</p><p>2. 你只管<b>停车</b>和<b>行驶</b>（同一个键）：对面有直行车开过来、你要转进去那条路的人行横道上有行人，就按<b>停车</b>等；对面车过去了、空档够、行人走过了，按<b>行驶</b>，系统转过去。</p><p>3. 都不按：车开到路口边会<b>自己转过去</b>。这时对面有车或者有行人，就是抢了路权（严重错误）。</p><p>4. 转之前按<b>左侧观察</b>、<b>右侧观察</b>观察。对面没车、也没有行人还一直停着不走，算犹豫。</p><p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>'}
 if(NOSTOP){{const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.05,.05,3.1,8),M(0x8a9099),0,1.55,.05));blades(g,2.5);place(g,RW+1.0,CW0-1.4,0);scene.add(g)}      /* 没有停牌：你这边路角也有绿色路名牌，路口更明显 */
  signPost(CW0-1.0,-(RW+1.0),Math.PI/2,STOPT,.75,.75,1.55,blades);signPost(-CW0+1.0,RW+1.0,-Math.PI/2,STOPT,.75,.75,1.55)}      // 没有停牌的左转：STOP 在横路上（左右两边）
 else{signPost(RW+1.0,(AW4?SL+.4:CW0)-1.4,0,STOPT,.75,.75,1.55,blades);      // 你这边：右边路角
@@ -139,13 +139,13 @@ const TXT={
  stopOnCross:["停车压到了人行横道","没有停车线时，要停在人行横道前面，车头不要压到人行横道。"],
  stopFar:["停车离人行横道太远","车头要停在接近人行横道的地方（1～2 米内）。停得太远看不清路口，之后还要再往前挪。"],
  noLook:["转弯前没有左右观察","停稳以后、起步左转之前，要看左边、看右边（最好再看一眼左边），两个方向的来车都要看清。"],
- blindGo:["视线被挡住，没看清就转弯","路角的树和灌木挡住视线时，要先在人行横道前完全停车；没有行人时，再慢慢往前挪（前移）到能看清两边来车的地方（不能进入横路），停下来再看左、看右，确认安全再转。"],
+ blindGo:["视线被挡住，没看清就转弯","路角的树和灌木挡住视线时，要先在人行横道前完全停车；没有行人时，再慢慢往前挪（前移）到能看清两边来车的地方（不能进入横路），停下来再左侧观察、右侧观察，确认安全再转。"],
  pedYield:["没有让人行横道上的行人","行人在人行横道上（或正要走上来）时，车要停在人行横道前，等他完全走过马路、走上对面的人行道，才能往前挪或转弯。"],
  unsafeL:["左边来车太近还转弯","横路的车不用停，你要让它。左边的车离你太近时转弯，你会挡在它前面，逼它急刹，甚至撞上。"],
  unsafeR:["右边来车太近还转弯","你要转进去的那条车道上，右边来的车不用停。它离得太近时转进去，它只能急刹或撞上你。"],
  hesitate:["有安全的空档却一直不走","两边都没车、看得也清楚的时候，要果断转弯。等了很久不走，会影响后面的车，也算犹豫不决。"],
  unsafeO:["对面来车太近还左转","你这条路没有停牌，对面的直行车也不停：左转要让它。离得太近（几秒内就到路口）时转过去，会挡在它前面，逼它急刹甚至撞上。要等它过去、或者等到足够大的空档再转。"],
- noLookN:["左转前没有观察","没有停牌的路口左转：转之前要看清对面的来车、你要转进去那条路上的行人（看左），也要看一眼右边。"],
+ noLookN:["左转前没有观察","没有停牌的路口左转：转之前要看清对面的来车、你要转进去那条路上的行人（左侧观察），也要看一眼右边。"],
  yieldW:["不清楚路权：停下来让横路停牌后的车","横路有停牌、你这条路没有：停牌后的车必须让你，哪怕你是左转、它是直行。对面没车、没有行人时，应该直接转，不要停下来等它——你停下让它，它不知道该不该走，后面的车也被你挡住。"],
  hesitateN:["对面没有车却一直不转","没有停牌、对面也没有来车的时候，要果断左转。停在路口等太久，后面的车会被你挡住，也算犹豫不决。"],
  crash:["和别的车相撞","左转要让横路两个方向的车。看不清就慢慢前移再看，确认两边都有足够的空档再走。"]};
@@ -157,7 +157,7 @@ const SER=['noStop','unsafeL','unsafeR','unsafeO','crash','pedYield','yield4'];
 // 横路车流：dir＝+1 往东（从你左边来），-1 往西（从你右边来）
 function add(dir,x,v){const c=car(C[1+Math.random()*8|0]);live.push(c);const k={c,dir,x,v,cv:v,z:dir>0?ZE:ZWB};R.cars.push(k);return k}
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;
- {const g=GLT(),L=$('blk'),Rb=$('brk'),C=$('bcm');if(L)L.innerHTML=g?'左侧观察<small>按住一直看</small>':'看左<small>按住一直看</small>';if(Rb)Rb.innerHTML=g?'右侧观察<small>按住一直看</small>':'看右<small>按住一直看</small>';if(C)C.style.display=g?'':'none'}
+ {const g=GLT(),L=$('blk'),Rb=$('brk'),C=$('bcm');if(L)L.innerHTML=g?'左侧观察<small>按住一直看</small>':'左侧观察<small>按住一直看</small>';if(Rb)Rb.innerHTML=g?'右侧观察<small>按住一直看</small>':'右侧观察<small>按住一直看</small>';if(C)C.style.display=g?'':'none'}
  const hard=DIFF==='hard';
  R={t:0,mode:'app',z:NOSTOP?-150:-110,v:11.1,sig:null,sigT:-9,sigZ:null,ev:[],over:false,cars:[],stopped:false,lastStop:-9,firstStop:true,lookL:-9,lookR:-9,yaw:0,look:0,lookT:0,hard,park:false,stopReq:false,creep:false,turnP:null,u:0,safeT:0,hk:0};
  // 人行横道上的行人：你快到路口时，沿着横路的人行道走过来，从你车前的人行横道过去（简单约一半、困难大多数时候有）
@@ -323,7 +323,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   R.z+=R.v*dt;
   // 停稳
   if(R.v<.05&&!R.stopped&&R.stopReq){R.stopT=null;R.stopped=true;if(R.stop1==null)R.stop1=t;R.everStop=true;R.lastStop=t;R.v=0;
-   if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3)ev('stopOnCross');else if(fz<SL-3)ev('stopFar')}if(NOSTOP){if(!window.MOCK)banner('停住了：看对面的直行车、看左右人行横道上的行人；安全了按“行驶”','#ffe27a')}else banner(AW4?'停稳了：看左、看右，先停下的车先走':'停稳了：看左、看右；看不清就前移','#ffe27a')}}
+   if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3)ev('stopOnCross');else if(fz<SL-3)ev('stopFar')}if(NOSTOP){if(!window.MOCK)banner('停住了：看对面的直行车、看左右人行横道上的行人；安全了按“行驶”','#ffe27a')}else banner(AW4?'停稳了：左侧观察、右侧观察，先停下的车先走':'停稳了：左侧观察、右侧观察；看不清就前移','#ffe27a')}}
   if(R.creep&&R.v>.1)R.stopped=false;
   if(R.sig&&R.sigZ!=null&&!R.ls&&R.sigZ>SL-15){R.ls=1;ev('lateSig')}
   // 有安全空档、看得清、两边都看过，却一直不走
