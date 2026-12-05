@@ -56,8 +56,9 @@ function pedSet(nbMax){const P=a=>a[Math.random()*a.length|0],L=[],q=Math.random
 // 简单（随机驾驶）：什么情况都没有，直接转；模拟考 G2：每个路口一种（行人和自行车／黄灯／警车）；困难：行人、警车、左转车、黄灯里 2–4 种叠在一起
 // 困难（随机驾驶）的 5 种情况：标题下拉菜单可以选（lib/sit.js）
 window.SITDEF={key:'rt_sit_green-right2',item:'free|hard',list:['行人','自行车','黄灯','警车'],      /* 对面左转车并进了黄灯（绿灯时它路权比你低，没难度；变黄时要按自己的位置决定让不让它） */when:()=>MODE==='free'&&DIFF==='hard'};
-const SITF=[()=>{let L;do L=pedSet().filter(c=>c!=='3a');while(!L.length);return L},()=>['3a'],()=>[['5a','5b','5e'][Math.random()*3|0]],()=>Math.random()<.5?[...pedSet(),'E']:['E0']];      /* 黄灯：每次都在你接近停车线时变黄（不出“进了横路才变黄”那种直接能转的）；警车：一半是让完行人再来，一半是你还没进路口就从左边鸣笛开来（要停在停车线后） */
+const SITF=[()=>{let L;do L=pedSet().filter(c=>c!=='3a');while(!L.length);return L},()=>['3a'],()=>[['5a','5b'][Math.random()*2|0]],()=>Math.random()<.5?[...pedSet(),'E']:['E0']];      /* 黄灯：每次都在你接近停车线时变黄（不出“进了横路才变黄”那种直接能转的）；警车：一半是让完行人再来，一半是你还没进路口就从左边鸣笛开来（要停在停车线后） */
 const sitN=()=>window.SITUI&&typeof SITUI.cur==='number'&&SITDEF.when();
+const YONLY=()=>sitN()&&SITUI.cur===2;      // 困难里单独练「黄灯」：没有行人、自行车，只有变灯和对面左转车
 function pick1(){const hard=MODE==='g'||(MODE==='free'&&DIFF==='hard'),r=Math.random(),P=a=>a[Math.random()*a.length|0];
  if(MODE==='free'&&DIFF==='easy')return['0'];
  if(sitN())return SITF[SITUI.cur]();      // 选定了某一种情况      // 简单：没有过街行人、自行车、警车，也不变黄灯——绿灯直接右转
@@ -87,7 +88,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
   const o=ped(PCOL[Math.random()*5|0]);live.push(o);
   let pth=PPATH[k];if(k==='B'){const x=12.55+[0,.5,-.45][nB%3];pth=path([[x,-70],[x,50]]);nB++}      // 几个后方行人各走人行横道的一边，不会重叠
   const pp={k,o,sg,va,off:0,path:pth,len:PLEN[k]};pp.off=PE[k]-pedD(pp,Ta);peds.push(pp)})});
-  if(CS==='5b'||CS==='5a'||CS==='5e')[[[-15.5,-13.8],[13.25,-13.8],[13.25,-60]]].forEach((pt,i)=>{const o=ped(PCOL[Math.random()*5|0]);live.push(o);
+  if((CS==='5b'||CS==='5a'||CS==='5e')&&!YONLY())[[[-15.5,-13.8],[13.25,-13.8],[13.25,-60]]].forEach((pt,i)=>{const o=ped(PCOL[Math.random()*5|0]);live.push(o);
   o.visible=false;peds.push({k:'X',o,sg:[{t:0,v:0}],dd:0,vw:1.6,go:false,hide:true,off:0,path:path(pt),len:60})});      // 横向变绿灯时，从左边远处走来过马路的行人（之前不出现，免得玩家猜到要变灯）
  const r2=Math.random();let lc=null;
  if(LIST.includes('4a')||CS[0]==='5'){const type='wait';
@@ -227,9 +228,9 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(R.committed&&GR.inBand(q))R.peds.forEach(p=>{if((p.k==='A'||p.k==='B')&&pedZone(p,R.t)===2)ev('ped'+p.k)});
  R.peds.forEach(p=>{if(p.k==='S'&&!p.hit&&!R.ev.some(e=>e.key==='hitB')){const c=pedPos(p,R.t);if(q[0]>7.1&&q[1]<-7&&Math.abs(q[1]-c[1])<4.5)ev('hook',R.chk?'hookB':'hookA')}});   // 右转切进了自行车道
  if(R.cs[0]==='5'){const w=myPath(u);R.stT=(v<.05)?(R.stT||0)+dt:0;
-  if(R.yT<0&&!R.fl&&(R.cs==='5e'?R.peds.some(p=>p.k==='B'&&pedPos(p,R.t)[1]>-9):R.cs==='5d'?myPath(R.ld.u)[1]>=-30:(v>.5&&R.uY-u<=3.5*v))){R.fl=true;R.flT=R.t;setPedSig('M','flash');hurryPeds()}   // 变黄前约 4 秒：行人灯白色人形开始闪，1.5 秒后变红手，再过 2–3 秒绿灯变黄
+  if(R.yT<0&&!R.fl&&(R.cs==='5e'?R.peds.some(p=>p.k==='B'&&pedPos(p,R.t)[1]>-9):R.cs==='5d'?myPath(R.ld.u)[1]>=-30:(v>.5&&R.uY-u<=4.5*v))){R.fl=true;R.flT=R.t;setPedSig('M','flash');hurryPeds()}   // 变黄前约 4 秒：行人灯白色人形开始闪，1.5 秒后变红手，再过 2–3 秒绿灯变黄
   if(R.fl&&!R.hand&&R.t-R.flT>=1.5){R.hand=true;setPedSig('M','hand')}
-  if(R.yT<0){const go=R.fl&&R.t-R.flT>=3.5&&((R.cs==='5e'?R.peds.some(p=>p.k==='B'&&pedPos(p,R.t)[1]>0):u>=R.uY)||R.t-R.flT>=10);      // 车开到预定位置时变黄；车一直停着的话，人形闪 8 秒后也会变黄
+  if(R.yT<0){const go=R.fl&&(R.cs==='5e'?(R.t-R.flT>=3.5&&R.peds.some(p=>p.k==='B'&&pedPos(p,R.t)[1]>0)):(R.t-R.flT>=1.7&&u>=R.uY))||R.fl&&R.t-R.flT>=10;      /* 到了预定位置（红手已亮）马上变黄，不会因为等闪烁而错过 */      // 车开到预定位置时变黄；车一直停着的话，人形闪 8 秒后也会变黄
    if(go){R.yT=R.t;R.pastY=occ();{const d=-17.25-(w[1]+2.35*Math.cos(w[2]));R.yCan=behind()&&d>=v*1+v*v/7}setLight('y');      /* 变黄那一刻：离停车线够远、能舒服地停下（反应 1 秒＋不急刹）才算“能停”；离得太近只能急刹的，继续开过去不算错 */if(R.ld)R.ld.st='stop'}}
   else{if(R.light==='yellow'&&R.t-R.yT>=2)setLight('r');
    if(R.lc&&R.lc.state==='run'&&!lcAct()&&R.lcClr==null)R.lcClr=R.t;
@@ -245,7 +246,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
    if(R.cs==='5c'&&m==='stop'&&v<.05)ev('inX');
    if(R.lc&&R.lc.state==='run'&&lcAct()&&v>.5&&!behind()){const b=R.lc.path(R.lc.u);if(Math.hypot(w[0]-b[0],w[1]-b[1])<7)ev('yieldL','yieldL2')}   // 和左转车同时进入路口
    if(R.cs==='5e'&&R.pastY&&R.lcClr!=null&&v<.05&&R.t-R.lcClr>3)ev('goX');
-   if(((R.cs!=='5d'&&!R.pastY&&!occ())||(R.cs==='5d'&&R.ld.st==='go'&&myPath(R.ld.u)[0]>16))&&R.light==='red'&&v<.05){R.rw=(R.rw||0)+dt;if(R.rw>.8){finish();return}}}   // 黄灯后停在了正确位置（没压人行横道），变红后这一关结束
+   if(((R.cs!=='5d'&&!R.pastY&&!occ())||(R.cs==='5d'&&R.ld.st==='go'&&myPath(R.ld.u)[0]>16))&&R.light==='red'&&v<.05&&(!R.lc||R.lc.state==='run'&&!lcAct())){R.rw=(R.rw||0)+dt;if(R.rw>1.2){R.yOK=true;finish();return}}}      /* 对面左转车转完、灯也红了再结束 */   // 黄灯后停在了正确位置（没压人行横道），变红后这一关结束
   R.peds.forEach(p=>{if(p.k!=='X')return;if(!p.go&&R.xg){p.go=true;p.hide=false}/* 左转车转走 2.5 秒后，横向行人开始过街 */if(!p.go)return;
    const np0=p.path(p.dd+p.vw*dt),la=p.path(p.dd+2.2),oz=p.oz||0,np=[la[0],la[1]+oz],c=myPath(R.u),dx=np[0]-c[0],dz=np[1]-c[1],sn=Math.sin(c[2]),co=Math.cos(c[2]),blk=Math.abs(dx*sn+dz*co)<2.85&&Math.abs(dx*co-dz*sn)<1.55;
    if(p.det){const D=p.det,x=np0[0],uu=(x-D.xs)/(2*(D.xc-D.xs));p.dd+=p.vw*dt;p.sg[0].v=p.vw;      // 走一个大弧线绕过车头
@@ -308,6 +309,7 @@ function finish(){R.over=true;sirenOff();R.sig=false;$('sg').style.display='none
    h=`<h2>${MODE==='g'?'模拟考 G':'模拟考 G2'} · 总结</h2><p>5 个路口：严重错误 <b>${ser.length}</b> 处 · 扣分项 <b>${mi}</b> 处</p>`+(EX.ev.length?cardsHtml(EX.ev):'<p>5 个路口全部处理正确，非常好！</p>');EX=null}}
  else if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>这一趟没有违规或危险驾驶，右转处理得很好。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
+ if(!EX&&R.yOK)h+='<p style="font-size:14px">灯已经变红：接下来就是「红灯右转」的情况——停稳后看清行人和横向来车，安全时可以右转。可以去练「红灯右转」。</p>';
  if(!EX&&window.SITUI&&SITUI.cur!=null){if(typeof SITUI.cur==='number')SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
  o.innerHTML=`<div class="pn">${h}<br>${btn}</div>`;o.style.display='flex';
  const go=()=>{o.style.display='none';newRun(true);playing=true};
