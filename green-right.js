@@ -185,7 +185,7 @@ function tApp(){let u=0,t=0;while(u<LP-.05&&t<30){u+=Math.max(.3,vApp(u))*.02;t+
 function tArr(u0){let u=u0==null?U0N:u0,t=0;while(u<uS-5&&t<30){u+=vOf(u)*.02;t+=.02}return t}
 let LEADG=null;                    // 你（不按按钮）到停车线前约 5 米要多久
 function cmd(m){if(!playing||R.over||R.po||(R.u>=ce+1&&m!=='mir'))return;      // 转完弯以后只剩“中镜”可以按
- if(m==='scan'){if(R.lookT>=0){R.lookT=-1;R.pit=0;R.tgt=null;R.seen=0;R.back=0;R.lkOn=false;R.lkK=null}R.lkQ=null;if(GSTD())mk();R.scT=0;yawD=0;R.lastScan=R.t;R.scQ=R.u>=uS-3;R.scHold=true;R.scRel=null;return}      // 随时可以看路口（会打断右后观察）      // 离停车线还远：左-右-左；已到停车线附近或过线：只看一眼左边
+ if(m==='scan'){if(R.lookT>=0){R.lookT=-1;R.pit=0;R.tgt=null;R.seen=0;R.back=0;R.lkOn=false;R.lkK=null}R.lkQ=null;if(GSTD())mk();R.scT=0;R.sac=null;yawD=0;R.lastScan=R.t;R.scQ=R.u>=uS-3;R.scHold=true;R.scRel=null;return}      // 随时可以看路口（会打断右后观察）      // 离停车线还远：左-右-左；已到停车线附近或过线：只看一眼左边
  if(m==='sig'){R.sig=!R.sig;if(R.sig&&R.sigU==null)R.sigU=R.u;$('sg').style.display=R.sig?'block':'none';if(R.sig)tick(true);mk();return}
  if(m==='look'||m==='mir'){if(m==='look')R.lkHold=true;else R.mHold=true;const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');      // G2、G 都是两个键：“中、侧镜”看中镜＋右镜（转完弯后只看中镜）；“盲点”直接回头看右后盲点
   if(R.lookT>=0){if(K!=='all'&&K!==R.lkK){R.lkQ=K;mk()}return}      // 正在看另一处：记下来，看完这一处马上接着看（连续按两个观察键，第二个不会丢）
@@ -269,8 +269,9 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   if(!R.polE&&R.polPassT!=null&&!R.nsc&&fz>-9.5&&a[0]<16){R.nsc=true;if(!(R.lastScan>=R.pol.t0))ev('noScanP')}   // 警车过去后跟着走可以，但车头进路口前要再看一眼左边       // 警车通过路口时你还在开 → 严重错误
   if(P.chase){if(a[0]>16&&!R.po){R.po=true;R.mode=m='stop';R.stopA=3;R.stopT=Math.min(UEND-2,u+v*v/6+.5);mk();flash('警车示意你靠边停车')}
    if(v<.05){R.poT=(R.poT||0)+dt;if(R.poT>(R.po?2.5:3.5)){finish();return}}else R.poT=0}}
- if(R.scT>=0){R.scT+=dt*LOOKK*SCANK;const sT=R.scT;if(R.scQ){if(R.scRel==null&&!R.scHold&&sT>.75)R.scRel=sT;const tg=R.scRel==null?-1.3:0;HTURN(R,tg,dt);if(R.scRel!=null&&sT-R.scRel>.35&&Math.abs(R.yaw)<.04){R.scT=-1;R.scRel=null;R.yaw=0}}      /* 离路口近：点一下看一眼左边；按住就一直看左边，松开转回（和其他观察键一样） */
-  else{const tg=sT<.9?-1.1:sT<2?.9:0;HTURN(R,tg,dt);if(sT>2.5&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0}}}   // 观察路口：左-右（慢一点，不来回摆，不晕）
+ if(R.scT<0&&R.sac){R.sac=null;SACOFF()}
+ if(R.scT>=0){R.scT+=dt;const sT=R.scT;if(R.scQ){if(R.scRel==null&&!R.scHold&&sT>1)R.scRel=sT;const tg=R.scRel==null?-1.3:0,ok=SACC(R,tg,dt);if(R.scRel!=null&&ok){R.scT=-1;R.scRel=null;R.yaw=0;R.sac=null}}      /* 离路口近：点一下看一眼左边；按住就一直看左边，松开转回（和其他观察键一样） */
+  else{const tg=sT<1.1?-1.1:sT<2.1?.9:0,ok=SACC(R,tg,dt);if(sT>2.1&&ok){R.scT=-1;R.yaw=0;R.sac=null}}}   // 观察路口：眼睛“跳”到左边停约 1 秒，再跳到右边停约 1 秒，跳回前方（像人看东西，不横扫）
  R.peds.forEach(p=>{if(!p.bike||p.hit)return;const c=pedPos(p,R.t),a=myPath(u),ahead=a[1]-c[1],blk=c[1]<-9&&ahead>0&&ahead<3.7&&Math.abs(a[0]-c[0])<1.4;   // 你的车挡在自行车道里：自行车刹车停在后面
   if(blk||p.dd!=null){if(p.dd==null)p.dd=pedD(p,R.t);const vb=blk?0:Math.min(5,(p.vb||0)+3*dt);p.vb=vb;p.blk=blk;p.dd+=vb*dt;p.sg=[{t:0,v:vb}]}});
  R.peds.forEach(p=>{if(p.hit||!p.o.visible||p.hide)return;const c=pedPos(p,R.t),a=myPath(u),dx=c[0]-a[0],dz=c[1]+(p.oz||0)-a[1],fw=dx*Math.sin(a[2])+dz*Math.cos(a[2]),lat=dx*Math.cos(a[2])-dz*Math.sin(a[2]);
