@@ -192,11 +192,7 @@ details.route summary{cursor:pointer}
   <!-- 4. 模拟考试：选难度、看路线、开始 -->
   <div class="view" id="v-level" hidden>
     <div><h2 id="lvTitle"></h2>
-      <p class="sub"><span class="zh">看一下这次要考的项目顺序，点一个难度就开始考试。</span><span class="en">Review the order of tasks, then tap a difficulty to start.</span></p></div>
-    <div class="route">
-      <b><span class="zh">考试路线</span><span class="en">Test route</span></b>
-      <ol id="routeList"></ol>
-    </div>
+      <p class="sub"><span class="zh">点一个难度就开始考试，下面是这次要考的项目顺序。</span><span class="en">Tap a difficulty to start; the order of tasks is below.</span></p></div>
     <div class="tiles" id="diffs">
       <button class="tile easy" data-diff="easy">
         <span class="badge"><span class="zh">容易</span><span class="en">Easy</span></span>
@@ -206,6 +202,10 @@ details.route summary{cursor:pointer}
         <span class="badge"><span class="zh">困难</span><span class="en">Hard</span></span>
         <span class="d"><span class="zh">车多、空档短，行人、自行车、倒车的车、对面来车都会出现，接近真实路考里最难的情况。</span><span class="en">Busy traffic and short gaps, with pedestrians, cyclists, reversing cars and oncoming traffic — the toughest real-test situations.</span></span>
       </button>
+    </div>
+    <div class="route">
+      <b><span class="zh">考试路线</span><span class="en">Test route</span></b>
+      <ol id="routeList"></ol>
     </div>
     <button class="start" id="startBtn" hidden><span class="zh">开始考试</span><span class="en">Start the test</span></button>
     <span class="soonnote" id="soon"><span class="zh">全程大约 15–25 分钟。像真的路考一样一气呵成：中间不停下、不出总结，项目之间用镜头转场接上（略过路上的行驶和等灯），考完出成绩单。</span><span class="en">About 15–25 minutes. It runs straight through like the real test: no stops or summaries between tasks, just a scene transition (the driving in between is skipped). Score sheet at the end.</span></span>
@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1205d"></script>
-<script src="lib/voice.js?v=1205d"></script>
-<script src="lib/sheet.js?v=1205d"></script>
+<script src="lib/mockfx.js?v=1205e"></script>
+<script src="lib/voice.js?v=1205e"></script>
+<script src="lib/sheet.js?v=1205e"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1205d';
+const V='1205e';
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
  'green-right':{zh:'绿灯右转',en:'Right turn on green',dz:'行人和自行车、对面左转车、黄灯、警车，每次随机组合',de:'Pedestrians, cyclists, oncoming left-turners, amber lights and police cars in random combinations'},
@@ -351,6 +351,7 @@ function result(){view('result');let S=MST.get();const box=document.getElementBy
   +(ser?'<div class="route crit"><b>'+bi('严重错误','Major mistakes')+'</b><ol>'+SH.crit.map(c=>'<li>'+c.e.t+' <span class="sub">— '+(LANG==='en'?c.step.en:c.step.zh)+'</span></li>').join('')+'</ol></div>':'')+(fin&&!pass?SH.dq(mk>lim):'');
  box.innerHTML='<div><h2>'+bi('模拟考试成绩单 · '+S.level.toUpperCase()+(S.diff==='hard'?' · 困难':' · 容易'),'Mock '+S.level.toUpperCase()+' test · '+(S.diff==='hard'?'Hard':'Easy'))+'</h2>'
   +'<p class="sub">'+bi((fin?'全部 ':'完成 ')+all.length+' / '+S.steps.length+' 项','Completed '+all.length+' / '+S.steps.length)+'</p></div>'
+  +(fin&&pass?'<div class="route" style="border-color:var(--live);text-align:center;font-size:22px;font-weight:800;color:var(--live);padding:14px">'+bi('恭喜你，考试通过了！','Congratulations — you passed!')+'</div>':'')
   +gal+'<h3 style="margin:18px 0 6px">'+bi('评分表','Score sheet')+'</h3>'+SH.html+verdict
   +'<details class="route"><summary><b>'+bi('每一项的详细说明','Details for each task')+'</b></summary><ol>'+S.steps.map((st,i)=>{const r=S.res[i];if(!r)return '<li style="opacity:.55">'+bi(st.zh,st.en)+' — '+bi('未做','not done')+'</li>';
    return '<li><b>'+bi(st.zh,st.en)+'</b>'+(r.ev.length?'<ul style="margin:4px 0 6px;padding-left:1.1em">'+r.ev.map(e=>'<li><span style="color:'+(e.ser?'var(--hard)':'var(--soon)')+';font-weight:700">'+(e.ser?bi('严重','Major'):bi('小错误','Minor'))+'</span> '+e.t+(e.x?'<br><span class="sub" style="font-size:13px">'+e.x+'</span>':'')+'</li>').join('')+'</ul>':' <span style="color:var(--live);font-weight:700">'+bi('✓ 没有错误','✓ no errors')+'</span>')+'</li>'}).join('')+'</ol></details>'}
