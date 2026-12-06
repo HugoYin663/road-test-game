@@ -11,7 +11,7 @@ const RE=130,TH=Math.PI/3,AA=7.5,BB=22,ZEND=470,XS=-14;
 const DD=(ZA-ZEND-2*RE*(1-Math.cos(TH)))/Math.sin(TH),XG=XS-BB-AA-2*RE*Math.sin(TH)-DD*Math.cos(TH),XT0=XG-370,XT1=XT0+70;      // 出口减速车道约 370 米（从 110 换进来还有足够的距离减速）
 const X0=-1420;      // 你出发的位置（右数第二条车道）
 // 紧急车辆（highway-pol.html）：你在最右车道，前方路肩上警车截停了一辆车（闪灯、不鸣笛）。要提前换到左边一条车道、和警车隔开一条车道开过去，超过后再回右道
-const POL=!!window.HPOL,XPOL=-1240,XP0=XPOL-450,XPEND=XPOL+420;
+const POL=!!window.HPOL,XPOL=-1240,XP0=XPOL-450,XPEND=XPOL+500;
 // 你的路线 P：沿出口车道的中心线（高速部分在 z=ZA），分岔后是匝道，过了停车线再往东一点
 const PP=(()=>{const pts=[[XW,ZA]];let x=XG,z=ZA,h=Math.PI/2;pts.push([x,z]);
  const seg=(len,k)=>{const n=Math.ceil(len);for(let i=0;i<n;i++){const ds=len/n;h+=k*ds/2;x+=Math.sin(h)*ds;z+=Math.cos(h)*ds;h+=k*ds/2;pts.push([x,z])}};
@@ -199,7 +199,7 @@ function polRun(){
  if(!PCAR){const pc=car(0x101114),L=polDeco(pc),sc=car(C[2]);const gl=c=>{const t=cv(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,c);g.addColorStop(.45,c.replace(',1)',',.55)'));g.addColorStop(1,c.replace(',1)',',0)'));x.fillStyle=g;x.fillRect(0,0,w,h)});const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));sp.scale.set(3.2,3.2,1);return sp};
   const sr=gl('rgba(255,40,40,1)'),sb=gl('rgba(60,110,255,1)');sr.position.set(.45,1.75,-.2);sb.position.set(-.45,1.75,-.2);pc.add(sr,sb);PCAR={pc,rd:L.rd,bu:L.bu,sc,sr,sb}}      /* 警灯外面加一圈很亮的光晕，远远就能看到在闪 */
  place(PCAR.pc,XPOL,ZA-3.25,Math.PI/2,HY);place(PCAR.sc,XPOL+9,ZA-3.3,Math.PI/2,HY);
- if(!PCAR.bb){PCAR.bb=billboard('highway-pol')}placeBB(PCAR.bb,XPOL+300,ZA-14,me()[2],0);      // 路边广告牌：在超过警车后那块限速牌（XPOL+240）之后
+ if(!PCAR.bb){PCAR.bb=billboard('highway-pol')}placeBB(PCAR.bb,XPOL+400,ZA-14,me()[2],0);      // 路边广告牌：在超过警车后那块限速牌（XPOL+240）之后
  mine.visible=false;setSig(null);banner('高速往东 · 最右车道','');polKey();mk();$('sp').textContent='110'}
 function polKey(){const b=$('bpl');if(!b||!R)return;const L=R.d<1.9;b.innerHTML=TT(L?'安全换到左道':'安全换到右道')+'<small>'+(L?'Move left':'Move right')+'</small>';b.classList.toggle('on',!!R.pend||!!R.lc);const k=$('bkl');if(k)k.classList.toggle('on',!!R.keep&&!R.pend&&!R.lc)}
 // 按“安全换到左／右道”：系统自己打灯、看镜子，等目标车道有足够空档再换（你只决定什么时候换）
