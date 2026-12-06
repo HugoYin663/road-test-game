@@ -168,7 +168,7 @@ function cmd(m){if((m==='mir'||m==='sho')&&R)R.hk=m;if(!R||R.over||!playing)retu
  if(m==='obs'){if(R.look||R.q.length)return;doAct('mir');R.q.push('sho');return}      // 右侧观察：中镜＋右镜，再回头看右盲点
  if(m==='mirC'){if(R.look||R.q.length){if(R.q.length<3&&!R.q.includes('mirC'))R.q.push(m);mk();return}doAct(m);return}      // G 牌高速：只看中镜
  if(m==='mir'||m==='sho'||m==='go'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='go'&&R.q.includes('go')))R.q.push(m);mk();return}      /* 换线键只记一次，按下后显示“已按 · 稍等” */doAct(m)}}
-function doAct(m){if(m==='go'){if(!R.lc)startChange();return}R.look={k:m==='mirC'?'C':m==='mir'?'M':'O',t:0,side:(m==='mir'&&GSTD()&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?'L':'R'};      /* G：换线过了一半，再按中、侧镜就看中镜和左镜 */mk()}
+function doAct(m){if(m==='go'){if(!R.lc)startChange();return}R.look={k:m==='mirC'?'C':m==='mir'?'M':'O',t:0,side:POL&&R.pend?R.pend.to:(m==='mir'&&GSTD()&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?'L':'R'};      /* G：换线过了一半，再按中、侧镜就看中镜和左镜 */mk()}
 const GSTD=()=>{if(window.MOCK)return MOCK.level==='g';if(window.LIC)return LIC==='g';try{const q=new URLSearchParams(location.search).get('lic');if(q)return q==='g';return localStorage.getItem('rt_lic')==='g'}catch(e){return false}};
 function nextAct(){const m=R.q.shift();if(m)doAct(m);mk()}
 function cmdUp(m){if(!R)return;if((m==='mir'||m==='sho')&&R.hk===m)R.hk=null;if(m==='acc'||m==='dec'){R[m]=false;mk()}}
@@ -195,14 +195,15 @@ function polRun(){
  for(let k=0;k<30;k++)add('F',ZF2,XW+k*115+Math.random()*30,30+Math.random()*2);for(let k=0;k<26;k++)add('F',ZF3,XW+k*130+Math.random()*30,32+Math.random()*2);
  for(let k=0;k<36;k++)add('W',[ZW1,ZW2,ZW3][k%3],XW+k*95+Math.random()*40,-(29+Math.random()*3));
  // 路肩上：警车（闪灯、不鸣笛）截停了一辆车（警车在后面）
- if(!PCAR){const pc=car(0x101114),L=polDeco(pc),sc=car(C[2]);PCAR={pc,rd:L.rd,bu:L.bu,sc}}
+ if(!PCAR){const pc=car(0x101114),L=polDeco(pc),sc=car(C[2]);const gl=c=>{const t=cv(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,c);g.addColorStop(.45,c.replace(',1)',',.55)'));g.addColorStop(1,c.replace(',1)',',0)'));x.fillStyle=g;x.fillRect(0,0,w,h)});const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));sp.scale.set(3.2,3.2,1);return sp};
+  const sr=gl('rgba(255,40,40,1)'),sb=gl('rgba(60,110,255,1)');sr.position.set(.45,1.75,-.2);sb.position.set(-.45,1.75,-.2);pc.add(sr,sb);PCAR={pc,rd:L.rd,bu:L.bu,sc,sr,sb}}      /* 警灯外面加一圈很亮的光晕，远远就能看到在闪 */
  place(PCAR.pc,XPOL,ZA-3.25,Math.PI/2,HY);place(PCAR.sc,XPOL+9,ZA-3.3,Math.PI/2,HY);
  mine.visible=false;setSig(null);banner('401 往东 · 最右车道','');polKey();mk();$('sp').textContent='100'}
 function polKey(){const b=$('bpl');if(!b||!R)return;const L=R.d<1.9;b.innerHTML=TT(L?'安全换到左道':'安全换到右道')+'<small>'+(L?'Move left':'Move right')+'</small>';b.classList.toggle('on',!!R.pend||!!R.lc)}
 // 按“安全换到左／右道”：系统自己打灯、看镜子，等目标车道有足够空档再换（你只决定什么时候换）
 function polCmd(){if(R.pend||R.lc)return;const to=R.d<1.9?'L':'R',x=me()[0];
  if(to==='R'&&x<XPOL+10)R.eb=1;      // 还没完全超过警车就要回右道
- R.pend={to,t:R.t,x};setSig(to);R.look={k:'M',t:0,side:to};polKey()}
+ R.pend={to,t:R.t,x};setSig(to);R.look={k:'M',t:0,side:to};R.q=['sho'];polKey()}      /* 系统自己观察：中镜 → 那一侧的外后视镜 → 回头看那一侧的盲点 */
 function polStep(t,p,dt){const x=p[0];
  if(!R.b0&&t>=.6){R.b0=1;banner('考官：沿着这条车道一直开（keep going in this lane）','#ffe27a',1)}
  if(R.pend){const P0=R.pend;if(t-P0.t>3.2&&!R.look){const tz=P0.to==='L'?ZF1:ZA,why=gapWhy(R.cars.filter(c=>c.road==='P'?tz<ZA+.5&&!c.gone:c.road==='F'&&Math.abs(c.lane-tz)<.5).map(c=>({s:carPos(c)[0],cv:c.cv})),x);
@@ -255,7 +256,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(R.lc){const L=R.lc,k=Math.min(1,(t-L.t0)/L.T),s=k*k*k*(10-15*k+6*k*k),dd=(L.d1-L.d0)*30*k*k*(1-k)*(1-k)/L.T;R.d=L.d0+(L.d1-L.d0)*s;R.hd=-Math.atan2(dd,Math.max(1,R.v));
   if(k>=1){R.lc=null;R.hd=0;R.d=L.d1;R.lastDone=t;setSig(null);mk()}}
  // 看后视镜／看盲点（右边）
- if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=1;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
+ if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
   if((L.k==='M'||L.k==='C')&&L.t>.3)R.mCt=t;      // 看到中镜的时间（G 牌高速：每 5 秒左右看一次）
   if(L.k==='C'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>.95){R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}
   else if(L.k==='M'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){const hm=R.hk==='mir'&&L.t>=1.1,ty=L.side==='L'?MLYAW:MRYAW,tp=L.side==='L'?MLPIT:MRPIT;R.yaw+=((hm?(ty+MYAW)/2:ty)-R.yaw)*k9;R.pit+=((hm?(tp+MPIT)/2:tp)-R.pit)*k9;if(L.t>1&&L.side!=='L')R.mT.R=t}
@@ -289,7 +290,7 @@ MRL.rt.setSize(512,256);MRR.rt.setSize(512,256);
 {const vf=h=>2*Math.atan(Math.tan(h/2*Math.PI/180)/2)*180/Math.PI;MRL.c.fov=vf(16);MRL.dir.set(Math.sin(7*Math.PI/180),-.03,-1).normalize();MRR.c.fov=vf(24);MRR.dir.set(-Math.sin(11*Math.PI/180),-.03,-1).normalize();[MRL,MRR].forEach(m=>m.c.updateProjectionMatrix())}
 function placeMine(){const p=me();place(mine,p[0],p[1],p[2],myY());mine.userData.bl.forEach(m=>{m.position.x=R.sig==='R'?-.88:.88})}
 let TOPC=null;
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);if(POL&&PCAR){const b=Math.sin(ts/1000*14)>0;PCAR.rd.visible=b;PCAR.bu.visible=!b}      /* 警车闪灯 */const bl=Math.sin(ts/1000*15)>0;const p=me();
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);if(POL&&PCAR){const ph=(ts/1000*3.2)%1,b=ph<.5,on=(ph%.5)<.12||((ph%.5)>.2&&(ph%.5)<.32);PCAR.rd.visible=b;PCAR.bu.visible=!b;PCAR.sr.visible=b&&on;PCAR.sb.visible=!b&&on;const d=Math.max(1,Math.abs(me()[0]-XPOL)),k=Math.min(6,1+d/80);PCAR.sr.scale.set(3.2*k,3.2*k,1);PCAR.sb.scale.set(3.2*k,3.2*k,1)}      /* 红蓝交替、每次快闪两下；离得越远光晕越大，远处也看得清 */      /* 警车闪灯 */const bl=Math.sin(ts/1000*15)>0;const p=me();
  R.cars.forEach(c=>{const q=carPos(c);place(c.c,q[0],q[1],q[2]+(c.spin||0),carY(c));c.c.visible=!c.gone&&Math.hypot(q[0]-p[0],q[1]-p[1])<420;if(c.bk)c.bk.forEach(m=>m.visible=!!c.bOn)});
  placeMine();mine.userData.bl.forEach(m=>m.visible=!!R.sig&&bl);
  sunFollow(p[1]+10,-p[0]);
