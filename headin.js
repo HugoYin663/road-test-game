@@ -99,7 +99,8 @@ function trafStep(dt){const TF=R.tf;['N','S'].forEach(L=>{const dir=L==='N'?1:-1
   if(inL){const zs=cs.map(q=>q[1]),z0=Math.min(...zs),z1=Math.max(...zs);if(o.dir>0&&o.z+LW.HL>z0-.4&&o.z<z1){o.z=Math.min(o.z,z0-.4-LW.HL);o.v=0}if(o.dir<0&&o.z-LW.HL<z1+.4&&o.z>z0){o.z=Math.max(o.z,z1+.4+LW.HL);o.v=0}}      /* 无论如何不会开进你的车里 */
   place(o.c,o.x,o.z,o.dir>0?0:Math.PI,0);if(Math.abs(o.z-ZC)>230){o.c.visible=false;o.gone=1}})}
 // ---------------- 按键：大路和通道里（系统开）用右转灯；自己停车时换成看左边、360° 观察 ----------------
-function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};sh('bsigRR',!manual);sh('bsigR',manual);sh('bmir',manual);
+function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};{const ti=TURNIN&&(!TINP||!R||R.ph===0)&&!manual;document.body.classList.toggle('ti',ti);const c=$('bcm'),b=$('bshRR');if(c){c.dataset.m=ti?'mir':'mirC';c.innerHTML=ti?TT('中、侧镜')+'<small>Mirrors</small>':TT('中镜')+'<small>Centre mirror</small>'}if(b)b.innerHTML=ti?TT('盲点')+'<small>Shoulder check</small>':TT('右后观察')+'<small>Look back</small>'}      /* 右转回考场：按键和“绿灯右转”一样 */
+ sh('bsigRR',!manual);sh('bsigR',manual);sh('bmir',manual);
  if(TURNIN&&(!TINP||R.ph===0)){sh('bsigL',0);sh('bshL',0);sh('bshR',0);sh('bshRR',!manual)}else{sh('bshRR',0);if(TINP){sh('bsigL',1);sh('bshL',1);sh('bshR',1)}}}      /* G：进了考场以后换回停车用的按键 */      /* 右转回考场：只要右转灯和“右后观察”（不用左右镜） */
 // ---------------- 场景 ----------------
 const SCENE={g:0,Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,

@@ -10,6 +10,8 @@ const XW=-1800,XLEN=3400;      // 高速从 x=-1800 画到 1600
 const RE=130,TH=Math.PI/3,AA=7.5,BB=22,ZEND=470,XS=-14;
 const DD=(ZA-ZEND-2*RE*(1-Math.cos(TH)))/Math.sin(TH),XG=XS-BB-AA-2*RE*Math.sin(TH)-DD*Math.cos(TH),XT0=XG-370,XT1=XT0+70;      // 出口减速车道约 370 米（从 110 换进来还有足够的距离减速）
 const X0=-1420;      // 你出发的位置（右数第二条车道）
+// 紧急车辆（highway-pol.html）：你在最右车道，前方路肩上警车截停了一辆车（闪灯、不鸣笛）。要提前换到左边一条车道、和警车隔开一条车道开过去，超过后再回右道
+const POL=!!window.HPOL,XPOL=-1240,XP0=XPOL-450,XPEND=XPOL+420;
 // 你的路线 P：沿出口车道的中心线（高速部分在 z=ZA），分岔后是匝道，过了停车线再往东一点
 const PP=(()=>{const pts=[[XW,ZA]];let x=XG,z=ZA,h=Math.PI/2;pts.push([x,z]);
  const seg=(len,k)=>{const n=Math.ceil(len);for(let i=0;i<n;i++){const ds=len/n;h+=k*ds/2;x+=Math.sin(h)*ds;z+=Math.cos(h)*ds;h+=k*ds/2;pts.push([x,z])}};
@@ -114,15 +116,20 @@ const TXT={
  crash:["和别的车相撞","换线前一定要看后视镜和回头看盲点，确认有足够的空档。"],
  speedF:["高速上超速","这段高速限速 110，不要超过限速。"],
  stay80:["换到最右车道后一直只开 80","原来的车道车多才开 80；换进最右车道时离出口还很远，前面也没有慢车，应该跟上车流加速到 110 左右，快到出口（看到带箭头的 EXIT 牌）再减速。一直只开 80，后面的车只能跟着你或者急着超你。"],
+noMove:["经过路边停着的警车时没有隔开一条车道","安省法规（Move Over）：路肩上停着闪灯的警车、救护车、消防车、拖车时，要减速、小心经过；条件允许时要换到旁边一条车道，和它隔开一整条车道再经过。警察、司机可能就站在车旁边。"],
+ lateMove:["离警车太近才换道","远远看到路肩上闪灯的警车，就要提早准备、安全时换到左边一条车道。离得太近才动，换道过程中还是贴着警车开过去。"],
+ earlyBack:["还没完全超过警车就换回右道","要等整辆车都超过警车、在后视镜里能看到它，再安全地换回右道。"],
+ noBack:["超过警车后没有回到右车道","超过路边的警车以后，没有需要就回到右车道（靠右行驶，左道用来超车）。"],
  rampFastC:["进匝道弯道时车速太快","匝道弯道建议 60 km/h。快到出口时就要在出口车道里把车速降下来，进弯前降到 60 左右。"]};
-const SER=['unsafeB','unsafeR','unsafeF','crash','missExit','noStop'];
+const SER=['unsafeB','unsafeR','unsafeF','crash','missExit','noStop','noMove'];
 // 其他车：road A＝城市道路（往北，s＝z，lane＝x），F＝高速往东（s＝x，lane＝z），W＝高速往西，P＝最右的出口专用道（沿你的路线 P，s＝u，分岔后走匝道）
 function carPos(c){if(c.road==='P'){const q=P(c.s);return[q[0],q[1],q[2]]}if(c.road==='A')return[c.lane,c.s,c.lane<0?Math.PI:0];if(c.road==='F')return[c.s,c.lane,Math.PI/2];return[c.s,c.lane,-Math.PI/2]}
 // 刹车灯：车尾两个红灯＋光晕，车在减速时亮
 function brakeL(g){const ms=[];[-1,1].forEach(sx=>{const m=mesh(new T.BoxGeometry(.36,.17,.06),new T.MeshBasicMaterial({color:0xff1a1a}),sx*.6,.86,-2.39);m.visible=false;g.add(m);ms.push(m);
  const h=mesh(new T.PlaneGeometry(.85,.5),new T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.55,depthWrite:false}),sx*.6,.86,-2.46);h.rotation.y=Math.PI;h.visible=false;g.add(h);ms.push(h)});return ms}
 function add(road,lane,s,v,o){const c=car(C[1+Math.random()*8|0]);live.push(c);const k=Object.assign({c,road,lane,s,vd:v,cv:Math.abs(v),bk:brakeL(c)},o||{});R.cars.push(k);return k}
-function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;{const b=document.getElementById('bmc');if(b)b.style.display=GSTD()?'':'none'}      /* G 牌：多一个“中镜”键 */
+function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;{const b=document.getElementById('bmc');if(b)b.style.display='none'}R0KEY=null;      /* 只有一个镜子键：换线时是“中、侧镜”，换完线变成“中镜” */
+ if(POL)return polRun();
  R={t:0,u:uAtX(X0),d:3.75,v:22.2,ph:1,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],lc:null,lastDone:-9,q:[],hd:0};
  // 城市道路：两个方向都有车
  for(let k=0;k<10;k++)add('A',[1.75,5.25][k%2],200+k*70+Math.random()*20,V0);for(let k=0;k<10;k++)add('A',-1.75-(k%2)*3.5,250+k*70+Math.random()*20,-V0);
@@ -155,6 +162,7 @@ function ev(key,o){o=o||{};if(R.ev.some(e=>e.key===key))return;const t=TXT[key];
 // 左边：右转灯（自己打）、右侧观察（中镜 → 右镜 → 右盲点）；换完线转向灯自动关
 function canRight(){return onHwy()&&!R.lc&&R.d>1&&R.ph<9}
 function cmd(m){if((m==='mir'||m==='sho')&&R)R.hk=m;if(!R||R.over||!playing)return;
+ if(m==='pl'){polCmd();return}
  if(m==='acc'||m==='dec'){R[m]=true;R[m==='acc'?'dec':'acc']=false;mk();return}
  if(m==='sigR'){setSig(R.sig?null:'R');return}      // 右转灯：自己打，再按一下关掉
  if(m==='obs'){if(R.look||R.q.length)return;doAct('mir');R.q.push('sho');return}      // 右侧观察：中镜＋右镜，再回头看右盲点
@@ -177,18 +185,47 @@ function startChange(){if(!canRight())return;const x=me()[0],t=R.t,toExit=R.d<5;
  if(!(R.oT.R!=null&&t-R.oT.R<10))ev('noShoulder');else if(t-R.oT.R>2.5)ev('oldShoulder');
  const tz=ZA+R.d-3.75,why=gapWhy(R.cars.filter(c=>c.road==='P'?tz<ZA+.5&&!c.gone:c.road==='F'&&Math.abs(c.lane-tz)<.5).map(c=>({s:carPos(c)[0],cv:c.cv})),x);if(why)ev(why);
  R.lc={to:'R',d0:R.d,d1:R.d-3.75,t0:t,T:5};mk()}
+// ---------- 紧急车辆（POL） ----------
+let PCAR=null;
+function polRun(){
+ R={t:0,u:uAtX(XP0),d:0,v:27.8,ph:1,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],lc:null,lastDone:-9,q:[],hd:0,pend:null};
+ for(let k=0;k<10;k++)add('A',[1.75,5.25][k%2],200+k*70+Math.random()*20,V0);for(let k=0;k<10;k++)add('A',-1.75-(k%2)*3.5,250+k*70+Math.random()*20,-V0);
+ {const uX=x=>x-XW;add('P',0,uX(XP0-70),27.8);add('P',0,uX(XPOL+260),28.5);add('P',0,uX(XPOL+330),28.5)}      // 你这条（最右）车道：后面一辆，警车前面远处两辆
+ {let x=XP0-260+Math.random()*60;while(x<XPEND+400){if(Math.abs(x-XP0)>45)add('F',ZF1,x,28+Math.random());x+=170+Math.random()*90}}      // 左边一条车道：车少，空档大
+ for(let k=0;k<30;k++)add('F',ZF2,XW+k*115+Math.random()*30,30+Math.random()*2);for(let k=0;k<26;k++)add('F',ZF3,XW+k*130+Math.random()*30,32+Math.random()*2);
+ for(let k=0;k<36;k++)add('W',[ZW1,ZW2,ZW3][k%3],XW+k*95+Math.random()*40,-(29+Math.random()*3));
+ // 路肩上：警车（闪灯、不鸣笛）截停了一辆车（警车在后面）
+ if(!PCAR){const pc=car(0x101114),L=polDeco(pc),sc=car(C[2]);PCAR={pc,rd:L.rd,bu:L.bu,sc}}
+ place(PCAR.pc,XPOL,ZA-3.25,Math.PI/2,HY);place(PCAR.sc,XPOL+9,ZA-3.3,Math.PI/2,HY);
+ mine.visible=false;setSig(null);banner('401 往东 · 最右车道','');polKey();mk();$('sp').textContent='100'}
+function polKey(){const b=$('bpl');if(!b||!R)return;const L=R.d<1.9;b.innerHTML=TT(L?'安全换到左道':'安全换到右道')+'<small>'+(L?'Move left':'Move right')+'</small>';b.classList.toggle('on',!!R.pend||!!R.lc)}
+// 按“安全换到左／右道”：系统自己打灯、看镜子，等目标车道有足够空档再换（你只决定什么时候换）
+function polCmd(){if(R.pend||R.lc)return;const to=R.d<1.9?'L':'R',x=me()[0];
+ if(to==='R'&&x<XPOL+10)R.eb=1;      // 还没完全超过警车就要回右道
+ R.pend={to,t:R.t,x};setSig(to);R.look={k:'M',t:0,side:to};polKey()}
+function polStep(t,p,dt){const x=p[0];
+ if(!R.b0&&t>=.6){R.b0=1;banner('考官：沿着这条车道一直开（keep going in this lane）','#ffe27a',1)}
+ if(R.pend){const P0=R.pend;if(t-P0.t>3.2&&!R.look){const tz=P0.to==='L'?ZF1:ZA,why=gapWhy(R.cars.filter(c=>c.road==='P'?tz<ZA+.5&&!c.gone:c.road==='F'&&Math.abs(c.lane-tz)<.5).map(c=>({s:carPos(c)[0],cv:c.cv})),x);
+   if(!why){if(P0.to==='L'&&x>XPOL-100&&!R.lm){R.lm=1;ev('lateMove')}if(P0.to==='R'&&R.eb&&x<XPOL+8)ev('earlyBack');R.lc={to:P0.to,d0:R.d,d1:P0.to==='L'?3.75:0,t0:t,T:5};R.pend=null;polKey()}}}
+ if(!R.lc&&!R.pend)polKey();
+ if(!R.pp&&x>=XPOL){R.pp=1;if(R.d<1.9)ev('noMove',{ah:6})}      // 开到警车旁边时还在右道（或刚开始换）
+ if(R.pp&&!R.nb&&x>XPOL+330&&R.d>1.9&&!(R.lc&&R.lc.to==='R')&&!(R.pend&&R.pend.to==='R')){R.nb=1;ev('noBack')}
+ if(!R.lc&&!R.pend&&!R.look&&t>3)R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,3));
+ if(x>=XPEND&&!R.lc){if(GSTD()&&(R.g5m||0)>7.5)ev('gMir5');finish()}}
 // ---------- 每一帧 ----------
 function occ(c){const p=me();if(c.road==='P')return R.mz==null&&!c.gone&&Math.abs(R.d)<2.7;if(c.road==='F')return onHwy()&&Math.abs(p[1]-c.lane)<2.7;if(c.road==='A')return R.u>US-5&&Math.abs(p[0]-c.lane)<2.7;return false}
-function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;const p=me();
+let R0KEY=null;function mirKey(){const k=POL||GSTD()&&R.ph>=2?'mirC':'mir';if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
+function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();const p=me();
  // 指令和阶段
- if(!R.b0&&t>=.6){R.b0=1;banner('考官：从下一个出口（342 Maple Rd）驶出高速','#ffe27a',1)}
- if(R.b0&&!R.sgA&&t>=2.6&&!R.miss){R.sgA=1;setSig('R')}      /* 听完指令系统自动打右转灯（和进入高速一样，转向灯不用你管） */
- if(R.ph===1&&R.d<.5&&!R.lc){R.ph=2;R.p2=t;banner(p[0]<XG-300?'进了最右车道（出口专用道）：离出口还远，跟上车流加速到 110':'进了最右车道（出口专用道）','#ffe27a')}
- if(R.ph===1&&!R.lr&&R.d>1.8&&!(R.lc&&R.lc.d1<1)&&p[0]>XG-450){R.lr=1;ev('lateRight')}
- if(R.ph<=2&&p[0]>=XG-300&&(R.ph===2||R.d<.5)){R.ph=3;banner('快到出口：现在开始减速，匝道弯道建议 60 km/h','#ffe27a')}
- if(R.ph<=3&&R.u>=UG){if(R.d>1.8&&!(R.lc&&R.lc.d1<1)){ev('missExit');R.ph=9;R.miss=t;R.mx=p[0];R.mz=p[1];R.lc=null;R.hd=0;setSig(null)}else{R.ph=4;banner('匝道：前方弯道，建议 60 km/h','#ffe27a')}}
+ if(POL)polStep(t,p,dt);
+ if(!POL&&!R.b0&&t>=.6){R.b0=1;banner('考官：从下一个出口（342 Maple Rd）驶出高速','#ffe27a',1)}
+ if(!POL&&R.b0&&!R.sgA&&t>=2.6&&!R.miss){R.sgA=1;setSig('R')}      /* 听完指令系统自动打右转灯（和进入高速一样，转向灯不用你管） */
+ if(!POL&&R.ph===1&&R.d<.5&&!R.lc){R.ph=2;R.p2=t;banner(p[0]<XG-300?'进了最右车道（出口专用道）：离出口还远，跟上车流加速到 110':'进了最右车道（出口专用道）','#ffe27a')}
+ if(!POL&&R.ph===1&&!R.lr&&R.d>1.8&&!(R.lc&&R.lc.d1<1)&&p[0]>XG-450){R.lr=1;ev('lateRight')}
+ if(!POL&&R.ph<=2&&p[0]>=XG-300&&(R.ph===2||R.d<.5)){R.ph=3;banner('快到出口：现在开始减速，匝道弯道建议 60 km/h','#ffe27a')}
+ if(!POL&&R.ph<=3&&R.u>=UG){if(R.d>1.8&&!(R.lc&&R.lc.d1<1)){ev('missExit');R.ph=9;R.miss=t;R.mx=p[0];R.mz=p[1];R.lc=null;R.hd=0;setSig(null)}else{R.ph=4;banner('匝道：前方弯道，建议 60 km/h','#ffe27a')}}
  if(R.ph===4&&R.u>=UC1+2){if(R.v*3.6>76)ev('rampFastC',{add:'（进弯时 '+Math.round(R.v*3.6)+' km/h）'});R.ph=5;R.p5=t;banner('驶出高速完成','')}      /* 开到匝道第一个弯就结束（后面接城市道路） */
- if(R.ph===2&&GSTD())R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,R.p2));if(R.ph>=3&&GSTD()&&!R.g5&&(R.g5m||0)>7.5){R.g5=1;ev('gMir5')}      /* G 牌：换进出口车道后、往前开的这段，每 5 秒左右看一次中镜；快到出口时再判 */      /* G 牌：在高速上行驶（出口前），每 5 秒左右要看一次中镜 */
+ if(!POL&&R.ph===2&&GSTD())R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,R.p2));if(R.ph>=3&&GSTD()&&!R.g5&&(R.g5m||0)>7.5){R.g5=1;ev('gMir5')}      /* G 牌：换进出口车道后、往前开的这段，每 5 秒左右看一次中镜；快到出口时再判 */      /* G 牌：在高速上行驶（出口前），每 5 秒左右要看一次中镜 */
  if(R.ph===9&&t>R.miss+3){finish();return}
  // 停车线：车头＝车中心往前 2.3 米
  if(false){const front=R.u+2.3,dist=US-front;
@@ -207,8 +244,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;const p=
  if(FG<200&&!R.acc&&!R.dec&&!R.crash){const want=Math.max(FV-2.5,FV+(FG-2*R.v)/4);if(R.v>want)R.v=Math.max(want,R.v-1.5*dt)}
  // 车速判断
  const kmh=R.v*3.6;
- if(onHwy()&&R.ph<9){R.sH=R.d>1.8&&kmh<72&&!(FG<45&&FV*3.6<80)?(R.sH||0)+dt:0;if(R.sH>2)ev('slowHwy')}      /* 主路上（还没进出口车道）就减速；前车慢逼你慢的不算 */
- {const inR=Math.abs(R.d)<.4&&!R.lc&&R.ph<9,far=p[0]<XG-300,free=!(FG<80&&FV*3.6<100);R.s80=inR&&far&&free&&kmh<96?(R.s80||0)+dt:0;if(R.s80>7)ev('stay80')}      /* 在最右车道、离分岔口还有 300 米以上、前面没有慢车：7 秒还没加速到 96 以上 */
+ if(!POL&&onHwy()&&R.ph<9){R.sH=R.d>1.8&&kmh<72&&!(FG<45&&FV*3.6<80)?(R.sH||0)+dt:0;if(R.sH>2)ev('slowHwy')}      /* 主路上（还没进出口车道）就减速；前车慢逼你慢的不算 */
+ {const inR=!POL&&Math.abs(R.d)<.4&&!R.lc&&R.ph<9,far=p[0]<XG-300,free=!(FG<80&&FV*3.6<100);R.s80=inR&&far&&free&&kmh<96?(R.s80||0)+dt:0;if(R.s80>7)ev('stay80')}      /* 在最右车道、离分岔口还有 300 米以上、前面没有慢车：7 秒还没加速到 96 以上 */
  R.spF=onHwy()&&kmh>122?(R.spF||0)+dt:0;if(R.spF>2)ev('speedF');
  R.rf=R.ph<5&&((R.u>UC1+5&&R.u<UC2)||(R.u>UC3+5&&R.u<UC4))&&kmh>73?(R.rf||0)+dt:0;if(R.rf>1)ev('rampFast');
  if(FG<200&&t-R.lastDone>4&&!R.lc){const g=FG,lv=FV,h=g/Math.max(1,R.v);
@@ -241,7 +278,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;const p=
   if(Hh){Hh.crash=true;Hh.spin=.3;R.crash={t};crashSnd();ev('crash')}}
  if(R.crash&&t-R.crash.t>3){finish();return}}
 function finish(){if(R.over)return;R.over=true;setSig(null);const o=$('ov');let h;
- if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提早换进最右的出口车道，换过去后跟上车流加速，快到出口才减速，进匝道弯道时车速合适，做得很好。</p>';
+ if(!R.ev.length&&POL)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提早换到左道、和路边的警车隔开一条车道经过，超过后又回到右道，做得很好。</p>';
+ else if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提早换进最右的出口车道，换过去后跟上车流加速，快到出口才减速，进匝道弯道时车速合适，做得很好。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p><div class="cards">'+R.ev.map(e=>`<div class="card">${e.img?`<img src="${e.img}">`:''}<b>${e.title}${SER.includes(e.key)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>';
  o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
@@ -251,7 +289,7 @@ MRL.rt.setSize(512,256);MRR.rt.setSize(512,256);
 {const vf=h=>2*Math.atan(Math.tan(h/2*Math.PI/180)/2)*180/Math.PI;MRL.c.fov=vf(16);MRL.dir.set(Math.sin(7*Math.PI/180),-.03,-1).normalize();MRR.c.fov=vf(24);MRR.dir.set(-Math.sin(11*Math.PI/180),-.03,-1).normalize();[MRL,MRR].forEach(m=>m.c.updateProjectionMatrix())}
 function placeMine(){const p=me();place(mine,p[0],p[1],p[2],myY());mine.userData.bl.forEach(m=>{m.position.x=R.sig==='R'?-.88:.88})}
 let TOPC=null;
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);const bl=Math.sin(ts/1000*15)>0;const p=me();
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);if(POL&&PCAR){const b=Math.sin(ts/1000*14)>0;PCAR.rd.visible=b;PCAR.bu.visible=!b}      /* 警车闪灯 */const bl=Math.sin(ts/1000*15)>0;const p=me();
  R.cars.forEach(c=>{const q=carPos(c);place(c.c,q[0],q[1],q[2]+(c.spin||0),carY(c));c.c.visible=!c.gone&&Math.hypot(q[0]-p[0],q[1]-p[1])<420;if(c.bk)c.bk.forEach(m=>m.visible=!!c.bOn)});
  placeMine();mine.userData.bl.forEach(m=>m.visible=!!R.sig&&bl);
  sunFollow(p[1]+10,-p[0]);
