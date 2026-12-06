@@ -1,5 +1,5 @@
 // ============================================================
-// highway-on.js — 项目：进入高速（从匝道弯道开始：系统转弯、你控制车速 → 上坡出弯 → 加速车道提速 → 找空档并入 401）。城市道路那段的代码留着，以后模拟路考连起来用
+// highway-on.js — 项目：进入高速（从匝道弯道开始：系统转弯、你控制车速 → 上坡出弯 → 加速车道提速 → 找空档并入高速）。城市道路那段的代码留着，以后模拟路考连起来用
 // ============================================================
 // 道路、标线、路边都来自 lib/road2.js（和换线同一条路）；lib/hwy-opt.js 在路的右边加出匝道车道，并在前方挖驶出高速路堑，城市道路平着从上面跨过去
 // 路线坐标 (x,z)：x 向右（东）为正，z 向北为正；画到场景里是 (-x, y, z)
@@ -55,15 +55,15 @@ const zt=ZT;
 function post(x,z,ry,w,hh,tex,y0,yb){const g=new T.Group(),pm=M(0x8a9099);const n=w>1.6?2:1;for(let i=0;i<n;i++)g.add(mesh(new T.CylinderGeometry(.06,.06,y0+hh,8),pm,n>1?(i?w*.3:-w*.3):0,(y0+hh)/2,.06));
  const f=mesh(new T.PlaneGeometry(w,hh),new T.MeshBasicMaterial({map:tex,transparent:true}),0,y0+hh/2,0);f.rotation.y=Math.PI;g.add(f);
  const b=mesh(new T.PlaneGeometry(w,hh),pm,0,y0+hh/2,.01);g.add(b);g.position.set(-x,yb||0,z);g.rotation.y=ry||0;scene.add(g);return g}
-// 绿色高速入口指示牌：401 皇冠盾牌 + EAST + 箭头
+// 绿色高速入口指示牌：G1+ 盾牌 + EAST + 箭头
 const GUIDE=d=>cv(512,320,(x,w,h)=>{x.fillStyle='#0f6b3a';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=7;x.strokeRect(10,10,w-20,h-20);
  x.save();x.translate(150,150);x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=6;x.beginPath();x.moveTo(-80,-70);x.lineTo(80,-70);x.lineTo(80,10);x.quadraticCurveTo(80,80,0,110);x.quadraticCurveTo(-80,80,-80,10);x.closePath();x.fill();x.stroke();
  x.fillStyle='#111';x.beginPath();x.moveTo(-50,-72);x.lineTo(-48,-100);x.lineTo(-26,-84);x.lineTo(0,-108);x.lineTo(26,-84);x.lineTo(48,-100);x.lineTo(50,-72);x.closePath();x.fill();
- x.font='bold 80px Arial';x.textAlign='center';x.fillText('401',0,40);x.restore();
- x.fillStyle='#fff';x.font='bold 74px Arial';x.textAlign='left';x.fillText('EAST',270,135);x.font='bold 40px Arial';x.fillText('Kingston',272,195);
+ x.font='bold 64px Arial';x.textAlign='center';x.fillText('G1+',0,36);x.restore();
+ x.fillStyle='#fff';x.font='bold 74px Arial';x.textAlign='left';x.fillText('EAST',270,135);x.font='bold 27px Arial';x.fillText('RoadTest Ready',272,192);
  x.strokeStyle='#fff';x.lineWidth=14;x.beginPath();if(d==='r'){x.moveTo(330,290);x.lineTo(330,250);x.lineTo(420,250)}else{x.moveTo(380,295);x.lineTo(440,235)}x.stroke();x.fillStyle='#fff';x.beginPath();
  if(d==='r'){x.moveTo(450,250);x.lineTo(415,226);x.lineTo(415,274)}else{x.moveTo(462,213);x.lineTo(420,222);x.lineTo(453,255)}x.fill()});
-post(12.4,H.L0-60,0,3.4,2.1,GUIDE('u'),2.2);      // 匝道车道出现之前：401 东 入口
+post(12.4,H.L0-60,0,3.4,2.1,GUIDE('u'),2.2);      // 匝道车道出现之前：高速东 入口
 post(15.6,ZDIV-25,0,3.4,2.1,GUIDE('r'),2.2);      // 分岔处（匝道车道右边）
 // 黄底黑字建议速度 50 km/h（匝道入口左侧）
 const ADV=cv(200,300,(x,w,h)=>{const rr=(a,b,ww,hh,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+ww,b,a+ww,b+hh,r);x.arcTo(a+ww,b+hh,a,b+hh,r);x.arcTo(a,b+hh,a,b,r);x.arcTo(a,b,a+ww,b,r);x.closePath()};
@@ -186,9 +186,9 @@ function occ(c){const p=me();if(c.road==='A')return onArt()||R.u<UDIV+30?Math.ab
 let R0KEY=null;function mirKey(){const k=GSTD()&&R.ph>=4?'mirC':'mir';if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();
  // 指令和阶段
- if(R.ph===2&&!R.b0&&t>=.6){R.b0=1;banner('考官：上 401 高速往东','#ffe27a',1)}
- if(R.ph===0&&t>=2){R.ph=1;banner('考官：前方上 401 高速往东','#ffe27a',1)}
- if(R.ph===1&&!R.lane1&&me()[1]>=H.L0+30){R.lane1=1;banner('右边多出的车道去 401：当安全时换进去','#ffe27a')}      /* 匝道车道出现：由你按 SMOG 换进去 */
+ if(R.ph===2&&!R.b0&&t>=.6){R.b0=1;banner('考官：上高速往东','#ffe27a',1)}
+ if(R.ph===0&&t>=2){R.ph=1;banner('考官：前方上高速往东','#ffe27a',1)}
+ if(R.ph===1&&!R.lane1&&me()[1]>=H.L0+30){R.lane1=1;banner('右边多出的车道去高速：当安全时换进去','#ffe27a')}      /* 匝道车道出现：由你按 SMOG 换进去 */
  if(R.ph<=1&&R.u>=UDIV){if(R.d>1.8&&!(R.lc&&R.lc.d1<1)){ev('missRamp');R.ph=9;R.miss=t;const q=me();R.mx=q[0];R.mz=q[1];R.lc=null;R.hd=0}else{R.ph=2;banner('匝道','');spawnF1()}}
  if(R.ph===9&&t>R.miss+3){finish();return}
  if(R.ph===2&&R.u>=UARC1){R.ph=3;banner('加速车道：提速找空档，看后视镜 → 看盲点 → 换线','#ffe27a');setSig('L')}      /* 转向灯由系统打 */

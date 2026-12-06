@@ -1,5 +1,5 @@
 // ============================================================
-// highway-off.js — 项目：驶出高速（401 往东，你在右数第二条车道，车流约 80 → 换一次线进最右车道（出口专用道，前面直接分出去变匝道）→ 离出口还远，跟上车流加速到 110 左右 → 快到出口再减速 → 开到匝道弯道结束）
+// highway-off.js — 项目：驶出高速（高速往东，你在右数第二条车道，车流约 80 → 换一次线进最右车道（出口专用道，前面直接分出去变匝道）→ 离出口还远，跟上车流加速到 110 左右 → 快到出口再减速 → 开到匝道弯道结束）
 // ============================================================
 // 道路来自 lib/road2.js（城市道路，和换线、进入高速同一条路），高速在路堤上，城市道路从桥上跨过去。出口在城市道路西边（桥前）
 // 路线坐标 (x,z)：x 向东为正，z 向北为正；画到场景里是 (-x, y, z)
@@ -67,9 +67,9 @@ TREES.forEach(t=>{const p=t.g.position,x=-p.x,z=p.z;if(RS.some(r=>Math.hypot(r[0
 function post(x,z,ry,w,hh,tex,y0,yb){const g=new T.Group(),pm=M(0x8a9099);const n=w>1.6?2:1;for(let i=0;i<n;i++)g.add(mesh(new T.CylinderGeometry(.06,.06,y0+hh,8),pm,n>1?(i?w*.3:-w*.3):0,(y0+hh)/2,.06));
  const f=mesh(new T.PlaneGeometry(w,hh),new T.MeshBasicMaterial({map:tex,transparent:true}),0,y0+hh/2,0);f.rotation.y=Math.PI;g.add(f);
  const b=mesh(new T.PlaneGeometry(w,hh),pm,0,y0+hh/2,.01);g.add(b);g.position.set(-x,yb||0,z);g.rotation.y=ry||0;scene.add(g);return g}
-// 绿色出口预告牌：上面黄色 EXIT 342 小牌，下面 Maple Rd，再下面距离或斜箭头
+// 绿色出口预告牌：上面黄色 EXIT 342 小牌，下面 G One Plus Rd，再下面距离或斜箭头
 const EXS=dist=>cv(512,360,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#f6c71b';x.fillRect(250,0,250,64);x.fillStyle='#111';x.font='bold 46px Arial';x.textAlign='center';x.fillText('EXIT 342',375,48);
- x.fillStyle='#0f6b3a';x.fillRect(0,64,w,h-64);x.strokeStyle='#fff';x.lineWidth=7;x.strokeRect(10,74,w-20,h-84);x.fillStyle='#fff';x.font='bold 84px Arial';x.fillText('Maple Rd',w/2,190);
+ x.fillStyle='#0f6b3a';x.fillRect(0,64,w,h-64);x.strokeStyle='#fff';x.lineWidth=7;x.strokeRect(10,74,w-20,h-84);x.fillStyle='#fff';x.font='bold 66px Arial';x.fillText('G One Plus Rd',w/2,186);
  if(dist){x.font='bold 64px Arial';x.fillText(dist,w/2,300)}else{x.strokeStyle='#fff';x.lineWidth=16;x.beginPath();x.moveTo(220,320);x.lineTo(290,250);x.stroke();x.beginPath();x.moveTo(310,228);x.lineTo(262,236);x.lineTo(302,276);x.closePath();x.fill()}});
 post(-1180,ZA-5.7,-Math.PI/2,3.4,2.4,EXS('1 km'),2.0,HY-.3);post(XT0-40,ZA-5.7,-Math.PI/2,3.4,2.4,EXS(null),2.0,HY-.3);      /* 立在路肩外面的草地上 */
 // 分岔口的 EXIT 小牌（绿底白字＋斜箭头）
@@ -142,7 +142,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
   x=c0-55-Math.random()*10;k=0;n=2+(Math.random()*2|0);while(x>X0-900){add('P',0,uX(x),VR1);if(++k===n){x-=gp();k=0;n=2+(Math.random()*2|0)}else x-=sp()}}
  for(let k=0;k<30;k++)add('F',ZF3,XW+k*115+Math.random()*30,30.5+Math.random()*2);      // 左车道快一些
  for(let k=0;k<36;k++)add('W',[ZW1,ZW2,ZW3][k%3],XW+k*95+Math.random()*40,-(29+Math.random()*3));
- mine.visible=false;setSig(null);banner('401 往东','');mk();$('sp').textContent='80'}
+ mine.visible=false;setSig(null);banner('高速往东','');mk();$('sp').textContent='80'}
 const accN=v=>Math.max(.6,2.37-.045*v);      // 和进入高速一样：50→100 约 10 秒
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
@@ -199,8 +199,8 @@ function polRun(){
  if(!PCAR){const pc=car(0x101114),L=polDeco(pc),sc=car(C[2]);const gl=c=>{const t=cv(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,c);g.addColorStop(.45,c.replace(',1)',',.55)'));g.addColorStop(1,c.replace(',1)',',0)'));x.fillStyle=g;x.fillRect(0,0,w,h)});const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));sp.scale.set(3.2,3.2,1);return sp};
   const sr=gl('rgba(255,40,40,1)'),sb=gl('rgba(60,110,255,1)');sr.position.set(.45,1.75,-.2);sb.position.set(-.45,1.75,-.2);pc.add(sr,sb);PCAR={pc,rd:L.rd,bu:L.bu,sc,sr,sb}}      /* 警灯外面加一圈很亮的光晕，远远就能看到在闪 */
  place(PCAR.pc,XPOL,ZA-3.25,Math.PI/2,HY);place(PCAR.sc,XPOL+9,ZA-3.3,Math.PI/2,HY);
- if(!PCAR.bb){PCAR.bb=billboard('highway-pol')}placeBB(PCAR.bb,XPOL+190,ZA-14,me()[2],0);      // 警车后面的路边广告牌
- mine.visible=false;setSig(null);banner('401 往东 · 最右车道','');polKey();mk();$('sp').textContent='110'}
+ if(!PCAR.bb){PCAR.bb=billboard('highway-pol')}placeBB(PCAR.bb,XPOL+300,ZA-14,me()[2],0);      // 路边广告牌：在超过警车后那块限速牌（XPOL+240）之后
+ mine.visible=false;setSig(null);banner('高速往东 · 最右车道','');polKey();mk();$('sp').textContent='110'}
 function polKey(){const b=$('bpl');if(!b||!R)return;const L=R.d<1.9;b.innerHTML=TT(L?'安全换到左道':'安全换到右道')+'<small>'+(L?'Move left':'Move right')+'</small>';b.classList.toggle('on',!!R.pend||!!R.lc);const k=$('bkl');if(k)k.classList.toggle('on',!!R.keep&&!R.pend&&!R.lc)}
 // 按“安全换到左／右道”：系统自己打灯、看镜子，等目标车道有足够空档再换（你只决定什么时候换）
 function polCmd(){if(R.pend||R.lc)return;R.keep=false;const to=R.d<1.9?'L':'R',x=me()[0];
@@ -220,7 +220,7 @@ let R0KEY=null;function mirKey(){const k=POL||GSTD()&&R.ph>=2?'mirC':'mir';if(k=
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();const p=me();
  // 指令和阶段
  if(POL)polStep(t,p,dt);
- if(!POL&&!R.b0&&t>=.6){R.b0=1;banner('考官：从下一个出口（342 Maple Rd）驶出高速','#ffe27a',1)}
+ if(!POL&&!R.b0&&t>=.6){R.b0=1;banner('考官：从下一个出口（342 G One Plus Rd）驶出高速','#ffe27a',1)}
  if(!POL&&R.b0&&!R.sgA&&t>=2.6&&!R.miss){R.sgA=1;setSig('R')}      /* 听完指令系统自动打右转灯（和进入高速一样，转向灯不用你管） */
  if(!POL&&R.ph===1&&R.d<.5&&!R.lc){R.ph=2;R.p2=t;banner(p[0]<XG-300?'进了最右车道（出口专用道）：离出口还远，跟上车流加速到 110':'进了最右车道（出口专用道）','#ffe27a')}
  if(!POL&&R.ph===1&&!R.lr&&R.d>1.8&&!(R.lc&&R.lc.d1<1)&&p[0]>XG-450){R.lr=1;ev('lateRight')}
