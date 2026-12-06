@@ -116,7 +116,7 @@ const TXT={
  crash:["和别的车相撞","换线前一定要看后视镜和回头看盲点，确认有足够的空档。"],
  speedF:["高速上超速","这段高速限速 110，不要超过限速。"],
  stay80:["换到最右车道后一直只开 80","原来的车道车多才开 80；换进最右车道时离出口还很远，前面也没有慢车，应该跟上车流加速到 110 左右，快到出口（看到带箭头的 EXIT 牌）再减速。一直只开 80，后面的车只能跟着你或者急着超你。"],
-noMove:["经过路边停着的警车时没有隔开一条车道","安省法规（Move Over）：路肩上停着闪灯的警车、救护车、消防车、拖车时，要减速、小心经过；条件允许时要换到旁边一条车道，和它隔开一整条车道再经过。警察、司机可能就站在车旁边。"],
+noMove:["经过路边停着的警车时没有隔开一条车道","安省法规（Slow Down, Move Over）：路肩上停着闪灯的警车、救护车、消防车、拖车（2027 年 1 月 1 日起还包括闪黄灯的公路养护车、公用事业车、垃圾车、道路救援车）时，要减速、小心经过；条件允许时要安全地换到旁边一条车道，和它隔开一整条车道再经过。警察、工作人员可能就站在车旁边。"],
  lateMove:["离警车太近才换道","远远看到路肩上闪灯的警车，就要提早准备、安全时换到左边一条车道。离得太近才动，换道过程中还是贴着警车开过去。"],
  earlyBack:["还没完全超过警车就换回右道","要等整辆车都超过警车、在后视镜里能看到它，再安全地换回右道。"],
  noBack:["超过警车后没有回到右车道","超过路边的警车以后，没有需要就回到右车道（靠右行驶，左道用来超车）。"],
@@ -163,6 +163,7 @@ function ev(key,o){o=o||{};if(R.ev.some(e=>e.key===key))return;const t=TXT[key];
 function canRight(){return onHwy()&&!R.lc&&R.d>1&&R.ph<9}
 function cmd(m){if((m==='mir'||m==='sho')&&R)R.hk=m;if(!R||R.over||!playing)return;
  if(m==='pl'){polCmd();return}
+ if(m==='kl'){if(!R.pend&&!R.lc){R.keep=true;polKey()}return}      // 保持本车道行驶（不换道）
  if(m==='acc'||m==='dec'){R[m]=true;R[m==='acc'?'dec':'acc']=false;mk();return}
  if(m==='sigR'){setSig(R.sig?null:'R');return}      // 右转灯：自己打，再按一下关掉
  if(m==='obs'){if(R.look||R.q.length)return;doAct('mir');R.q.push('sho');return}      // 右侧观察：中镜＋右镜，再回头看右盲点
@@ -188,31 +189,31 @@ function startChange(){if(!canRight())return;const x=me()[0],t=R.t,toExit=R.d<5;
 // ---------- 紧急车辆（POL） ----------
 let PCAR=null;
 function polRun(){
- R={t:0,u:uAtX(XP0),d:0,v:27.8,ph:1,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],lc:null,lastDone:-9,q:[],hd:0,pend:null};
+ R={t:0,u:uAtX(XP0),d:0,v:30.6,ph:1,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],lc:null,lastDone:-9,q:[],hd:0,pend:null};
  for(let k=0;k<10;k++)add('A',[1.75,5.25][k%2],200+k*70+Math.random()*20,V0);for(let k=0;k<10;k++)add('A',-1.75-(k%2)*3.5,250+k*70+Math.random()*20,-V0);
- {const uX=x=>x-XW;add('P',0,uX(XP0-70),27.8);add('P',0,uX(XPOL+260),28.5);add('P',0,uX(XPOL+330),28.5)}      // 你这条（最右）车道：后面一辆，警车前面远处两辆
- {let x=XP0-260+Math.random()*60;while(x<XPEND+400){if(Math.abs(x-XP0)>45)add('F',ZF1,x,28+Math.random());x+=170+Math.random()*90}}      // 左边一条车道：车少，空档大
+ {const uX=x=>x-XW;add('P',0,uX(XP0-80),30.6);add('P',0,uX(XPOL+280),31);add('P',0,uX(XPOL+360),31)}      // 你这条（最右）车道：后面一辆，警车前面远处两辆
+ {let x=XP0-260+Math.random()*60;while(x<XPEND+400){if(Math.abs(x-XP0)>50)add('F',ZF1,x,30.6+Math.random());x+=180+Math.random()*90}}      // 左边一条车道：车少，空档大
  for(let k=0;k<30;k++)add('F',ZF2,XW+k*115+Math.random()*30,30+Math.random()*2);for(let k=0;k<26;k++)add('F',ZF3,XW+k*130+Math.random()*30,32+Math.random()*2);
  for(let k=0;k<36;k++)add('W',[ZW1,ZW2,ZW3][k%3],XW+k*95+Math.random()*40,-(29+Math.random()*3));
  // 路肩上：警车（闪灯、不鸣笛）截停了一辆车（警车在后面）
  if(!PCAR){const pc=car(0x101114),L=polDeco(pc),sc=car(C[2]);const gl=c=>{const t=cv(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,c);g.addColorStop(.45,c.replace(',1)',',.55)'));g.addColorStop(1,c.replace(',1)',',0)'));x.fillStyle=g;x.fillRect(0,0,w,h)});const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));sp.scale.set(3.2,3.2,1);return sp};
   const sr=gl('rgba(255,40,40,1)'),sb=gl('rgba(60,110,255,1)');sr.position.set(.45,1.75,-.2);sb.position.set(-.45,1.75,-.2);pc.add(sr,sb);PCAR={pc,rd:L.rd,bu:L.bu,sc,sr,sb}}      /* 警灯外面加一圈很亮的光晕，远远就能看到在闪 */
  place(PCAR.pc,XPOL,ZA-3.25,Math.PI/2,HY);place(PCAR.sc,XPOL+9,ZA-3.3,Math.PI/2,HY);
- mine.visible=false;setSig(null);banner('401 往东 · 最右车道','');polKey();mk();$('sp').textContent='100'}
-function polKey(){const b=$('bpl');if(!b||!R)return;const L=R.d<1.9;b.innerHTML=TT(L?'安全换到左道':'安全换到右道')+'<small>'+(L?'Move left':'Move right')+'</small>';b.classList.toggle('on',!!R.pend||!!R.lc)}
+ if(!PCAR.bb){PCAR.bb=billboard('highway-pol')}placeBB(PCAR.bb,XPOL+190,ZA-14,me()[2],0);      // 警车后面的路边广告牌
+ mine.visible=false;setSig(null);banner('401 往东 · 最右车道','');polKey();mk();$('sp').textContent='110'}
+function polKey(){const b=$('bpl');if(!b||!R)return;const L=R.d<1.9;b.innerHTML=TT(L?'安全换到左道':'安全换到右道')+'<small>'+(L?'Move left':'Move right')+'</small>';b.classList.toggle('on',!!R.pend||!!R.lc);const k=$('bkl');if(k)k.classList.toggle('on',!!R.keep&&!R.pend&&!R.lc)}
 // 按“安全换到左／右道”：系统自己打灯、看镜子，等目标车道有足够空档再换（你只决定什么时候换）
-function polCmd(){if(R.pend||R.lc)return;const to=R.d<1.9?'L':'R',x=me()[0];
+function polCmd(){if(R.pend||R.lc)return;R.keep=false;const to=R.d<1.9?'L':'R',x=me()[0];
  if(to==='R'&&x<XPOL+10)R.eb=1;      // 还没完全超过警车就要回右道
  R.pend={to,t:R.t,x};setSig(to);R.look={k:'M',t:0,side:to};R.q=['sho'];polKey()}      /* 系统自己观察：中镜 → 那一侧的外后视镜 → 回头看那一侧的盲点 */
 function polStep(t,p,dt){const x=p[0];
- if(!R.b0&&t>=.6){R.b0=1;banner('考官：沿着这条车道一直开（keep going in this lane）','#ffe27a',1)}
  if(R.pend){const P0=R.pend;if(t-P0.t>3.2&&!R.look){const tz=P0.to==='L'?ZF1:ZA,why=gapWhy(R.cars.filter(c=>c.road==='P'?tz<ZA+.5&&!c.gone:c.road==='F'&&Math.abs(c.lane-tz)<.5).map(c=>({s:carPos(c)[0],cv:c.cv})),x);
    if(!why){if(P0.to==='L'&&x>XPOL-100&&!R.lm){R.lm=1;ev('lateMove')}if(P0.to==='R'&&R.eb&&x<XPOL+8)ev('earlyBack');R.lc={to:P0.to,d0:R.d,d1:P0.to==='L'?3.75:0,t0:t,T:5};R.pend=null;polKey()}}}
  if(!R.lc&&!R.pend)polKey();
  if(!R.pp&&x>=XPOL){R.pp=1;if(R.d<1.9)ev('noMove',{ah:6})}      // 开到警车旁边时还在右道（或刚开始换）
  if(R.pp&&!R.nb&&x>XPOL+330&&R.d>1.9&&!(R.lc&&R.lc.to==='R')&&!(R.pend&&R.pend.to==='R')){R.nb=1;ev('noBack')}
- if(!R.lc&&!R.pend&&!R.look&&t>3)R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,3));
- if(x>=XPEND&&!R.lc){if(GSTD()&&(R.g5m||0)>7.5)ev('gMir5');finish()}}
+ if(R.lc&&R.lc.d1>1&&R.keep)R.keep=false;
+ if(x>=XPEND&&!R.lc)finish()}
 // ---------- 每一帧 ----------
 function occ(c){const p=me();if(c.road==='P')return R.mz==null&&!c.gone&&Math.abs(R.d)<2.7;if(c.road==='F')return onHwy()&&Math.abs(p[1]-c.lane)<2.7;if(c.road==='A')return R.u>US-5&&Math.abs(p[0]-c.lane)<2.7;return false}
 let R0KEY=null;function mirKey(){const k=POL||GSTD()&&R.ph>=2?'mirC':'mir';if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
