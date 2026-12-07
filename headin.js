@@ -31,6 +31,7 @@ const HI_TXT={
  noYieldCar:["车道上有车开过来时没有停下让它","车道上对面开过来的车离你很近时，不要把车头摆进它的车道：先停住让它过去，再转进车位。"],
  noP:["没有挂 P 停好","停车的最后一步要挂 P，再拉手刹。"],
  hitCone:["碰到了锥桶","放了锥桶的车位不能停。开进车位时看着两边的车和锥桶，慢慢开，随时准备停车。"],
+ gScanIn:["转弯前没有左右观察","G 牌路考：右转进考场要经过人行横道，车头进去之前要按“左右观察”看左边、右边，确认没有行人、自行车。"],
  noShRIn:["右转前没有看右后方","右转进考场之前要回头看右后方（右盲点）：右边可能有自行车或从后面上来的车。按“右后观察”。"],
  yieldLT:["不清楚路权：停下来让对面的左转车","你右转、对面的车左转，进的是同一个口：右转车的路权比左转车高（左转车要让直行和右转的车），哪怕它先到、先在那里等。没有行人的话，应该直接转进去，不要停下来让它——停下让会让对方不知道该不该走，还会挡住后面的车。只有行人比你路权高。"]};
 // 指定车位上方的蓝色箭头
@@ -101,9 +102,10 @@ function trafStep(dt){const TF=R.tf;['N','S'].forEach(L=>{const dir=L==='N'?1:-1
 // ---------------- 按键：大路和通道里（系统开）用右转灯；自己停车时换成看左边、360° 观察 ----------------
 function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};{const ti=TURNIN&&(!TINP||!R||R.ph===0)&&!manual;document.body.classList.toggle('ti',ti);const c=$('bcm'),b=$('bshRR');if(c){c.dataset.m=ti?'mir':'mirC';c.innerHTML=ti?TT('中、侧镜')+'<small>Mirrors</small>':TT('中镜')+'<small>Centre mirror</small>'}if(b)b.innerHTML=ti?TT('盲点')+'<small>Shoulder check</small>':TT('右后观察')+'<small>Look back</small>'}      /* 右转回考场：按键和“绿灯右转”一样 */
  sh('bsigRR',!manual);sh('bsigR',manual);sh('bmir',manual);
+ sh('blr',TURNIN&&(!TINP||!R||R.ph===0)&&!manual);      /* 右转回考场：过人行横道前做左右观察 */
  if(TURNIN&&(!TINP||R.ph===0)){sh('bsigL',0);sh('bshL',0);sh('bshR',0);sh('bshRR',!manual)}else{sh('bshRR',0);if(TINP){sh('bsigL',1);sh('bshL',1);sh('bshR',1)}}}      /* G：进了考场以后换回停车用的按键 */      /* 右转回考场：只要右转灯和“右后观察”（不用左右镜） */
 // ---------------- 场景 ----------------
-const SCENE={g:0,Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
+const SCENE={g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.ph>=1)||/^(crash|noYield|yieldLT)/.test(k),      /* G 模拟考试：回到考场以后头进车位不考停车，只算撞车、抢路权 */Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
  curbs:[{side:1,x:XC,z0:ZA,z1:200},{side:-1,x:-XC,z0:ZA,z1:200}],
  goLabel:'行驶<small>系统继续<br>开</small>',stpLabel:'停车<small>点一下<br>就停住</small>',
  okText:'进停车场前打了右转灯、让了行人；左转进车道前打了灯、让了对面的车；找车位前看镜、打灯，看了左边盲点，一次开进车位正中间，车身摆正、和两边的车对齐，挂 P、拉手刹，做得很好。',
@@ -138,7 +140,7 @@ const SCENE={g:0,Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','ba
   // ---------- 大路上：右转进停车场 ----------
   if(R.ph===0){
    if(!R.sigChk&&s>PATH.L[PATH.i1]-22){R.sigChk=1;if(R.sig!=='R')ev('noSigIn')}
-   if(TURNIN&&!R.shChk&&i>=PATH.i1){R.shChk=1;if(!sawSh('R',10))ev('noShRIn')}      /* 开始转弯时：10 秒内回头看过右后方 */
+   if(TURNIN&&!R.shChk&&i>=PATH.i1){R.shChk=1;if(!sawSh('R',10))ev('noShRIn');if(TINP&&!(sawSh('XL',12)&&sawSh('XR',12)))ev('gScanIn')}      /* G：过人行横道转进考场之前，要做左右观察 */      /* 开始转弯时：10 秒内回头看过右后方 */
    if(TURNIN)ltYieldChk(dt,s);
    if(R.EV.pe&&!R.PE&&s>PATH.L[PATH.i1]-28){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-10.5,v:1.3,ph:0};R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
    if(R.EV.ec&&!R.EC&&i>=PATH.i1)ecSpawn();
