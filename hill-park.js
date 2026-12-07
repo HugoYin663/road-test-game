@@ -23,7 +23,7 @@ const HP_TXT={
  notPar:["车身没有和路边平行","停车时车身要和路边平行，车头不要歪着。"],
  wrongWheels:["车轮方向转错了","上坡有路缘：方向盘往左打（车轮朝外），松刹车后车往后溜，前轮抵住路缘；下坡有路缘、没有路缘：方向盘往右打（车轮朝路边）。"],
  weakWheels:["车轮没有打够","停坡道时方向盘要打到底（或接近打到底），车万一滑动才能被路缘挡住、或者往路边走。"],
- noRest:["车轮没有抵住路缘","有路缘：方向打好、挂 N，点一下松刹车，让车轻轻溜到车轮抵住路缘，停稳后再挂 P。"],
+ noRest:["车轮没有抵住路缘","有路缘：方向打好以后，让车轻轻溜到车轮抵住路缘，停稳后再挂 P。可以挂 N 点一下松刹车让车溜过去；也可以下坡挂 D 往前溜一点、上坡挂 R 往后倒一点。"],
  rollAway:["车往路中间溜了","车轮方向不对，松开刹车后车往路中间溜。坡道停车要先把车轮转对方向，再松刹车。"],
  noP:["没有挂 P 停好","停车的最后一步要挂 P（再熄火、拉手刹）。"]};
 const SCENE={g:HPG,Y:z=>HPG*z,TXT:HP_TXT,SER:['wrongWheels','rollAway'],vmax:2.2,noSplit:true,
@@ -60,7 +60,7 @@ const SCENE={g:HPG,Y:z=>HPG*z,TXT:HP_TXT,SER:['wrongWheels','rollAway'],vmax:2.2
  pick(d){if(d==='rand'||d===HP.k)return false;const k=d;location.search='?mode='+k+'&go=1';return true},
  again(){let k=hpRand().k;if(k===HP.k)k=hpRand().k;location.search='?mode='+k+'&go=1';return true}};
 // 靠边停好了：检查离路缘、平行、车道口；有路缘：刹车踩着，打方向、挂 N、松刹车让车溜到位，再挂 P；没有路缘：打方向、挂 P
-function parked(g){R.ph=2;R.rollD=0;R.gas=false;if(Math.min(g.front,g.rear)>1)ev('farCurb','（离路边 '+Math.round(Math.min(g.front,g.rear)*100)+' 厘米）');else 
+function parked(g){if(HP.curb&&R.curbT!=null&&R.t-R.curbT<15)R.rested=true;      /* 下坡挂 D 往前溜、上坡挂 R 往后倒，车轮已经抵住路缘：也算 */R.ph=2;R.rollD=0;R.gas=false;if(Math.min(g.front,g.rear)>1)ev('farCurb','（离路边 '+Math.round(Math.min(g.front,g.rear)*100)+' 厘米）');else 
  if(Math.max(g.front,g.rear)>.45)ev('farCurb','（前轮离路边 '+Math.round(g.front*100)+' 厘米、后轮 '+Math.round(g.rear*100)+' 厘米）');if(Math.abs(R.h)>.1)ev('notPar');      /* 挂 N／P 的时候才检查 */{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}
  if(HP.curb&&R.gear==='N'){R.hb=true;gasMode('hb');tip('刹车踩着。方向盘打好以后，点一下“松刹车”让车溜到车轮抵住路缘，停稳后挂 P')}
  else{R.hb=true;$('bgas').style.visibility='hidden'}

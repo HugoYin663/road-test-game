@@ -286,9 +286,9 @@ function cmd(m){if(!R||R.over||!playing)return;
  if(m==='stop'){if(!R.stopReq&&!R.stopped&&!R.creep){const fz=front(),tg=NOSTOP?fz+R.v*R.v/(2*3)+.1:SL-.3,dA=tg-fz;      /* 没有停牌：按了就在原地慢慢停住（不是开到路口才停） */      /* 和红灯停车一样：来得及就正好停在人行横道前，来不及就就地急停 */
    if(dA>R.v*R.v/(2*5)+.2){R.stopT=tg;R.stopA=NOSTOP?3:5}else{R.stopT=fz+R.v*R.v/14;R.stopA=7}}
   R.stopReq=true;R.creep=false;mk();return}
- if(m==='creep'){if(R.v<.2&&R.stopped){if(pedNear())pedEv();R.creep=true;R.stopReq=false;mk()}else if(!R.stopped)flash('先停车，再前移');return}
+ if(m==='creep'){if(R.v<.6&&(R.stopped||R.everStop)){if(pedNear())pedEv();R.creep=true;R.stopReq=false;mk()}else if(R.stopReq&&R.v<2.5)R.creepQ=true;else flash('先停车，再前移');return}      /* 正在停：按住前移，车一停稳就开始前移 */      /* 停稳过一次以后：前移、停、再前移都可以（不用等车完全停住；同时按着观察键也行） */
  if(m==='go'){if(NOSTOP&&front()<LIM()-12){if(R.stopReq||R.stopped){R.stopReq=false;R.stopped=false;R.stopT=null;mk()}return}startTurn()}}      /* 没有停牌：离路口还远时按行驶只是接着慢慢往前开 */
-function cmdUp(m){if(!R)return;if(m==='mirC')R.mirH=false;if((m==='lookL'&&R.look<0)||(m==='lookR'&&R.look>0)){R.lookUp=R.t;mk()}if(m==='creep'&&R.creep){R.creep=false;R.stopReq=true;mk()}}
+function cmdUp(m){if(!R)return;if(m==='mirC')R.mirH=false;if((m==='lookL'&&R.look<0)||(m==='lookR'&&R.look>0)){R.lookUp=R.t;mk()}if(m==='creep'){R.creepQ=false;if(R.creep){R.creep=false;R.stopReq=true;mk()}}}
 addEventListener('keydown',e=>{if(e.repeat)return;const k={ArrowLeft:'lookL',ArrowRight:'lookR',s:'stop',c:'creep',g:'go',l:'sig'}[e.key];if(k)cmd(k)});
 addEventListener('keyup',e=>{const k={ArrowLeft:'lookL',ArrowRight:'lookR',c:'creep'}[e.key];if(k)cmdUp(k)});
 function lookedLR(){const t0=Math.min(R.stop1!=null?R.stop1-1:R.t,R.t-20);return R.lookL>t0&&R.lookR>t0}      /* 停下来以后（第一次停稳起算，或最近 20 秒内）左、右都看过就算；中途前移、再停不用重新看 */
@@ -325,6 +325,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   // 停稳
   if(R.v<.05&&!R.stopped&&R.stopReq){R.stopT=null;R.stopped=true;if(R.stop1==null)R.stop1=t;R.everStop=true;R.lastStop=t;R.v=0;
    if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3)ev('stopOnCross');else if(fz<SL-3)ev('stopFar')}if(NOSTOP){if(!window.MOCK)banner('停住了：看对面的直行车、看左右人行横道上的行人；安全了按“行驶”','#ffe27a')}else banner(AW4?'停稳了：左侧观察、右侧观察，先停下的车先走':'停稳了：左侧观察、右侧观察；看不清就前移','#ffe27a')}}
+  if(R.creepQ&&R.stopped){R.creepQ=false;if(pedNear())pedEv();R.creep=true;R.stopReq=false;mk()}
   if(R.creep&&R.v>.1)R.stopped=false;
   if(R.sig&&R.sigZ!=null&&!R.ls&&R.sigZ>SL-15){R.ls=1;ev('lateSig')}
   // 有安全空档、看得清、两边都看过，却一直不走

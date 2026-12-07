@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>上下坡停车 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1206o"></script>
+<script src="lib/mockfx.js?v=1206p"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -23,11 +23,11 @@ canvas{display:block;position:fixed;inset:0;width:100%!important;height:100%!imp
 .b{width:96px;height:62px;font-size:18px}
 .pos{position:fixed}
 #bsigL,#bsigR{background:#1f78d8}#bmir{background:#d98a1f}#bshL,#bshR{background:#7b5bd6}#bback{background:#5b6b80}
-#bsigL{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-#bsigR{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+#bsigL{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+#bsigR{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 #bmir{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-#bshL{left:calc(114px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-#bshR{left:calc(114px + env(safe-area-inset-left,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+#bshL{left:calc(114px + env(safe-area-inset-left,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+#bshR{left:calc(114px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 #bback{left:calc(114px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 #bgas{background:#12a383;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));height:130px}
 #bwr{background:#3a4352;right:calc(114px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:26px}
@@ -88,18 +88,18 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <p class="mu">参考 Canadian Pro Drivers 教材的步骤。仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1206o"></script>
-<script src="lib/en.js?v=1206o"></script>
-<script src="lib/actors.js?v=1206o"></script>
-<script src="lib/mirgeo.js?v=1206o"></script>
-<script src="lib/cockpit.js?v=1206o"></script>
-<script src="lib/hq.js?v=1206o"></script>
-<script src="lib/ui.js?v=1206o"></script>
-<script src="lib/houses.js?v=1206o"></script>
-<script src="lib/hood.js?v=1206o"></script>
-<script src="lib/lowspeed.js?v=1206o"></script>
-<script src="hill-park.js?v=1206o"></script>
-<script src="lib/voice.js?v=1206o"></script>
-<script src="lib/mock.js?v=1206o"></script>
-<script src="lib/sit.js?v=1206o"></script>
+<script src="lib/core.js?v=1206p"></script>
+<script src="lib/en.js?v=1206p"></script>
+<script src="lib/actors.js?v=1206p"></script>
+<script src="lib/mirgeo.js?v=1206p"></script>
+<script src="lib/cockpit.js?v=1206p"></script>
+<script src="lib/hq.js?v=1206p"></script>
+<script src="lib/ui.js?v=1206p"></script>
+<script src="lib/houses.js?v=1206p"></script>
+<script src="lib/hood.js?v=1206p"></script>
+<script src="lib/lowspeed.js?v=1206p"></script>
+<script src="hill-park.js?v=1206p"></script>
+<script src="lib/voice.js?v=1206p"></script>
+<script src="lib/mock.js?v=1206p"></script>
+<script src="lib/sit.js?v=1206p"></script>
 </body></html>

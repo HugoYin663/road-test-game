@@ -5,10 +5,10 @@ const HOOD=buildHood({g:0,curbR:true,curbL:true});      // 每栋房子都有车
 const TP_TXT={
  noSigR:["靠边前没有打右转灯","先要靠右边停车：看后视镜、打右转灯、回头看右边盲点，再慢慢靠过去。"],
  noMirror:["没有看后视镜","每次起步、换方向之前都要先看后视镜。"],
- noShoulderR:["靠边前没有看右边盲点","靠右边停车前，要回头看右边盲点。"],
+ noShoulderR:["靠边前没有看右边","靠右边停车前，要做右侧观察：看右镜、回头看右边。"],
  farCurb:["开始调头前离路缘太远","三点调头要先停在离右边路缘 30 厘米以内，路面才够用。"],
  noSigL:["往前左转前没有打左转灯","第一步往前左转之前，要打左转灯、看后视镜、回头看左边盲点。"],
- noShoulderL:["往前左转前没有看左边盲点","第一步往前左转之前，一定要回头看左边盲点：后面可能有车正开过来。"],
+ noShoulderL:["往前左转前没有看左边","第一步往前左转之前，一定要做左侧观察：看左镜、回头看左边，后面可能有车正开过来。"],
  noScan:["开始调头前没有做 360° 观察","三点调头之前要做 360° 观察：路上两个方向的车、自行车、行人都要确认没有。"],
  no360:["倒车前没有做 360° 观察","倒车之前要做 360° 观察（四周看一遍，包括正后面），确认没有车、自行车、行人再倒。"],
  noSigR2:["倒车前没有打右转灯","第二步倒车之前，按 M.S.B.：看后视镜、打右转灯、回头看。"],
@@ -17,22 +17,22 @@ const TP_TXT={
  tooMany:["超过三步才调过来","三点调头要在三步（前、后、前）内完成。每一步方向盘要打得够快、够多，到路中间开始回方向盘，停在路缘前。"],
  unsafe:["有车开过来还在调头","调头之前和调头过程中要一直观察两边：有车开过来，要停下来让它先过。"],
  wrongLane:["调头后没有开在正确的车道","调过头以后要开在新方向的右边车道（原来的对面车道）。"]};
-const SCENE={g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
+const SCENE={tpObs:()=>true,g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  exam:{laneX:2.1,startZ:-130,crawlZ:-25,missZ:60,noMiss:true,side:'R',noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:'考官：在右边靠边停车，然后用三点调头往回开'},
- onHandover(R){R.trT=R.t+6+Math.random()*10},
+ onHandover(R){R.trT=(HARD||EXAM)?R.t+4+Math.random()*8:1e9}      /* 分步练习没有来车；考试模式有车开过来 */,
  onStopReq(R){if(!R.c0){R.c0=1;msb('R')}},
  stpLabel:'刹车<small>点一下<br>减速靠边</small>',      // 考试模式：慢下来以后路上才开始有车
  okText:'靠边停在 30 厘米内，每一步之前都做了 M.S.B.，倒车回头看，没有原地打方向、没有碰路缘，三步完成调头，做得很好。',
  onGo(R){banner('调头完成：系统回正方向盘，开到右边车道加速开走','#7ee787')},
- setup(R){SCN.vmax=2.0;Object.assign(R,{x:2.1,z:-20,h:0,gear:'D',ph:0,tr:null,trT:3+Math.random()*12});banner('考官：在右边靠边停车，然后用三点调头往回开','#ffe27a',1);if(EXAM)R.trT=1e9;
+ setup(R){SCN.vmax=2.0;Object.assign(R,{x:2.1,z:-20,h:0,gear:'D',ph:0,tr:null,trT:(HARD||EXAM)?3+Math.random()*12:1e9});banner('考官：在右边靠边停车，然后用三点调头往回开','#ffe27a',1);
   // 路上偶尔有车开过：从前面开过来（对面车道）或者从后面开过来
   const c=car(C[1+Math.random()*8|0]);live.push(c);c.visible=false;R.trc=c},
  onTouch(){if(R.ph>=1)ev('touchCurb')},
  onSeg(dir,n){if(R.ph<1)return;if(dir<0&&R.ph>=2&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
   if(R.ph===1&&dir>0)return;      /* 停好后往前（不打方向）：只是在调整位置 */
-  if(R.ph===2&&dir<0){R.ph=3;if(R.sig!=='R')ev('noSigR2');if(!sawMir(12))ev('noMirror');banner('第二步：倒车，方向盘往右打到底，一直观察，停在路缘前','')}
-  else if(R.ph===3&&dir>0){R.ph=4;if(R.sig!=='L')ev('noSigL3');banner('第三步：往前开，回到右边车道','')}
+  if(R.ph===2&&dir<0){R.ph=3;sigLate('R','noSigR2');if(!sawMir(12))ev('noMirror');banner('第二步：倒车，方向盘往右打到底，一直观察，停在路缘前','')}
+  else if(R.ph===3&&dir>0){R.ph=4;sigLate('L','noSigL3');banner('第三步：往前开，回到右边车道','')}
   else if(R.ph>=4&&dir<0)ev('tooMany')},
  step(R,dt){const t=R.t;
   if(R.ph===0&&R.x>2.45&&!R.c0){R.c0=1;msb('R')}
@@ -40,7 +40,7 @@ const SCENE={g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe'],vmax:2.0,noSplit:true,noBackC
   // 往前、方向盘往左打：这时才算开始调头，停车位置也在这时候判（停下后还可以前后调整）
   if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)ev('farCurb','（后轮离路缘 '+g.rear.toFixed(2)+' 米）')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L');banner('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前','')}
   // 路上开过的车：到时间出现，开过去就没了；你在路中间挡着它的车道时它停下来等
-  if(!R.tr&&t>R.trT&&R.ph<5){const fromAhead=Math.random()<.5;R.tr={x:fromAhead?-2.1:2.1,lx:fromAhead?-2.1:2.1,z:fromAhead?R.z+140:R.z-140,dir:fromAhead?-1:1,v:11,wait:0};R.trc.visible=true}
+  if(!R.tr&&t>R.trT&&R.ph<5)trSpawn(R);
   if(R.tr)trafficStep(R,dt);
   // 调过来了：车头朝南、往前开了一段
   // 车头调过来了（和原来方向差不到 20°）：油门键变成“行驶”；按了以后系统回正方向盘、开进车道、加速走，项目结束
@@ -53,7 +53,15 @@ const SCENE={g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe'],vmax:2.0,noSplit:true,noBackC
   if(t>180)finish()},
  topCam(R){return R.ph>=1?[-3,(R.z+(R.z0||R.z))/2,28]:[R.x-3,R.z+2,22]}};
 // 路上开过来的车：不会穿过你的车。前面被你的车挡住就停下来等；你停着、旁边空间够（2.4 米以上），它就慢慢从旁边绕过去；空间不够就一直等
-function trafficStep(R,dt){const c=R.tr,t=R.t;
+// 来车（只在困难模式）：一半从远处（约 230 米外，雾里慢慢开过来），一半从 30～90 米外某户的车道倒出来再开走——不会突然冒出来
+function trSpawn(R){const drv=HOOD.drives.map(d=>({d,zc:(d.z0+d.z1)/2})).filter(o=>Math.abs(o.zc-R.z)>30&&Math.abs(o.zc-R.z)<90);
+ if(drv.length&&Math.random()<.5){const o=drv[Math.random()*drv.length|0],s=o.d.side,dir=Math.random()<.5?1:-1,x0=s*(HRW+5.5);R.tr={x:x0,lx:dir<0?-2.1:2.1,z:o.zc,dir,v:0,wait:0,out:{t:0,s,x0}}}
+ else{const fromAhead=Math.random()<.5;R.tr={x:fromAhead?-2.1:2.1,lx:fromAhead?-2.1:2.1,z:fromAhead?R.z+230:R.z-230,dir:fromAhead?-1:1,v:11,wait:0}}
+ R.trc.visible=true}
+function trOut(R,c,dt){const o=c.out,T1=5;o.t+=dt;const k0=Math.min(1,o.t/T1),k=k0*k0*(3-2*k0),h0=o.s>0?Math.PI/2:-Math.PI/2,hf=c.dir>0?0:Math.PI;let dh=hf-h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
+ c.x=o.x0+(c.lx-o.x0)*k;c.z=o.z0==null?(o.z0=c.z):o.z0;c.z=o.z0-c.dir*1.6*Math.sin(k*Math.PI/2);place(R.trc,c.x,c.z,h0+dh*k,typeof YF!=='undefined'?YF(c.z):0);      /* 车头朝房子停着：倒出来，边倒边转，转正后往前开 */
+ if(o.t>=T1)delete c.out}
+function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}
  // 你的车身轮廓上的点（四个角、每条边上几个点）
  const cs=corners(),pts=[];for(let i=0;i<4;i++){const a=cs[[0,1,3,2][i]],b=cs[[1,3,2,0][i]];for(let k=0;k<4;k++)pts.push([a[0]+(b[0]-a[0])*k/4,a[1]+(b[1]-a[1])*k/4])}
  const near=pts.filter(p=>{const d=(p[1]-c.z)*c.dir;return d>-6&&d<45});      // 它前方（和旁边）的那一段路上，你的车占了哪里
@@ -71,5 +79,5 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;
  const hd=Math.max(-.25,Math.min(.25,(tx==null?0:tx-c.x)*.25))*c.dir;place(R.trc,c.x,c.z,(c.dir>0?0:Math.PI)+hd,0);
  // 它开过来（30 米以内、还在开）的时候你在动：没让车
  const ahead=(R.z-c.z)*c.dir;if(R.ph>=1&&R.ph<5&&Math.abs(R.v)>.1&&ahead>-2&&ahead<30&&c.v>2&&!R.autoGo)ev('unsafe');
- if(Math.abs(c.z-R.z)>170){R.tr=null;R.trc.visible=false;R.trT=t+15+Math.random()*25}}
+ if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;R.trT=t+15+Math.random()*25}}
 LS.start(SCENE);

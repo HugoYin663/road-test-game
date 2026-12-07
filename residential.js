@@ -29,15 +29,15 @@ const RS_TXT=Object.assign({},pre('hp',{
  notPar:["车身没有和路边平行","停车时车身要和路边平行，车头不要歪着。"],
  wrongWheels:["车轮方向转错了","上坡有路缘：方向盘往左打（车轮朝外），松刹车后车往后溜，前轮抵住路缘；下坡有路缘、没有路缘：方向盘往右打（车轮朝路边）。"],
  weakWheels:["车轮没有打够","停坡道时方向盘要打到底（或接近打到底），车万一滑动才能被路缘挡住、或者往路边走。"],
- noRest:["车轮没有抵住路缘","有路缘：方向打好、挂 N，点一下松刹车，让车轻轻溜到车轮抵住路缘，停稳后再挂 P。"],
+ noRest:["车轮没有抵住路缘","有路缘：方向打好以后，让车轻轻溜到车轮抵住路缘，停稳后再挂 P。可以挂 N 点一下松刹车让车溜过去；也可以下坡挂 D 往前溜一点、上坡挂 R 往后倒一点。"],
  rollAway:["车往路中间溜了","车轮方向不对，松开刹车后车往路中间溜。坡道停车要先把车轮转对方向，再松刹车。"],
  noP:["没有挂 P 停好","停车的最后一步要挂 P（再熄火、拉手刹）。"]}),pre('tp',{
  noSigR:["靠边前没有打右转灯","先要靠右边停车：看后视镜、打右转灯、回头看右边盲点，再慢慢靠过去。"],
  noMirror:["没有看后视镜","每次起步、换方向之前都要先看后视镜。"],
- noShoulderR:["靠边前没有看右边盲点","靠右边停车前，要回头看右边盲点。"],
+ noShoulderR:["靠边前没有看右边","靠右边停车前，要做右侧观察：看右镜、回头看右边。"],
  farCurb:["开始调头前离路缘太远","三点调头要先停在离右边路缘 30 厘米以内，路面才够用。"],
  noSigL:["往前左转前没有打左转灯","第一步往前左转之前，要打左转灯、看后视镜、回头看左边盲点。"],
- noShoulderL:["往前左转前没有看左边盲点","第一步往前左转之前，一定要回头看左边盲点：后面可能有车正开过来。"],
+ noShoulderL:["往前左转前没有看左边","第一步往前左转之前，一定要做左侧观察：看左镜、回头看左边，后面可能有车正开过来。"],
  noScan:["开始调头前没有做 360° 观察","三点调头之前要做 360° 观察：路上两个方向的车、自行车、行人都要确认没有。"],
  no360:["倒车前没有做 360° 观察","倒车之前要做 360° 观察（四周看一遍，包括正后面），确认没有车、自行车、行人再倒。"],
  noSigR2:["倒车前没有打右转灯","第二步倒车之前，按 M.S.B.：看后视镜、打右转灯、回头看。"],
@@ -68,16 +68,17 @@ function tagEv(){R.ev.forEach(e=>{if(!/^(hp|tp|pk)_/.test(e.key))e.key=R.task+'_
 // 按键：每个小项用和单项练习一样的按键
 const BTN={
  hp:{bsigL:['sigL','左转灯<small>Signal</small>',''],bsigR:['sigR','右转灯<small>Signal</small>',''],bshL:['obsL','左侧观察<small>中镜＋左镜＋左盲点</small>','#7b5bd6'],bshR:['obsR','右侧观察<small>中镜＋右镜＋右盲点</small>','#7b5bd6'],bback:null,bmir:null,gN:1,gPB:1},
- tp:{bsigL:['sigL','左转灯<small>Signal</small>',''],bsigR:['sigR','右转灯<small>Signal</small>',''],bshL:['obsL','左侧观察<small>中镜＋左镜＋左盲点</small>','#7b5bd6'],bshR:['obsR','右侧观察<small>中镜＋右镜＋右盲点</small>','#7b5bd6'],bback:['obs360','360°观察<small>四周看一遍</small>','#d98a1f'],bmir:null,gN:0,gPB:0},
+ tp:{bsigL:['sigL','左转灯<small>Signal</small>',''],bsigR:['sigR','右转灯<small>Signal</small>',''],bshL:['obsL','左侧观察<small>左镜＋看左边</small>','#7b5bd6'],bshR:['obsR','右侧观察<small>右镜＋看右边</small>','#7b5bd6'],bback:['obs360','360°观察<small>四周看一遍</small>','#d98a1f'],bmir:null,gN:0,gPB:0},
  pk:{bsigL:['sigR','右转灯<small>Signal</small>',''],bsigR:['obsR','右侧观察<small>两面镜＋右盲点</small>','#7b5bd6'],bshL:['mL','左镜<small>按住看左外后视镜</small>','#3a7d8c'],bshR:['mR','右镜<small>按住看右外后视镜</small>','#3a7d8c'],bback:null,bmir:['obs360','360°观察<small>四周看一遍</small>','#d98a1f'],gN:0,gPB:1}};
 let BG1=null;
 function setBtns(t){const B=BTN[t];if(!BG1){BG1={};['bsigL','bsigR'].forEach(id=>{const e=$(id);if(e)BG1[id]=e.style.background})}
  ['bsigL','bsigR','bshL','bshR','bback','bmir'].forEach(id=>{const e=$(id);if(!e)return;const c=B[id];if(!c){e.style.display='none';return}e.style.display='';e.dataset.m=c[0];e.innerHTML=c[1];e.style.background=c[2]||BG1[id]||''});
+ document.body.classList.toggle('lo2',!B.bback&&!B.bmir);      /* 最下面一排没有键：四个键整体往下挪，不留空 */
  {const n=$('gN');if(n)n.style.display=B.gN?'':'none';const p=$('gPB');if(p)p.style.display=B.gPB?'':'none'}
  mk()}
 const EX_TPD={laneX:2.1,startZ:PZA-40,missZ:999,noMiss:true,side:'R',noAutoSlow:true,vcr:32/3.6,insText:''};      // tppk：从路口转进来，直接开过来
 const EX_HP={laneX:2.1,startZ:-170,missZ:-30,noMiss:true,side:'R',noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:HP_INSTXT};
-const SCENE={Y:YF,TXT:RS_TXT,SER:RS_SER,vmax:2.2,noSplit:true,alwaysExam:true,keepIns:true,noBackCheck:true,
+const SCENE={tpObs:R=>R.task==='tp',Y:YF,TXT:RS_TXT,SER:RS_SER,vmax:2.2,noSplit:true,alwaysExam:true,keepIns:true,noBackCheck:true,
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  obst:[[-PX,PZA,Math.PI],[-PX,PZB,Math.PI]],
  exam:EX_HP,stpLabel:'刹车<small>点一下<br>减速靠边</small>',
@@ -85,8 +86,8 @@ const SCENE={Y:YF,TXT:RS_TXT,SER:RS_SER,vmax:2.2,noSplit:true,alwaysExam:true,ke
  setup(R){if(typeof PKARW!=='undefined')PKARW.visible=false;SCN.exam=RVAR==='tppk'?EX_TPD:EX_HP;SCN.stpLabel='刹车<small>点一下<br>减速靠边</small>';SCN.vmax=2.2;R.task='hp';setBtns('hp');
   if(!R.trc){const c=car(C[1+Math.random()*8|0]);live.push(c);c.visible=false;R.trc=c}R.tr=null;R.trT=1e9;
   },
- onStopReq(R){if(R.task==='hp'){if(R.sig!=='R')E('noSigR');if(!sawMir(12))E('noMirror');if(!sawSh('R',13))E('noShoulderR')}else if(R.task==='tp'&&!R.c0){R.c0=1;msb('R',{sig:'tp_noSigR',mir:'tp_noMirror',sh:'tp_noShoulderR'})}},      /* 系统开始减速靠边时：应该已经打了右转灯、看了镜子和右盲点 */
- onHandover(R){if(R.task==='tp')R.trT=R.t+6+Math.random()*10},
+ onStopReq(R){if(R.task==='hp'){sigLate('R','hp_noSigR');if(!sawMir(12))E('noMirror');if(!sawSh('R',13))E('noShoulderR')}else if(R.task==='tp'&&!R.c0){R.c0=1;msb('R',{sig:'tp_noSigR',mir:'tp_noMirror',sh:'tp_noShoulderR'})}},      /* 系统开始减速靠边时：应该已经打了右转灯、看了镜子和右盲点 */
+ onHandover(R){if(R.task==='tp')R.trT=HARD?R.t+4+Math.random()*8:1e9}      /* 简单模式没有来车 */,
  onGear(g){if(R.task==='hp')hpGear(g);else if(R.task==='pk')pkGear(g)},
  onTouch(){if(R.task==='tp'&&R.ph>=1)E('touchCurb')},
  onSeg(dir,n){if(R.task==='tp')tpSeg(dir,n);else if(R.task==='pk')pkSeg(dir,n)},
@@ -104,7 +105,7 @@ Object.defineProperty(SCENE,'g',{get(){return GF(R?R.z:0)}});      // 坡度随�
 // ---------------- 1. 坡道停车（和“上下坡停车”一样） ----------------
 function hpGear(g){if(R.ph===0&&!R.cruise&&(g==='N'||g==='P')){const cg=curbGap(1);hpParked(cg||{front:9,rear:9})}
  R.gT=R.t;if(R.ph===2&&g==='P'){R.ph=2.5;R.pT=R.t;R.hb=false;$('bgas').style.visibility='hidden';mk()}else if(R.ph===2.5&&g!=='P'){R.ph=2;$('bgas').style.visibility='';mk()}}
-function hpParked(g){R.ph=2;R.rollD=0;R.gas=false;if(Math.min(g.front,g.rear)>1)E('farCurb');else if(Math.max(g.front,g.rear)>.45)E('farCurb');if(Math.abs(R.h)>.1)E('notPar');{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}
+function hpParked(g){R.ph=2;R.rollD=0;R.gas=false;if(R.curbT!=null&&R.t-R.curbT<15)R.rested=true;      /* 下坡挂 D 往前溜一点、上坡挂 R 往后倒一点，车轮已经抵住路缘：也算（不一定要挂 N 溜） */if(Math.min(g.front,g.rear)>1)E('farCurb');else if(Math.max(g.front,g.rear)>.45)E('farCurb');if(Math.abs(R.h)>.1)E('notPar');{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}
  R.hb=true;gasMode('hb');tip('刹车踩着。方向盘打好以后，点一下“松刹车”让车溜到车轮抵住路缘，停稳后挂 P');mk()}
 function hpStep(R,dt){const t=R.t;
  if(R.ph===2&&R.gear==='N'&&!R.hb){if(R.stuck)R.v=0;else R.rollD+=Math.abs(R.v)*dt;
@@ -112,7 +113,7 @@ function hpStep(R,dt){const t=R.t;
   if(R.rollD>1.2&&!R.away){R.away=1;E('rollAway');R.hb=true;gasMode('hb')}else if(R.rollD>2.4){R.hb=true;gasMode('hb')}}      /* 又松开刹车一直溜：再帮你踩住 */
  if(R.ph===2.5){const lo=Math.max(R.pT,R.pbT||0,R.gT||0);if(R.pb&&t-lo>1.5){hpDone();hpNext()}else if(!R.pb&&t-R.pT>5&&t-lo>1.5){hpDone();ev('noPB');hpNext()}}
  if(R.ph===3&&R.gas&&!R.autoGo){if(R.pb){R.gas=false;tip('先放下手刹（再点一下手刹键）');mk()}else if(R.gear!=='D'){R.gas=false;tip('先挂 D 档');mk()}
-  else{R.autoGo=true;if(R.sig!=='L')E('noSigL');if(!sawMir(12))E('noMirror');if(!sawSh('L',10))E('noShoulderL');tip('开走了')}}
+  else{R.autoGo=true;sigLate('L',R.task+'_noSigL');if(!sawMir(12))E('noMirror');if(!sawSh('L',10))E('noShoulderL');tip('开走了')}}
  if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.2*dt);const hd=Math.atan2(2.1-R.x,6),e=hd-R.h;
   R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3){if(RVAR==='hill'){tagEv();finish()}else startTP()}}}
 function hpDone(){const wantLeft=HP.k==='upC',ok=wantLeft?R.w<-.05:R.w>.05;if(!ok)E('wrongWheels');else if(Math.abs(R.w)<.6)E('weakWheels');if(!R.rested&&!R.away)E('noRest')}
@@ -123,23 +124,31 @@ function resumeCruise(){R.autoGo=false;R.goT=0;R.cruise=true;R.stopReq=false;R.c
 function startTP(){tagEv();R.task='tp';resumeCruise();const cz=PZB+40;SCN.exam={laneX:2.1,crawlZ:cz,missZ:cz+80,noMiss:true,side:'R',vcr:32/3.6,noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:TP_INSTXT};R.insT=null;setBtns('tp');      /* 两项之间开快一点（约 45 km/h） */
  R.insAt=null;R.tpWait=1;R.insTxt=TP_INSTXT;R.tr=null;R.trT=1e9;R.z0=null;R.goShown=0;$('bgas').style.visibility='hidden'}      /* 先往前开过路边停着的那两辆车，考官才发三点调头的指令（调头回来正好在它们后面平行停车）；指令之前不能停车 */
 // ---------------- 2. 三点调头（和“三点调头”一样） ----------------
-function tpSeg(dir,n){if(R.ph<1)return;if(dir<0&&R.ph>=2&&(R.oT.A==null||R.t-R.oT.A>15))E('no360');
+function tpSeg(dir,n){if(R.ph<1)return;if(dir<0&&R.ph>=2&&(R.oT.A==null||R.t-R.oT.A>30))E('no360');
  if(R.ph===1&&dir>0)return;      /* 停好后往前（不打方向）：只是在调整位置，不算开始调头 */
- if(R.ph===2&&dir<0){R.ph=3;if(R.sig!=='R')E('noSigR2');if(!sawMir(12))E('noMirror');tip('第二步：倒车，方向盘往右打到底，一直观察，停在路缘前')}
- else if(R.ph===3&&dir>0){R.ph=4;if(R.sig!=='L')E('noSigL3');tip('第三步：往前开，回到右边车道')}
+ if(R.ph===2&&dir<0){R.ph=3;if(R.sig!=='R')sigLate('R',R.task+'_noSigR2');if(!sawMir(12))E('noMirror');tip('第二步：倒车，方向盘往右打到底，一直观察，停在路缘前')}
+ else if(R.ph===3&&dir>0){R.ph=4;if(R.sig!=='L')sigLate('L',R.task+'_noSigL3');tip('第三步：往前开，回到右边车道')}
  else if(R.ph>=4&&dir<0)E('tooMany')}
 function tpStep(R,dt){const t=R.t;
  if(R.ph===0&&!R.cruise&&R.x>2.45&&!R.c0){R.c0=1;msb('R',{sig:'tp_noSigR',mir:'tp_noMirror',sh:'tp_noShoulderR'})}
  if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;tip('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始')}}
  // 往前、方向盘往左打：这时才算开始调头。停的位置（挡没挡车道口、离路缘多远）也在这时候判——停下后还可以往前后调整
  if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)E('farCurb')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});tip('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前')}
- if(!R.tr&&t>R.trT&&R.ph<5){const fromAhead=Math.random()<.5;R.tr={x:fromAhead?-2.1:2.1,lx:fromAhead?-2.1:2.1,z:fromAhead?R.z+140:R.z-140,dir:fromAhead?-1:1,v:11,wait:0};R.trc.visible=true}
+ if(!R.tr&&t>R.trT&&R.ph<5)trSpawn(R);
  if(R.tr)trafficStep(R,dt);
  if(!R.autoGo&&!R.cruise&&Math.cos(R.h)<-.94&&R.revDist>.5){if(R.v>.1&&R.gear==='D'){R.autoGo=true;R.wl=R.wr=false;SCN.onGo(R);gasMode('go');mk()}else if(!R.goShown&&R.gear==='D'){R.goShown=1;R.gas=false;gasMode('go');tip('车头调过来了：按右下角“行驶”，系统开走')}}
  if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.5*dt);const hd=Math.atan2(-2.1-R.x,-6);let e=hd-R.h;while(e>Math.PI)e-=2*Math.PI;while(e<-Math.PI)e+=2*Math.PI;
   R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3)startPK()}}
 // 路上开过来的车（和“三点调头”一样）
-function trafficStep(R,dt){const c=R.tr,t=R.t;
+// 来车（只在困难模式）：一半从远处（约 230 米外，雾里慢慢开过来），一半从 30～90 米外某户的车道倒出来再开走——不会突然冒出来
+function trSpawn(R){const drv=HOOD.drives.map(d=>({d,zc:(d.z0+d.z1)/2})).filter(o=>Math.abs(o.zc-R.z)>30&&Math.abs(o.zc-R.z)<90);
+ if(drv.length&&Math.random()<.5){const o=drv[Math.random()*drv.length|0],s=o.d.side,dir=Math.random()<.5?1:-1,x0=s*(HRW+5.5);R.tr={x:x0,lx:dir<0?-2.1:2.1,z:o.zc,dir,v:0,wait:0,out:{t:0,s,x0}}}
+ else{const fromAhead=Math.random()<.5;R.tr={x:fromAhead?-2.1:2.1,lx:fromAhead?-2.1:2.1,z:fromAhead?R.z+230:R.z-230,dir:fromAhead?-1:1,v:11,wait:0}}
+ R.trc.visible=true}
+function trOut(R,c,dt){const o=c.out,T1=5;o.t+=dt;const k0=Math.min(1,o.t/T1),k=k0*k0*(3-2*k0),h0=o.s>0?Math.PI/2:-Math.PI/2,hf=c.dir>0?0:Math.PI;let dh=hf-h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
+ c.x=o.x0+(c.lx-o.x0)*k;c.z=o.z0==null?(o.z0=c.z):o.z0;c.z=o.z0-c.dir*1.6*Math.sin(k*Math.PI/2);place(R.trc,c.x,c.z,h0+dh*k,typeof YF!=='undefined'?YF(c.z):0);      /* 车头朝房子停着：倒出来，边倒边转，转正后往前开 */
+ if(o.t>=T1)delete c.out}
+function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}
  const cs=corners(),pts=[];for(let i=0;i<4;i++){const a=cs[[0,1,3,2][i]],b=cs[[1,3,2,0][i]];for(let k=0;k<4;k++)pts.push([a[0]+(b[0]-a[0])*k/4,a[1]+(b[1]-a[1])*k/4])}
  const near=pts.filter(p=>{const d=(p[1]-c.z)*c.dir;return d>-6&&d<45});
  const xs=near.map(p=>p[0]),mn=Math.min(...xs),mx=Math.max(...xs),occ=near.length>0;
@@ -152,7 +161,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;
  c.wait=c.v<.3?c.wait+dt:0;c.v=c.v>vt?Math.max(vt,c.v-7*dt):Math.min(vt,c.v+2*dt);c.z+=c.dir*c.v*dt;
  const hd=Math.max(-.25,Math.min(.25,(tx==null?0:tx-c.x)*.25))*c.dir;place(R.trc,c.x,c.z,(c.dir>0?0:Math.PI)+hd,YF(c.z));
  const ahead=(R.z-c.z)*c.dir;if(R.ph>=1&&R.ph<5&&Math.abs(R.v)>.1&&ahead>-2&&ahead<30&&c.v>2&&!R.autoGo)E('unsafe');
- if(Math.abs(c.z-R.z)>170){R.tr=null;R.trc.visible=false;R.trT=t+15+Math.random()*25}}
+ if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;R.trT=t+15+Math.random()*25}}
 // ---------------- 3. 平行停车（往南开，停在路西边；和“平行停车”一样，用“往南看”的坐标来算） ----------------
 // 本地坐标：lx＝-x、lz＝-z（往南开就像往北开，右边是路缘）
 const PAl=-PZA,PBl=-PZB,LANEW=-(PX-2*LW.HW-1);
@@ -163,7 +172,7 @@ function startPK(){tagEv();R.task='pk';R.autoGo=false;R.goT=0;R.gear='D';R.gas=f
 function pkAutoV(R,dt){const VC=35/3.6,d=R.z-(PZA+14),vt=Math.min(VC,Math.sqrt(1.8*1.8+2*1.6*Math.max(0,d)));
  if(!R.slow&&vt<VC-.3){R.slow=1;R.slowT=R.t}if(R.slow===1&&(R.t-R.slowT>3||sawMir(3)&&R.sig==='R')){R.slow=2;if(!sawMir(15))ev('brkNoMir');if(R.sig!=='R')ev('brkNoSig')}return vt}      /* 系统开始减速后再给 3 秒：这期间看了镜子、打了灯都算 */
 function pkGear(g){R.gT=R.t;if(R.ph===2&&g==='P'){R.ph=3;R.pT=R.t}else if(R.ph===3&&g!=='P')R.ph=2}
-function pkSeg(dir,n){if(HARD&&!R.bk&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>15))bikeSpawn(R,14);
+function pkSeg(dir,n){if(HARD&&!R.bk&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))bikeSpawn(R,14);
  if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>15))E('no360');
  if(R.ph>=2){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}}
 function pkStep(R,dt){const t=R.t;

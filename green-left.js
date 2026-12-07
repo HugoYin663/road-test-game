@@ -237,7 +237,7 @@ let URT_OUT=0;for(let u=0;u<400;u+=.2){if(ORT(u)[0]<=-(hwM+4)){URT_OUT=u;break}}
 const rtGoConf=()=>{if(!rtAct())return false;const T=R.RT,q=ORT(T.u);if(q[1]>20)return true;return (URT_OUT-T.u)/Math.max(T.v,3)>2.5};
 function bikeConf(){return R.peds.some(p=>{if(!p.bike||p.hit)return false;const c=pedPos(p,R.t),zc=ZC[-11.25];if(c[1]<zc-1.5)return false;return (c[1]-(zc+1.2))/p.sg[0].v<tClear(-11.25)+.8})}
 const walking=p=>p.dd!=null||pedSeg(p,R.t).v>0;
-const pedConf=p=>{if(p.bike||p.hit||!walking(p))return false;const c=pedPos(p,R.t);if(c[0]<-(hwM+6.8)||c[0]>-(hwM+.7))return false;if(c[1]>hwX-.2||c[1]<-hwX+.2)return false;return p.dir>0||c[1]>0};      // 已经走上人行道（路边 z=±9.5）的不算      /* 和绿灯右转一样：从对面（北边）走来的行人过了路中线就可以转；从你这一侧（南边）走过去的行人要走到对面人行道上 */
+const pedConf=p=>{if(p.bike||p.hit||!walking(p))return false;const c=pedPos(p,R.t);if(c[0]<-(hwM+6.8)||c[0]>-(hwM+.7))return false;if(c[1]>hwX-.2||c[1]<-hwX+.2)return false;return p.dir>0?c[1]<hwX-2.2:c[1]>0};      /* 从你这一侧走过去的行人：离对面人行道不到 2.2 米（快走到了）就不算 */      // 已经走上人行道（路边 z=±9.5）的不算      /* 和绿灯右转一样：从对面（北边）走来的行人过了路中线就可以转；从你这一侧（南边）走过去的行人要走到对面人行道上 */
 // ---------- 操作 ----------
 function cmd(m){if((m==='mir'||m==='sho'||m==='mirC')&&R)R.hk=m;if(!playing||R.over||R.crash)return;if(R.kr){krCmd(m);return}if(R.u>=ce+1)return;if(m==='look')return;
  if(m==='mir'||m==='sho'||m==='mirC'){R.q=R.q||[];if(R.look||R.q.length){if(R.q.length<2)R.q.push(m);mk();return}R.scT=-1;krAct(m);return}      // 左转前（G 牌）：中镜＋左镜、左盲点
@@ -246,12 +246,12 @@ function cmd(m){if((m==='mir'||m==='sho'||m==='mirC')&&R)R.hk=m;if(!playing||R.o
  if(m==='scanL'||m==='scanR'){R.scT=0;R.scRel=null;yawD=0;R.scQ=true;R.scSide=m==='scanL'?'L':'R';R.scHold=true;return}      // 路口里等候：左侧观察（人行横道上的行人）、右侧观察（紧急车辆）分开两个键，按住一直看
  // 和绿灯右转一样：不按停车，车就一直开进路口、转弯；玩家决定什么时候停、停在哪里。玩家不能打方向盘，所以 Zig-Zag 单独一个键：出白线前按，系统做 Zig-Zag 并停在等候点
  if(m==='stopN')m='stop';
- if(m==='stopS'){if(R.u<uZZ&&R.mode!=='enter'){usePath('S');R.PK='S';m='enter'}else if(zzLate()){const zc=myPathRaw(R.u)[1],zW=TURN.Z0-TURN.W,xt=XL-Math.min(XL-XW,(zW-zc)*.45);PK.Z=mkPath(xt,zc);usePath('Z');R.PK='S';m='enter'}else return}
+ if(m==='stopS'){if(R.u<uZZ&&R.mode!=='enter'){usePath('S');R.PK='S';m='enter'}else if(zzLate()){const zc=myPathRaw(R.u)[1],zW=TURN.Z0-TURN.W,xt=XL-Math.max(0,Math.min(XL-XW,(zW-zc)*.45));PK.Z=mkPath(xt,zc);usePath('Z');R.PK='S';m='enter'}else return}
  if(m==='turn')m='go';      // 行驶
  if(m===R.mode)return;
- if(m==='stop'){R.stopA=Math.max(5,Math.min(7,R.v*R.v/8));R.stopT=R.u+R.v*R.v/(2*R.stopA)}      // 从现在的位置果断刹车停下（低速时不再往前溜太多）
+ if(m==='stop'){R.stopA=Math.max(5,Math.min(7,R.v*R.v/8));R.stopT=R.u+R.v*R.v/(2*R.stopA);if(uW!=null&&R.u<uW-.2&&R.stopT>uW&&R.stopT-uW<6){R.stopT=uW;R.stopA=Math.min(8.5,R.v*R.v/(2*Math.max(.3,uW-R.u)))}}      /* 在路口里按停车、本来会停到已经开始转弯的地方：停在等候点（车正轮正），不歪着停 */      // 从现在的位置果断刹车停下（低速时不再往前溜太多）
  R.mode=m;mk()}
-function zzLate(){return R&&!R.kr&&R.PK==='N'&&R.u<cs-.5&&R.mode!=='enter'&&myPathRaw(R.u)[1]<=TURN.Z0-TURN.W-2}      // 已经开进路口（过了 Zig-Zag 的分叉点）但还没开始转：还可以按 Zig-Zag 往左挪一点
+function zzLate(){return R&&!R.kr&&R.PK==='N'&&R.u<cs-.5&&R.mode!=='enter'&&myPathRaw(R.u)[1]<=TURN.Z0-TURN.W-.8}      // 已经开进路口（过了 Zig-Zag 的分叉点）但还没开始转：还可以按 Zig-Zag 往左挪一点
 function scanOK(){return R.lastScan!=null&&R.lastScan>=(R.lineT==null?R.t:R.lineT)-25}      // 离停车线约 3 米前 15 秒以内（含在路口里等候时）看过路口
 function cmdUp(m){if(R&&(m==='mir'||m==='sho'||m==='mirC')&&R.hk===m){R.hk=null;return}if(!/^scan/.test(m)||!R||!R.scHold)return;R.scHold=false}
 // 开进路口等候：到停车线前减到很慢，出白线后极慢地溜出去做 Zig-Zag，到等候点停住（约 6 km/h）
@@ -277,8 +277,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  const a=myPath(u),f=front(u);
  if(v===0&&(m==='enter'&&u>=uW-.3||m==='stop'&&front(u)[1]>SL)&&u<cs&&R.atW==null)R.atW=R.t;      // 停在路口里等候
  // 过停车线：黄灯、红灯
- if(!R.lineX&&f[1]>SL){R.lineX=R.t;if(R.arrow==='g'||(AM&&R.light==='g')){}else if(R.arrow==='y'||R.light==='y'){if(R.arrow==='y'?(R.light!=='g'&&R.yD>R.yV*R.yV/8+1.5):R.yD>13){if(R.arrow==='y')ev('yelA');else R.yelPend=1}}      /* 黄灯能停却过了停车线：停在人行横道前后只算停车过线，开进路口才算“黄灯开进路口” */else if(R.light==='r')R.redPend=1;      /* 红灯时过了停车线：停在人行横道前后还不算闯红灯，真的开进路口才算 */      /* 箭头绿灯可以走；本方圆灯绿灯时箭头变黄、熄灭也可以开进路口等候 */
-  if(R.LC&&R.LC.st!=='go')ev('enter2')}
+ if(!R.lineX&&f[1]>SL){R.lineX=R.t;if(R.arrow==='g'||(AM&&R.light==='g')){}else if(R.arrow==='y'||R.light==='y'){if(R.arrow==='y'?(R.light!=='g'&&R.yD>R.yV*R.yV/8+1.5):R.yD>13){if(R.arrow==='y')ev('yelA');else R.yelPend=1}}      /* 黄灯能停却过了停车线：停在人行横道前后只算停车过线，开进路口才算“黄灯开进路口” */else if(R.light==='r')R.redPend=1;      /* 红灯时过了停车线：停在人行横道前后还不算闯红灯，真的开进路口才算 */      /* 箭头绿灯可以走；本方圆灯绿灯时箭头变黄、熄灭也可以开进路口等候 */}
+ if(!R.e2c&&f[1]>SL+3){R.e2c=1;if(R.LC&&R.LC.st!=='go')ev('enter2')}      /* 车头过了停车线 3 米（真的开进路口）才算跟进；只出线一点点不算 */
  if(R.lineT==null&&u>=uS-3)R.lineT=R.t;
  // 第一辆左转车：绿灯时停在停车线后面不进路口
  const firstCar=(!R.LC||R.LC.st==='go'&&R.LC.u>PK.S.ce-4)&&!(R.AQ&&R.AQ.some(L=>!L.gone&&L.u>u&&L.u-u<16));
