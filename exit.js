@@ -113,7 +113,7 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
   pedStep(dt);backStep(dt);ecStep(dt);
   // ---------- 往出口、上大路 ----------
   if(R.ph===3){const fx=frontX();
-   if(!R.sigLchk&&fx<XR+6){R.sigLchk=1;if(R.sig!=='L')ev('noSigL2')}
+   if(!R.sigLchk&&fx<XR+1.5){R.sigLchk=1;if(R.sig!=='L')ev('noSigL2')}      /* 右转完到大路边只有十几米：车头到了大路边上还没打左转灯才算错（留出关右转灯、打左转灯的时间） */
    if(R.v===0&&R.stopReq){const d=fx-XR;if(R.minStop==null||d<R.minStop)R.minStop=d}
    if(fx<XR-.3){R.ph=4;      // 车头进了大路：这时判断
     if(!sawScan(8))ev('noScan');
