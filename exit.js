@@ -152,13 +152,13 @@ function acStep(dt){const A=R.AC;if(!A||A.gone)return;if(sawScan(1.5)||((R.oT.XL
   if(!A.done&&A.z-LW.HL>Math.max(...zs)+1){A.done=true;if(!R.ev.some(e=>e.key==='noYieldCar')){if(A.seen)banner('看到车道上的车，停下让它先过去：正确','#7ee787');else ev('noSeeCar')}}}
  if(A.z>78){A.c.visible=false;A.gone=1}}      // 开到停车场北头
 // 行人：车道里横过去的（从西边的车中间走出来，走向东边的商铺）；出口人行道上走的
-function pedStep(dt){const P1=R.P1;if(P1&&!P1.gone){P1.x+=P1.v*dt;walk(P1,dt);place(P1.o,P1.x,P1.z,Math.PI/2,0);
+function pedStep(dt){const P1=R.P1;if(P1&&!P1.gone){if(P1.x<XC+2.9)P1.x+=P1.v*dt;else P1.z+=P1.v*dt;walk(P1,dt);place(P1.o,P1.x,P1.z,P1.x<XC+2.9?Math.PI/2:0,0);      /* 走到商铺门前的人行道：转身沿着商铺往北走（不会在楼前一下子消失） */
   const sh=Math.sin(R.h),ch=Math.cos(R.h),fw=(P1.x-R.x)*sh+(P1.z-R.z)*ch-LW.HL,lt=(P1.x-R.x)*ch-(P1.z-R.z)*sh;      /* 用车的方向算：行人在车头前 2.5 米以内、还在你的车道上或正要走进来（从你右边走过来，走过你车的左边才算过去） */
   if(R.v>.3&&fw>-.3&&fw<2.5&&lt>-(LW.HW+.5)&&lt<LW.HW+1.4)ev('noYieldPed');      /* 开着车离行人不到 2.5 米 */
-  if(P1.x>XC+3){P1.o.visible=false;P1.gone=1}}
+  if(P1.z>75){P1.o.visible=false;P1.gone=1}}
  const PE=R.PE;if(PE&&!PE.gone){PE.z+=PE.v*dt;walk(PE,dt);place(PE.o,PE.x,PE.z,0,0);
   const fx=frontX();if(PE.z>R.z-LW.HW-1.6&&PE.z<R.z+LW.HW+.5&&R.v>.3&&fx<PE.x+2.5&&fx>PE.x-.5&&R.ph>=3)ev('noPedE');      /* 行人在你要走的地方（往北走，走过你车的右边就算过去了） */
-  if(PE.z>ZA+30){PE.o.visible=false;PE.gone=1}}}
+  if(PE.z>ZA+90){PE.o.visible=false;PE.gone=1}}}      /* 走远了才拿掉 */
 // 倒车出来的车：车头朝里停着，倒出来（往右打），车头朝北，然后往北开走（走东半边）
 function backStep(dt){const B=R.B;if(!B||!B.st||B.gone)return;const t=R.t-B.t0;
  if(B.st===1&&npcClear(B.x,B.z,B.h,-1,'B')<1.2){B.v=0;B.rl.forEach(m=>m.visible=true)}      /* 倒车时后面有人、有车：停住等 */

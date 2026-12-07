@@ -178,7 +178,7 @@ function pedStep(dt){const PE=R.PE;if(!PE||PE.gone)return;
  PE.v=npcPedClear(PE)?1.3:0;PE.z+=PE.v*dt;walk(PE,dt);place(PE.o,PE.x,PE.z,0,0);
  const sh=Math.sin(R.h),ch=Math.cos(R.h),fw=(PE.x-R.x)*sh+(PE.z-R.z)*ch-LW.HL,lt=(PE.x-R.x)*ch-(PE.z-R.z)*sh;      /* 用车的方向算：行人在车头前 2.5 米以内、还在你要走的地方或正要走进来（从你右边走过来，走过你车的左边才算过去） */
  if(R.ph<=1&&R.v>.5&&fw>-.3&&fw<1.8&&lt>-(LW.HW+.5)&&lt<LW.HW+1.4)ev('noYieldPedIn');      /* 车头离行人不到 1.8 米还在开 */
- if(PE.z>ZA+30){PE.o.visible=false;PE.gone=1}}
+ if(PE.z>ZA+90){PE.o.visible=false;PE.gone=1}}
 function npcPedClear(PE){const pts=[[R.x,R.z,R.h]];if(R.EC&&!R.EC.gone)pts.push([R.EC.x,R.EC.z,R.EC.h]);return!pts.some(b=>inBox(b,PE.x,PE.z+.6))}      // 车挡在前面：行人停下等
 function inBox(b,px,pz){const s=Math.sin(b[2]),c=Math.cos(b[2]),dx=px-b[0],dz=pz-b[1];return Math.abs(dx*s+dz*c)<LW.HL+.3&&Math.abs(dx*c-dz*s)<LW.HW+.3}
 // 对面（商铺那边）开过来的车
