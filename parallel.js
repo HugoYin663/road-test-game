@@ -33,8 +33,8 @@ const SCENE={g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike'],vmax:2.0,noSplit
  peekR:R=>R.ph>=1,
  // 困难模式：停下后的第 1 次 360° 观察开始时，自行车出现在后面约 26 米（观察到“正后面”时正好看得到）
  on360Start(R){if(HARD&&!R.bk&&R.ph>=1&&(R.n360||0)-(R.n360b||0)+1>=R.bkK){bikeSpawn(R,26);R.bk.seen=true}},      // 停到参考车旁边以后，“右侧观察”变成按住看右前方（找 A 柱参考点）
- onSeg(dir,n){if(HARD&&!R.bk&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>15))bikeSpawn(R,14);      // 困难模式：没做观察就开始动车，自行车马上从后面过来
- if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>15))ev('no360');      /* 每次开始倒车前 15 秒内要做过 360° 观察 */
+ onSeg(dir,n){if(HARD&&!R.bk&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))bikeSpawn(R,14);      // 困难模式：没做观察就开始动车，自行车马上从后面过来
+ if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');      /* 每次开始倒车前 30 秒内做过 360° 观察（看到正后方就算做过） */
   if(R.ph>=2){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}},      /* 每换一次方向，结算上一段：走了 30 厘米以上才算一次 */
  step(R,dt){const t=R.t;
   // 0：开到参考车旁边停下（第一次停在参考车附近）：检查 M.S.B. 和起始位置

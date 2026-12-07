@@ -133,7 +133,7 @@ const SCENE={g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.ph>=1)||/^(crash
  onHandover(R){R.ph=3;keys(true);if(R.EV.ac&&!R.AC)acSpawn(40);      /* 停下准备停车时，车道远处对面有车开过来 */
   tip('转头看左边（按住“左侧观察”），方向盘往左打到底，按住油门慢慢开进车位；和车位线平行时回正')},
  on360Start(R){},
- onSeg(dir,n){if(dir<0&&R.ph>=3&&(R.oT.A==null||R.t-R.oT.A>15))ev('no360');
+ onSeg(dir,n){if(dir<0&&R.ph>=3&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
   if(R.ph>=4){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}},
  step(R,dt){if(R.auto&&!R.uiOn){R.uiOn=1;cruiseUI(true)}      /* 系统开：油门键变成“停车／行驶”，挡位和方向盘先藏起来 */
   const t=R.t,A=R.auto,i=A?A.i:0,s=A?PATH.L[i]:0;

@@ -252,7 +252,7 @@ function cmd(m){if((m==='mir'||m==='sho'||m==='mirC')&&R)R.hk=m;if(!playing||R.o
  if(m==='stop'){R.stopA=Math.max(5,Math.min(7,R.v*R.v/8));R.stopT=R.u+R.v*R.v/(2*R.stopA)}      // 从现在的位置果断刹车停下（低速时不再往前溜太多）
  R.mode=m;mk()}
 function zzLate(){return R&&!R.kr&&R.PK==='N'&&R.u<cs-.5&&R.mode!=='enter'&&myPathRaw(R.u)[1]<=TURN.Z0-TURN.W-2}      // 已经开进路口（过了 Zig-Zag 的分叉点）但还没开始转：还可以按 Zig-Zag 往左挪一点
-function scanOK(){return R.lastScan!=null&&R.lastScan>=(R.lineT==null?R.t:R.lineT)-15}      // 离停车线约 3 米前 15 秒以内（含在路口里等候时）看过路口
+function scanOK(){return R.lastScan!=null&&R.lastScan>=(R.lineT==null?R.t:R.lineT)-25}      // 离停车线约 3 米前 15 秒以内（含在路口里等候时）看过路口
 function cmdUp(m){if(R&&(m==='mir'||m==='sho'||m==='mirC')&&R.hk===m){R.hk=null;return}if(!/^scan/.test(m)||!R||!R.scHold)return;R.scHold=false}
 // 开进路口等候：到停车线前减到很慢，出白线后极慢地溜出去做 Zig-Zag，到等候点停住（约 6 km/h）
 // 默认（不按停车）的车速：快到路口时慢下来，顺着弧线转
@@ -372,11 +372,11 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
  {const inI=!R.kr&&(R.mode==='enter'||R.PK==='S'||u>=uZZ),sh=(id,on)=>{const e=$(id);if(e&&(e.style.display==='none')===on)e.style.display=on?'':'none'};if(GSTD()){sh('bc',false);sh('bcL',!R.kr);sh('bcR',!R.kr);sh('bcm',!R.kr)}else{sh('bc',!R.kr&&!inI);sh('bcL',inI);sh('bcR',inI)}if(!R.kr)sh('bs2',!inI||zzLate())}      /* 进了路口：观察分成左侧、右侧两个键；Zig-Zag 键不用了 */
  // 观察路口：离路口远时左-右-左；到了停车线附近或在路口里，点一下看一眼左边，按住一直看
  if(R.scT>=0){R.scT+=dt*LOOKK*SCANK;const sT=R.scT;
-  if(R.scQ&&R.scSide){if(R.scRel==null&&!R.scHold&&sT>.8)R.scRel=sT;const tg=R.scRel==null?(R.scSide==='R'?1.05:-1.35):0;HTURN(R,tg,dt);
-   if(sT>.5){R['scD'+R.scSide]=R.t;R.lastScan=R.t}      /* 路口里：看左边或右边都算观察过 */if(R.scRel!=null&&sT-R.scRel>.5&&Math.abs(R.yaw)<.04){R.scT=-1;R.scRel=null;R.scSide=null;R.yaw=0}
+  if(R.scQ&&R.scSide){if(R.scRel==null&&!R.scHold&&sT>.8)R.scRel=sT;const tg=R.scRel==null?(R.scSide==='R'?1.05:-1.35):0,ok=SACC(R,tg,dt);      /* 和绿灯右转一样：眼睛“跳”过去、定住，再跳回（不缩头） */
+   if(sT>.5){R['scD'+R.scSide]=R.t;R.lastScan=R.t}      /* 路口里：看左边或右边都算观察过 */if(R.scRel!=null&&ok){R.scT=-1;R.scRel=null;R.scSide=null;R.yaw=0;R.sac=null}
    if(R.scDL!=null&&R.scDR!=null&&Math.abs(R.scDL-R.scDR)<12)R.lastScan=Math.min(R.scDL,R.scDR)}      /* 左右都看过（12 秒内）才算观察过路口 */
-  else if(R.scQ){if(R.scRel==null&&!R.scHold&&sT>1.5)R.scRel=sT;const tg=sT<.7?1.05:R.scRel==null?-1.35:0;HTURN(R,tg,dt);if(R.scRel!=null&&sT-R.scRel>.4&&Math.abs(R.yaw)<.04){R.scT=-1;R.scRel=null;R.yaw=0}}      /* 路口里：先看右边（有没有紧急车辆），再看左边（人行横道上的行人）；按住就一直看左边 */
-  else{const tg=sT<.9?-1.1:sT<2?.9:0;HTURN(R,tg,dt);if(sT>2.5&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0}}      /* 左-右，慢一点 */
+  else if(R.scQ){if(R.scRel==null&&!R.scHold&&sT>1.5)R.scRel=sT;const tg=sT<.7?1.05:R.scRel==null?-1.35:0,ok=SACC(R,tg,dt);if(R.scRel!=null&&ok){R.scT=-1;R.scRel=null;R.yaw=0;R.sac=null}}      /* 路口里：先看右边（有没有紧急车辆），再看左边（人行横道上的行人）；按住就一直看左边 */
+  else{const tg=sT<1.1?-1.1:sT<2.1?.9:0,ok=SACC(R,tg,dt);if(sT>2.1&&ok){R.scT=-1;R.yaw=0;R.sac=null}}      /* 左-右：和绿灯右转一样，跳过去、定住 */
   if(!R.scSide&&(R.scQ?sT>.9:sT>.3)&&R.scT>=0)R.lastScan=R.t}
  // 在路口里等候时，司机会稍微偏头、身体往左探，看对面远处的直行车
  {const w=R.atW!=null&&v===0&&m!=='go'&&R.scT<0&&!R.look&&u<cs;R.lean=(R.lean||0)+((w?1:0)-(R.lean||0))*Math.min(1,dt*(R.look?12:2.5))}      /* 待转时头稍偏左；一按镜子／盲点就先把头摆正，转头幅度才和平时一样 */

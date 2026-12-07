@@ -80,8 +80,8 @@ const SCENE={g:0,Y:()=>0,TXT:ST_TXT,SER:['notIn','frontIn','noYieldCar'],vmax:2.
   tip('挂 R，做 360° 观察，慢慢往后倒，方向盘往右打到底')},
  // 困难模式：停下以后第一次 360° 观察时，车道上有一辆车从后面开过来
  on360Start(R){if(HARD&&!R.ac&&R.ph>=1)acSpawn(R,30,true)},
- onSeg(dir,n){if(HARD&&!R.ac&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>15))acSpawn(R,16,false);
-  if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>15))ev('no360');
+ onSeg(dir,n){if(HARD&&!R.ac&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))acSpawn(R,16,false);
+  if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
   if(R.ph>=2){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}},
  step(R,dt){const t=R.t;
   if(R.ph===1&&R.v<-.05){R.ph=2;R.moves=0;R.segD=0}
