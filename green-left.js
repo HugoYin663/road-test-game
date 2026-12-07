@@ -379,7 +379,7 @@ if(oppConf())ev('yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk'
   else{const tg=sT<.9?-1.1:sT<2?.9:0;HTURN(R,tg,dt);if(sT>2.5&&Math.abs(R.yaw)<.04){R.scT=-1;R.yaw=0}}      /* 左-右，慢一点 */
   if(!R.scSide&&(R.scQ?sT>.9:sT>.3)&&R.scT>=0)R.lastScan=R.t}
  // 在路口里等候时，司机会稍微偏头、身体往左探，看对面远处的直行车
- {const w=R.atW!=null&&v===0&&m!=='go'&&R.scT<0&&u<cs;R.lean=(R.lean||0)+((w?1:0)-(R.lean||0))*Math.min(1,dt*2.5)}
+ {const w=R.atW!=null&&v===0&&m!=='go'&&R.scT<0&&!R.look&&u<cs;R.lean=(R.lean||0)+((w?1:0)-(R.lean||0))*Math.min(1,dt*(R.look?12:2.5))}      /* 待转时头稍偏左；一按镜子／盲点就先把头摆正，转头幅度才和平时一样 */
  // 和其他车相撞
  if(!R.crash){const me=[a[0],a[1],a[2],2.3,.95],O=[];
   R.OC.forEach(s=>{if(!s.gone)O.push([[s.lane,s.z,Math.PI,2.3,.95],s])});
@@ -454,10 +454,12 @@ function krEnter(){R.kr=KRS={lane:'L',off:0,lc:null,sig:null,sigT:0,u0:R.u};R.lo
  ['bg','bc','bcL','bcR','bcm','bs2','bs','bt'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});['bsl','bsr','bmi','bsh','blc'].forEach(id=>{const e=$(id);if(e)e.style.display=''});{const e=$('bob');if(e)e.style.display='none';const h=$('bsh');if(h)h.style.bottom=''}mk()}      // 换线：镜子、盲点两个键（G2、G 都是），连着按动作连贯
 function krSetSig(sd){const K=R.kr;K.sig=K.sig===sd?null:sd;K.sigT=R.t;const e=$('sg');e.style.display=K.sig?'block':'none';e.textContent=K.sig==='R'?'➡':'⬅';if(K.sig)tick(true);mk()}
 function krCmd(m){if(m==='sigL'||m==='sigR'||m==='sig'){krSetSig(m==='sigR'?'R':'L');return}
+ if((m==='mir'||m==='mirC')&&R.kr.lc&&R.look&&R.look.k!=='O'){R.look=null;R.q=R.q.filter(x=>x==='lc');krAct(m);return}      /* 换线中再按镜子：马上重新看（不排队），按当时车身位置看哪一侧 */
  if(m==='obs'){if(R.look||R.q.length)return;krAct('mir');R.q.push('sho');return}      // 右侧观察：中镜＋右镜，接着回头看右盲点
  if(m==='lc'&&R.kr.lc){krCancel();return}
  if(m==='mir'||m==='sho'||m==='lc'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='lc'&&R.q.includes('lc')))R.q.push(m);mk();return}      /* 换线键只记一次（多按不会变成取消），按下后显示“已按 · 稍等” */krAct(m)}}
-function krAct(m){if(m==='lc'){if(R.kr&&R.kr.lc)krCancel();else if(R.kr)krStart();return}R.look={k:m==='mir'?'M':m==='mirC'?'C':'O',t:0,side:R.kr?((m==='mir'&&GSTD()&&R.kr.lc&&!R.kr.lc.cancel&&(R.u-R.kr.lc.u0)/R.kr.lc.len>=.5)?R.kr.lc.from:(R.kr.lane==='L'?'R':'L')):'L'};      /* G：换线过了一半，再按中、侧镜就看中镜和原来那一侧（左）的镜子 */mk()}
+function krAct(m){if(m==='lc'){if(R.kr&&R.kr.lc)krCancel();else if(R.kr)krStart();return}R.look={k:m==='mir'?'M':m==='mirC'?'C':'O',t:0,side:R.kr?krSide():'L'};      /* 换线中（G2、G 都一样）：车身过半之前看要去的那一侧（右），过半以后看原来那一侧（左） */mk()}
+function krSide(){const K=R.kr,L=K&&K.lc;if(L&&!L.cancel)return (R.u-L.u0)/L.len>=.5?L.from:L.to;return K&&K.lane==='L'?'R':'L'}
 function krGap(laneZ){const a=myPath(R.u);let w=null;wCars().forEach(c=>{if(w||Math.abs(c.z-laneZ)>1.6)return;const al=a[0]-c.x,dv=c.v-R.v;      // al>0：那辆车在你前面
   if(al<5.6&&al>-12)w='B';else if(al<0){const g=-al-4.6;if(g<Math.max(6,.6*c.v)+Math.max(0,dv)**2/4)w='R'}else{const g=al-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='F'}});return w}
 function krStart(){const K=R.kr;if(K.lc||R.crash)return;const to=K.lane==='L'?'R':'L',t=R.t;
@@ -477,7 +479,7 @@ function lookStep(dt,t){
  if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35||L.k==='C'&&L.t<.75?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
   if(L.k==='C'){if(R.hk==='mirC'&&L.t>.7)L.t=.7;if(L.t<.75){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9;if(L.t>.3)R.mC=t}      /* G 牌左转前、路口里：只看中镜（按住一直看） */
    else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.2){R.look=null;R.yaw=0;R.pit=0;mk();const n=R.q.shift();if(n)krAct(n);mk()}}}
-  else if(L.k==='M'){if(L.t>.3)R.mC=t;if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){{const hm=R.hk==='mir'&&L.t>=1.1,ty=sd<0?MLYAW:MRYAW,tp=sd<0?MLPIT:MRPIT;R.yaw+=((hm?(ty+MYAW)/2:ty)-R.yaw)*k9;R.pit+=((hm?(tp+MPIT)/2:tp)-R.pit)*k9}      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */if(L.t>1)R.mT2=t}
+  else if(L.k==='M'){if(R.kr&&R.kr.lc&&L.t<.55)L.side=krSide();if(L.t>.3)R.mC=t;if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){{const hm=R.hk==='mir'&&L.t>=1.1,ty=sd<0?MLYAW:MRYAW,tp=sd<0?MLPIT:MRPIT;R.yaw+=((hm?(ty+MYAW)/2:ty)-R.yaw)*k9;R.pit+=((hm?(tp+MPIT)/2:tp)-R.pit)*k9}      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */if(L.t>1)R.mT2=t}
    else if(R.q[0]==='sho'){R.look=null;mk();const n=R.q.shift();if(n)krAct(n);mk()}      /* 右侧观察：看完右镜直接转头看右盲点，中间不回到前方 */
    else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.7){R.look=null;R.yaw=0;R.pit=0;mk();const n=R.q.shift();if(n)krAct(n);mk()}}}
   else{if(L.t<.95){R.yaw+=((sd<0?-2.2:2.25)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT2[L.side]=t}
