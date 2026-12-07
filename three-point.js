@@ -5,10 +5,10 @@ const HOOD=buildHood({g:0,curbR:true,curbL:true});      // 每栋房子都有车
 const TP_TXT={
  noSigR:["靠边前没有打右转灯","先要靠右边停车：看后视镜、打右转灯、回头看右边盲点，再慢慢靠过去。"],
  noMirror:["没有看后视镜","每次起步、换方向之前都要先看后视镜。"],
- noShoulderR:["靠边前没有看右边","靠右边停车前，要做右侧观察：看右镜、回头看右边。"],
+ noShoulderR:["靠边前没有看右边盲点","靠右边停车前，车身和路平行，按换线的方式做右侧观察：中镜、右镜、回头看右边盲点。"],
  farCurb:["开始调头前离路缘太远","三点调头要先停在离右边路缘 30 厘米以内，路面才够用。"],
  noSigL:["往前左转前没有打左转灯","第一步往前左转之前，要打左转灯、看后视镜、回头看左边盲点。"],
- noShoulderL:["往前左转前没有看左边","第一步往前左转之前，一定要做左侧观察：看左镜、回头看左边，后面可能有车正开过来。"],
+ noShoulderL:["往前左转前没有看左边盲点","第一步往前左转之前，车身和路平行，按换线的方式做左侧观察：中镜、左镜、回头看左边盲点，后面可能有车正开过来。车横在路上以后（夹角超过约 35°），左侧、右侧观察就像路口一样：看侧镜、再看路的左边、右边有没有车和人。"],
  noScan:["开始调头前没有做 360° 观察","三点调头之前要做 360° 观察：路上两个方向的车、自行车、行人都要确认没有。"],
  no360:["倒车前没有做 360° 观察","倒车之前要做 360° 观察（四周看一遍，包括正后面），确认没有车、自行车、行人再倒。"],
  noSigR2:["倒车前没有打右转灯","第二步倒车之前，按 M.S.B.：看后视镜、打右转灯、回头看。"],
@@ -17,7 +17,7 @@ const TP_TXT={
  tooMany:["超过三步才调过来","三点调头要在三步（前、后、前）内完成。每一步方向盘要打得够快、够多，到路中间开始回方向盘，停在路缘前。"],
  unsafe:["有车开过来还在调头","调头之前和调头过程中要一直观察两边：有车开过来，要停下来让它先过。"],
  wrongLane:["调头后没有开在正确的车道","调过头以后要开在新方向的右边车道（原来的对面车道）。"]};
-const SCENE={tpObs:()=>true,g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
+const SCENE={tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  exam:{laneX:2.1,startZ:-130,crawlZ:-25,missZ:60,noMiss:true,side:'R',noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:'考官：在右边靠边停车，然后用三点调头往回开'},
  onHandover(R){R.trT=(HARD||EXAM)?R.t+4+Math.random()*8:1e9}      /* 分步练习没有来车；考试模式有车开过来 */,
