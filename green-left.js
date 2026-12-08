@@ -44,7 +44,7 @@ const uS=uAt(SL-2.7),      // 停车线后的停车位置（车头离停车线�
 const front=u=>{const a=myPath(u);return[a[0]+2.35*Math.sin(a[2]),a[1]+2.35*Math.cos(a[2])]};
 const OLT=path(myPts.map(p=>[-p[0],-p[1]]));      // （对面车也做 Zig-Zag 时用的路线，现在先不用）
 // 对面左转车：不做 Zig-Zag，进路口后把车头歪向它自己的左边等着（车头不进你这边的直行车道）——不对的做法，但生活中很常见
-const BKP=path([[-1.75,120],[-1.75,5.5],...Array.from({length:41},(_,i)=>cub([[-1.75,5],[-1.75,-2],[7,-5.25],[26,-5.25]],i/40)).slice(1),[500,-5.25]]);      /* 对面左转车：先直直地开进路口等（不做 Zig-Zag），再转 */
+const BKP=path([[-1.75,120],...Array.from({length:41},(_,i)=>cub([[-1.75,15.5],[-1.75,1],[6,-5.25],[26,-5.25]],i/40)),[500,-5.25]]);
 // 对面右转车：转进西边道路的外侧车道（z=5.25）
 const ORT=path([[-8.75,150],...Array.from({length:31},(_,i)=>cub([[-8.75,33],[-8.75,20],[-(hwM-1),8.75],[-(hwM+10),8.75]],i/30)),[-900,8.75]]);      // 对面外侧直行道右转，转进西边道路的外侧车道
 const mine=car(C[0]);
@@ -129,7 +129,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  // 你前面的左转车（你是第二辆）
  if(sc.LC){const c=car(C[[3,5,7][Math.random()*3|0]]);live.push(c);R.LC={c,u:U0+38,v:11,st:'drive',goAt:G.a0+.3}}
  // 对面在路口里等左转的大车（挡住你看对面外侧车道）
- if(sc.BK){const c=car(0xd8d8d0);c.scale.set(1.15,1.7,1.12);live.push(c);let us=0,uw=0;for(let u=0;u<200;u+=.05){const q=BKP(u);if(!us&&q[1]<=OSZ+.3)us=u;if(!uw&&Math.abs(normA(q[2]-Math.PI))>=.04){uw=u;break}}R.BK={c,us,uw,u:sc.AR?us-(sc.AR.type==='A'?3*7.2:0)-.3:us-50,v:sc.AR?0:11,go:false,goAt:sc.Y?sc.Ty+2.8:sc.BKS?1e9:G.s+.6}}      // 对面左转车：从它的左转专用道开过来，不做 Zig-Zag——车身正正地停在路口里等（正好挡住你看对面外侧车道的视线）；只有你前面那辆左转车做 Zig-Zag（给你做示范）
+ if(sc.BK){const c=car(0xd8d8d0);c.scale.set(1.15,1.7,1.12);live.push(c);let us=0,uw=0;for(let u=0;u<200;u+=.05){const q=BKP(u);if(!us&&q[1]<=OSZ+.3)us=u;if(!uw&&Math.abs(normA(q[2]-Math.PI))>=.55){uw=u;break}}R.BK={c,us,uw,u:sc.AR?us-(sc.AR.type==='A'?3*7.2:0)-.3:us-50,v:sc.AR?0:11,go:false,goAt:sc.Y?sc.Ty+2.8:sc.BKS?1e9:G.s+.6}}      // 对面左转车：从它的左转专用道开过来，也做 Zig-Zag，停在和你对称的位置
  // 我们这个方向的直行车（在你右边的两条直行车道）：对面左转车要等它们有空档才能转
  {const L=[],gap=sc.BKS?()=>1.3+Math.random()*1.3:()=>1.5+Math.random()*3.5,w=R.BK&&!sc.BKS&&!sc.Y?[R.BK.goAt-1.5,R.BK.goAt+7]:null;let t=-9;
   while(t<65){t+=gap();if(w&&t>w[0]&&t<w[1])t=w[1];L.push(t)}
