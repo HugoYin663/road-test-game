@@ -136,7 +136,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
   R.SD=L.map(tc=>{const c=car(C[1+Math.random()*8|0]);live.push(c);const v=Math.random()<.12?18.06:16.67;return{c,lane:Math.random()<.5?5.25:8.75,z:SDZ-16.67*tc,v,cv:16.67}});
   if(sc.AR&&(sc.AR.type==='A'||AM))R.SD.forEach(s=>{if(s.z<SDS-1)s.stop=true})}      /* A：本方圆灯是红灯，我们这边直行车也在停车线后等；箭头左转开局大家都是红灯 */      /* A：本方圆灯是红灯，我们这边直行车也在停车线后等 */
  // 对面右转车：在大空档开始时到达，打右转灯，慢下来转进西边道路
- if(sc.RT){const c=car(C[1+Math.random()*8|0]);live.push(c);c.userData.bl.forEach(m=>m.position.x=-m.position.x);const tA=sc.Y?sc.Ty-.5+Math.random()*3:G.s+.4;      /* 黄灯情况：右转车有时刚好赶上黄灯开过去，有时还没到停车线、停下来 */R.RT={c,u:Math.max(0,150-30-16*tA+8),v:16,gone:false,t0:tA-7.5}}      // 大约 tA 时开到停车线附近
+ if(sc.RT){const c=car(C[1+Math.random()*8|0]);live.push(c);c.userData.bl.forEach(m=>m.position.x=-m.position.x);const tA=sc.Y?sc.Ty-5.5-Math.random()*1.5:G.s+(sc.PW?2.2:.6);      /* 右转车在对面直行车、行人刚过完时开到路口：你还得接着让它（以前常常离得很远，不用让） */      /* 黄灯情况：右转车有时刚好赶上黄灯开过去，有时还没到停车线、停下来 */R.RT={c,u:Math.max(0,150-30-16*tA+8),v:16,gone:false,t0:tA-7.5}}      // 大约 tA 时开到停车线附近
  // 行人：西边人行横道（你要转入的那条路），本方绿灯，他们有路权
  if(sc.PW){const n=hard?2:P([1,1,2]);for(let i=0;i<n;i++){const S=Math.random()<.5,x=-16.75+(i?(S?.35:-.35):0),v=1.25+Math.random()*.3,o=ped(PCOL[Math.random()*5|0]);live.push(o);
    const tMeet=(sc.Y?sc.Ty-11:G.s-3.5)+i*1.2+Math.random()*1.5,d0=S?hwX+1.7+2.75:hwX+1.7-2.75,ex=v*tMeet-d0,L=ex>0?Math.min(150,ex+2):0,z0=S?-hwX-1.7:hwX+1.7;      // 大约 tMeet 时走到你的路线（z≈2.75）
@@ -285,6 +285,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  const firstCar=(!R.LC||R.LC.st==='go'&&R.LC.u>PK.S.ce-4)&&!(R.AQ&&R.AQ.some(L=>!L.gone&&L.u>u&&L.u-u<16));
  if((AM||R.arrowL!=null)&&R.arrow==='g'&&v===0&&firstCar){R.awT=(R.awT||0)+dt;if(R.awT>2.5){ev('arrowWait');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.awT=0;      /* 箭头绿灯时停着不走 */
  if(sc.E&&v===0&&R.light==='g'&&u<ce&&!R.crash&&!(R.cmt&&a[0]<-4)){R.dlT=(R.dlT||0)+dt;if(R.dlT>3){ev('delayE');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.dlT=0;      /* 简单：路口没有对面车、行人，停下来超过 3 秒＝延误交通，后车按喇叭 */
+ if(!sc.E&&v===0&&f[1]>SL&&!R.cmt&&R.light==='g'&&!R.crash&&!oppConf()&&!rtGoConf()&&!bikeConf()&&!R.peds.some(pedConf)){R.clrT=(R.clrT||0)+dt;if(R.clrT>6&&(!R.hkT||R.t-R.hkT>8)){R.hkT=R.t;honk()}}else R.clrT=0;      /* 在路口里等：已经安全了还一直不转，后车按喇叭催 */
  if(!sc.E&&v===0&&f[1]<SL&&R.light==='g'&&R.arrow!=='g'&&firstCar){R.neT=(R.neT||0)+dt;if(R.neT>3.5){ev('noEnter');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.neT=0;      // 后车按喇叭催
  // 开始转弯的那一刻：检查对面车、右转车、自行车、行人、有没有观察
  if(m==='go'&&f[0]<-3.4&&v>.05&&R.cmtArm){      // 车头开始伸向对面车道：真正开始转弯的那一刻
