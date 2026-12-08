@@ -139,9 +139,10 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  if(sc.RT){const c=car(C[1+Math.random()*8|0]);live.push(c);c.userData.bl.forEach(m=>m.position.x=-m.position.x);const tA=sc.Y?sc.Ty-.5+Math.random()*3:G.s+.4;      /* 黄灯情况：右转车有时刚好赶上黄灯开过去，有时还没到停车线、停下来 */R.RT={c,u:Math.max(0,150-30-16*tA+8),v:16,gone:false,t0:tA-7.5}}      // 大约 tA 时开到停车线附近
  // 行人：西边人行横道（你要转入的那条路），本方绿灯，他们有路权
  if(sc.PW){const n=hard?2:P([1,1,2]);for(let i=0;i<n;i++){const S=Math.random()<.5,x=-16.75+(i?(S?.35:-.35):0),v=1.25+Math.random()*.3,o=ped(PCOL[Math.random()*5|0]);live.push(o);
-   const tMeet=(sc.Y?sc.Ty-11:G.s-3.5)+i*1.2+Math.random()*1.5,pts=S?[[x,-hwX-1.7],[x,hwX+1.7],[x,150]]:[[x,hwX+1.7],[x,-hwX-1.7],[x,-150]];      // 大约 tMeet 时走到你的路线（z≈2.75）
-   const pp={k:'W',dir:S?1:-1,o,path:path(pts),len:170,sg:[{t:0,v}],off:0},d0=S?hwX+1.7+2.75:hwX+1.7-2.75;pp.off=Math.max(0,d0-v*tMeet);
-   if(d0-v*tMeet<0){pp.sg=[{t:0,v:0},{t:tMeet-d0/v,v}]}R.peds.push(pp)}}
+   const tMeet=(sc.Y?sc.Ty-11:G.s-3.5)+i*1.2+Math.random()*1.5,d0=S?hwX+1.7+2.75:hwX+1.7-2.75,ex=v*tMeet-d0,L=ex>0?Math.min(150,ex+2):0,z0=S?-hwX-1.7:hwX+1.7;      // 大约 tMeet 时走到你的路线（z≈2.75）
+   const pts=(L?[[x-L,z0]]:[]).concat(S?[[x,-hwX-1.7],[x,hwX+1.7],[x,150]]:[[x,hwX+1.7],[x,-hwX-1.7],[x,-150]]);      /* 来得早的行人：不在路口角上站着等，而是从西边那条路的人行道远处慢慢走过来，走到角上接着过马路 */
+   const pp={k:'W',dir:S?1:-1,o,path:path(pts),len:170+L,sg:[{t:0,v}],off:0};pp.off=Math.max(0,d0+L-v*tMeet);
+   if(d0+L-v*tMeet<0){pp.sg=[{t:0,v:0},{t:tMeet-(d0+L)/v,v}]}R.peds.push(pp)}}
  // 箭头页面困难：左后方人行道上的行人，等对面右转车快转完时开始过西边的人行横道（你左转要经过的那条）
  if(sc.PL){const o=ped(PCOL[Math.random()*5|0]);live.push(o);const x=-16.75+(Math.random()-.5)*.5,tA=R.RT?R.RT.t0+7.5:G.s+.4,L=Math.max(12,Math.min(150,1.4*tA)),zs=-hwX-3;      /* 从西边那条路的人行道远处走过来，到路口角上左转走上人行横道 */
   R.peds.push({k:'W',dir:1,o,path:path([[x-L,zs],[x,zs],[x,hwX+1.7],[x,150]]),len:L+200,sg:[{t:0,v:1.4}],off:0,dd:0,wv:1.4,sync:L+3})}

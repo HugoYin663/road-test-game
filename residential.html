@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>小区路段连考 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1206w"></script>
+<title>小区：坡道停车、三点调头、平行停车 · 3D 路考练习</title>
+<script src="lib/mockfx.js?v=1206x"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -69,7 +69,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 </style><style>html.sw #ov .pn{visibility:hidden}</style><script>if(!/[?&]mock=/.test(location.search))document.documentElement.classList.add('sw')</script>
 </head><body>
 <div id="hud"><div id="lt" style="display:none"></div><div><b id="sp">0</b> km/h</div><div id="gear" style="font-size:24px;font-weight:800;color:#f2c12e">D</div><div id="sg" style="display:none;color:#2ee66b;font-size:24px;font-weight:700">⬅</div></div>
-<div id="bn">小区路段连考</div><div id="cf"></div><div id="fl"></div><div id="cgap" style="display:none"></div><div id="split"></div>
+<div id="bn"></div><div id="cf"></div><div id="fl"></div><div id="cgap" style="display:none"></div><div id="split"></div>
 <button id="vb">俯视</button><button id="hm">首页</button><button id="fs">全屏</button>
 <button class="b pos" id="bsigL" data-m="sigL">左转灯<small>Signal</small></button>
 <button class="b pos" id="bsigR" data-m="sigR">右转灯<small>Signal</small></button>
@@ -84,25 +84,25 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <button class="b pos" id="bgas" data-m="gas">油门<small>按住走<br>松开就停</small></button>
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
-<h2>小区路段连考 · 3D</h2>
+<h2>小区：坡道停车、三点调头、平行停车 · 3D</h2>
 <p>像真的 G2 路考一样，在同一条小区街道上一项接一项：<b>坡道停车</b>（上坡或下坡，有路缘）→ 起步离开 → 往前开到平路，<b>三点调头</b> → 系统接手往回开 → 路边停着车，<b>平行停车</b>。中间不停下，考官会提前发指令。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>标准</b><span>路上没有来车</span></button><button class="md" data-diff="hard"><b>困难</b><span>三点调头时有车开过来，平行停车时后面会有自行车过来</span></button></div>
 <details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>每一项的按键和单项练习一样，项目之间按键会换</li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>项目和项目之间的行驶</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1206w"></script>
-<script src="lib/en.js?v=1206w"></script>
-<script src="lib/actors.js?v=1206w"></script>
-<script src="lib/mirgeo.js?v=1206w"></script>
-<script src="lib/cockpit.js?v=1206w"></script>
-<script src="lib/hq.js?v=1206w"></script>
-<script src="lib/ui.js?v=1206w"></script>
-<script src="lib/houses.js?v=1206w"></script>
-<script src="lib/hood.js?v=1206w"></script>
-<script src="lib/lowspeed.js?v=1206w"></script>
-<script src="residential.js?v=1206w"></script>
-<script src="lib/voice.js?v=1206w"></script>
-<script src="lib/mock.js?v=1206w"></script>
-<script src="lib/sit.js?v=1206w"></script>
+<script src="lib/core.js?v=1206x"></script>
+<script src="lib/en.js?v=1206x"></script>
+<script src="lib/actors.js?v=1206x"></script>
+<script src="lib/mirgeo.js?v=1206x"></script>
+<script src="lib/cockpit.js?v=1206x"></script>
+<script src="lib/hq.js?v=1206x"></script>
+<script src="lib/ui.js?v=1206x"></script>
+<script src="lib/houses.js?v=1206x"></script>
+<script src="lib/hood.js?v=1206x"></script>
+<script src="lib/lowspeed.js?v=1206x"></script>
+<script src="residential.js?v=1206x"></script>
+<script src="lib/voice.js?v=1206x"></script>
+<script src="lib/mock.js?v=1206x"></script>
+<script src="lib/sit.js?v=1206x"></script>
 </body></html>
