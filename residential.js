@@ -27,6 +27,7 @@ const RS_TXT=Object.assign({},pre('hp',{
  noShoulderL:["离开前没有做左侧观察","从路边开出来之前，要做左侧观察（中镜、左镜、左盲点）：后面可能有车正要开过来。"],
  farCurb:["停车离路边太远","要停在离路缘（或路边）30 厘米以内（45 厘米内不算错），车身和路边平行。"],
  notPar:["车身没有和路边平行","停车时车身要和路边平行，车头不要歪着。"],
+ noFinish:["坡道停车没有完成","考官让你靠边做坡道停车，你没有按要求停好（调头了、开走了，或者很久都没停好）。这一项算没有完成，考官会让你接着做下一项。"],
  wrongWheels:["车轮方向转错了","上坡有路缘：方向盘往左打（车轮朝外），松刹车后车往后溜，前轮抵住路缘；下坡有路缘、没有路缘：方向盘往右打（车轮朝路边）。"],
  weakWheels:["车轮没有打够","停坡道时方向盘要打到底（或接近打到底），车万一滑动才能被路缘挡住、或者往路边走。"],
  noRest:["车轮没有抵住路缘","有路缘：方向打好以后，让车轻轻溜到车轮抵住路缘，停稳后再挂 P。可以挂 N 点一下松刹车让车溜过去；也可以下坡挂 D 往前溜一点、上坡挂 R 往后倒一点。"],
@@ -61,7 +62,7 @@ const RS_TXT=Object.assign({},pre('hp',{
  noYieldBike:["有自行车过来时没有停车让行","倒车、打方向时车头会摆到车道上。发现后面有自行车过来，要停车让它先过去，再继续。"],
  noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（360° 观察、左镜）。倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P（再熄火、拉手刹）。"]}));
-const RS_SER=[];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway']:p==='tp'?['unsafe']:['notIn','noYieldBike']).forEach(k=>RS_SER.push(p+'_'+k)));
+const RS_SER=[];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway','noFinish']:p==='tp'?['unsafe']:['notIn','noYieldBike']).forEach(k=>RS_SER.push(p+'_'+k)));
 const E=k=>ev(R.task+'_'+k);      // 记错误（带前缀）
 // 这一小项做完：通用的错误（碰路缘、换挡等）也加上这一小项的前缀，下一小项还能再记
 function tagEv(){R.ev.forEach(e=>{if(!/^(hp|tp|pk)_/.test(e.key))e.key=R.task+'_'+e.key})}
@@ -96,6 +97,8 @@ const SCENE={tpObs:R=>R.task==='tp'&&tpCross(R),Y:YF,TXT:RS_TXT,SER:RS_SER,vmax:
  on360Start(R){if(R.task==='pk'&&HARD&&!R.bk&&R.ph>=1&&(R.n360||0)-(R.n360b||0)+1>=R.bkK){bikeSpawn(R,26);R.bk.seen=true}},
  autoV(R,dt){return pkAutoV(R,dt)},
  step(R,dt){if(RVAR==='tppk'&&!R.tpInit){R.tpInit=1;startTP()}
+  if(R.task==='hp'&&R.ph===0&&!R.cruise&&!R.crawl&&!R.over){if(R.hpT0==null){R.hpT0=R.t;R.hpZ0=R.z}const off=Math.cos(R.h)<.5;R.hpOff=off?(R.hpOff||0)+dt:0;
+   if(R.t-R.hpT0>90||R.hpOff>4||Math.abs(R.z-R.hpZ0)>40)hpAbort()}      /* 坡道停车乱开（调头了、开走了、太久没停好）：判“没有完成”，跳到下一项 */
   if(R.tpWait&&R.z>PZB+6){R.tpWait=0;R.insAt=R.t;$('bgas').style.visibility=''}
   if(R.insAt!=null&&R.t>=R.insAt){banner(R.insTxt,'#ffe27a',1);R.insAt=null;R.insT=R.t;if(R.task==='pk')PKARW.visible=true}
   if(R.task==='hp')hpStep(R,dt);else if(R.task==='tp')tpStep(R,dt);else if(R.task==='pk')pkStep(R,dt);
@@ -117,6 +120,7 @@ function hpStep(R,dt){const t=R.t;
  if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.2*dt);const hd=Math.atan2(2.1-R.x,6),e=hd-R.h;
   R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3){if(RVAR==='hill'){tagEv();finish()}else startTP()}}}
 function hpDone(){const wantLeft=HP.k==='upC',ok=wantLeft?R.w<-.05:R.w>.05;if(!ok)E('wrongWheels');else if(Math.abs(R.w)<.6)E('weakWheels');if(!R.rested&&!R.away)E('noRest')}
+function hpAbort(){E('noFinish');R.x=2.1;R.h=0;R.w=0;R.v=0;R.gear='D';R.pb=false;R.hb=false;R.gas=false;R.look=null;banner('考官：这一项没有完成，我们继续（this one is not complete, let’s move on）','#ffe27a',1);startTP()}
 function hpNext(){R.ph=3;gasMode('gas');$('bgas').style.visibility='';mk();banner('考官：好。安全的话，请继续行驶（when safe, drive on）','#ffe27a',1)}
 // 起步开走以后：系统接着往北开（约 35 km/h），2 秒后考官发三点调头的指令；到了平路才开始慢下来
 function resumeCruise(){R.autoGo=false;R.goT=0;R.cruise=true;R.stopReq=false;R.crawl=false;R.slow=0;R.gear='D';R.gas=false;R.wl=R.wr=false;R.hb=false;R.pb=false;R.ph=0;R.revDist=0;R.revNoLook=0;R.lastDir=0;R.c0=0;R.touch={};
