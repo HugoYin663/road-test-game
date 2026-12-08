@@ -65,11 +65,11 @@ const STOPT=cv(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.save();x.translate(128,1
 const BLADE=t=>cv(256,48,(x,w,h)=>{x.fillStyle='#1d6b3a';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#fff';let f=30;x.font='bold '+f+'px Arial';while(x.measureText(t).width>w-14&&f>14){f--;x.font='bold '+f+'px Arial'}x.textAlign='center';x.fillText(t,w/2,34)});      /* 路名太长就缩小字 */
 const blades=(g,top)=>{const a=mesh(new T.PlaneGeometry(1.1,.21),new T.MeshBasicMaterial({map:BLADE('G ONE PLUS RD'),side:T.DoubleSide}),0,top+.42,0);a.rotation.y=Math.PI/2;g.add(a);
  const b=mesh(new T.PlaneGeometry(1.1,.21),new T.MeshBasicMaterial({map:BLADE('ROADTEST READY AVE'),side:T.DoubleSide}),0,top+.18,0);b.rotation.y=Math.PI;g.add(b)};
-if(NOSTOP){const g=$('bgo');if(g)g.innerHTML='转弯<small>Turn</small>'}      /* 没有停牌：车会在路口边自己停住，“转弯”键就是“转弯”键 */
+if(NOSTOP){const g=$('bgo'),s2=$('bstop');if(g)g.innerHTML='转弯<small>Turn</small>';if(s2)s2.innerHTML='取消转弯<small>Cancel</small>'}      /* 没有停牌：车会在路口边自己停住，“转弯”键就是“转弯”键 */
 if(NOSTOP&&!/[?&]mock=1/.test(location.search)){document.title='无停牌左转 · 3D 路考练习';$('bn').textContent='无停牌左转';const pn=document.querySelector('#ov .pn');      /* 单项练习：开始卡片换成“无停牌左转”的说明 */
  pn.querySelector('h2').textContent='无停牌左转 · 3D';pn.querySelector('h2').nextElementSibling.innerHTML='加拿大的住宅小区，双向一条车道、路上不画线。前面是<b>没有停牌</b>的十字路口（四个方向都不停），考官让你在这里<b>左转</b>。对面的直行车不停，你要让它；你要转进去那条路上有人行横道，有行人也要让。';
  const md=pn.querySelectorAll('.md span');md[0].textContent='对面直行车一小团、一个大空档，有时有行人过马路';md[1].textContent='对面车更密、空档更短，更常有行人';
- pn.querySelector('details div').innerHTML='<p>1. 听到“前面路口左转”，打<b>左转灯</b>。系统会提前<b>慢慢减速</b>，到路口前开得很慢（约 10 km/h）。</p><p>2. 你只管<b>停车</b>和<b>转弯</b>（同一个键）：对面有直行车开过来、你要转进去那条路的人行横道上有行人，就按<b>停车</b>等；对面车过去了、空档够、行人走过了，按<b>转弯</b>，系统转过去。</p><p>3. 都不按：车开到路口边会<b>自己停住</b>，等你按<b>转弯</b>才转。对面车还没过去、行人还在人行横道上就按转弯转过去，就是抢了路权（严重错误）。离路口还远时按转弯，车只是接着往前溜，到路口边还是会停住，再按一次才转。</p><p>4. 转之前按<b>左侧观察</b>、<b>右侧观察</b>观察。对面没车、也没有行人还一直停着不走，算犹豫。</p><p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>'}
+ pn.querySelector('details div').innerHTML='<p>1. 听到“前面路口左转”，打<b>左转灯</b>。系统会提前<b>慢慢减速</b>，到路口前开得很慢（约 10 km/h）。</p><p>2. 不用按停车：车开到路口边会<b>自己停住</b>等你。对面车过去了、空档够、你要转进去那条路的人行横道上没有行人了，按<b>转弯</b>，系统转过去。</p><p>3. 按了<b>转弯</b>，键会变成<b>取消转弯</b>：还没到路口就先按了转弯，车到路口边会直接转过去；发现有车来了，按取消转弯，车照样在路口边停住；已经开始转了再按，就在原地停住等，再按转弯接着转。对面车还没过去、行人还在人行横道上就转过去，是抢了路权（严重错误）。</p><p>4. 转之前按<b>左侧观察</b>、<b>右侧观察</b>观察。对面没车、也没有行人还一直停着不走，算犹豫。</p><p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>'}
 if(NOSTOP){{const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.05,.05,3.1,8),M(0x8a9099),0,1.55,.05));blades(g,2.5);place(g,RW+1.0,CW0-1.4,0);scene.add(g)}      /* 没有停牌：你这边路角也有绿色路名牌，路口更明显 */
  signPost(CW0-1.0,-(RW+1.0),Math.PI/2,STOPT,.75,.75,1.55,blades);signPost(-CW0+1.0,RW+1.0,-Math.PI/2,STOPT,.75,.75,1.55)}      // 没有停牌的左转：STOP 在横路上（左右两边）
 else{signPost(RW+1.0,(AW4?SL+.4:CW0)-1.4,0,STOPT,.75,.75,1.55,blades);      // 你这边：右边路角
@@ -284,6 +284,8 @@ function cmd(m){if(!R||R.over||!playing)return;
  if(m==='lookL'||m==='lookR'){R.mirH=false;R.mir0=null;R.look=m==='lookL'?-1:1;R.lookT=R.t;mk();return}
  if(m==='mirC'){R.look=0;R.mir0=R.t;R.mirH=true;mk();return}      // G：看中镜（按住一直看）
  if(R.mode==='turn'){if(NOSTOP&&(m==='stop'||m==='go')){R.tStop=m==='stop';mk()}return}      /* 没有停牌：已经开始转了也可以停下等、再按行驶接着转 */
+ if(NOSTOP&&m==='stop'){R.goReq=false;mk();return}      /* 没有停牌：这个键是“取消转弯”——车照样开到路口边停住等 */
+ if(NOSTOP&&m==='go'&&front()<LIM()-12){R.goReq=true;R.stopReq=false;R.stopT=null;if(R.stopped)R.stopped=false;mk();return}      /* 离路口还远就按了转弯：开到路口边直接转过去（可以再按“取消转弯”） */
  if(m==='stop'){if(!R.stopReq&&!R.stopped&&!R.creep){const fz=front(),tg=NOSTOP?fz+R.v*R.v/(2*3)+.1:SL-.3,dA=tg-fz;      /* 没有停牌：按了就在原地慢慢停住（不是开到路口才停） */      /* 和红灯停车一样：来得及就正好停在人行横道前，来不及就就地急停 */
    if(dA>R.v*R.v/(2*5)+.2){R.stopT=tg;R.stopA=NOSTOP?3:5}else{R.stopT=fz+R.v*R.v/14;R.stopA=7}}
   R.stopReq=true;R.creep=false;mk();return}
@@ -310,7 +312,7 @@ function startTurn(){const t=R.t;if(pedNear())pedEv();
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  if(!R.b0&&t>=.6){R.b0=1;banner(AW4?'考官：前面停牌路口右转':NOSTOP?'考官：前面路口左转（turn left at the next intersection）':'考官：前面停牌路口左转','#ffe27a',1)}
  const fz=front();
- if(NOSTOP&&!window.MOCK&&R.mode!=='turn'){if(!R.h1&&t>4){R.h1=1;banner('打左转灯。系统会慢慢减速，到路口前开得很慢','#ffe27a')}if(!R.h2&&fz>SL-30){R.h2=1;banner('对面有直行车、人行横道上有行人，就按“停车”等；安全了按“转弯”。都不按，车会在路口边停住等你','#ffe27a')}}      /* 单项练习才有文字提示；考试里不提示该怎么做 */
+ if(NOSTOP&&!window.MOCK&&R.mode!=='turn'){if(!R.h1&&t>4){R.h1=1;banner('打左转灯。系统会慢慢减速，到路口前开得很慢','#ffe27a')}if(!R.h2&&fz>SL-30){R.h2=1;banner('不用按停车：车会在路口边停住等你。对面车过去了、行人走过了，按“转弯”；按错了可以按“取消转弯”','#ffe27a')}}      /* 单项练习才有文字提示；考试里不提示该怎么做 */
  if(R.mode!=='turn'){
   // 车速：平常 40；离人行横道 25 米内自己慢到 20 左右（准备停车）；按停车就停；前移时很慢
   let vt=NOSTOP?Math.min(11.1,Math.sqrt(2.8*2.8+2*.6*Math.max(0,LIM()-3-fz))):(fz<SL-25?11.1:5.6);      /* 没有停牌：离路口约 100 米开始均匀减速（约 0.6 m/s²），一直减到路口边才到很慢（约 10 km/h），不在远处慢慢溜 */      /* 没有停牌：指令后系统帮你减到很慢（约 10 km/h），停不停、走不走你来 */
@@ -401,4 +403,4 @@ function bindHome(){document.querySelectorAll('.md').forEach(b=>b.onclick=()=>{D
 bindHome();
 $('hm').onclick=()=>{if(R)R.over=true;playing=false;const o=$('ov');o.innerHTML=HOME;o.style.display='flex';bindHome()};
 
-addEventListener('load',()=>{if(window.SGPAIR)SGPAIR('bstop','bgo',()=>R.mode!=='turn'?(R.stopReq||R.stopped||R.creep):!!R.tStop)});      // 停车／行驶合成一个键
+addEventListener('load',()=>{if(window.SGPAIR)SGPAIR('bstop','bgo',()=>NOSTOP?(R.mode==='turn'?!!R.tStop:!R.goReq):R.mode!=='turn'?(R.stopReq||R.stopped||R.creep):!!R.tStop)});      /* 没有停牌：一上来就是“转弯”，按了以后变成“取消转弯” */      // 停车／行驶合成一个键
