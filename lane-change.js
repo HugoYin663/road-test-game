@@ -55,13 +55,14 @@ function snapLC(){try{const cvs=ren.domElement,W=360,H=240;if(!cvs.width)return 
  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const sw=Math.min(cvs.width,cvs.height*W/H),sh=sw*H/W;c2.getContext('2d').drawImage(cvs,(cvs.width-sw)/2,(cvs.height-sh)/2,sw,sh,0,0,W,H);return c2.toDataURL('image/jpeg',.82)}catch(e){return null}}
 function ev(key){if(R.ev.some(e=>e.key===key))return;const t=TXT[key];R.ev.push({key,title:TT(t[0]),text:t[1],img:snapLC()});flash(TT(t[0]))}
 // ---------- 按钮 ----------
-function cmd(m){if((m==='mir'||m==='sho')&&R)R.hk=m;if(!R||R.over||!playing)return;
+function cmd(m){if((m==='mir'||m==='sho')&&R){R.hk=m;R.hkT=R.t}if(!R||R.over||!playing)return;
  if(m==='sigL'||m==='sigR'){const s=m==='sigL'?'L':'R';setSig(R.sig===s?null:s);return}
  if(m==='obs'){if(R.look||R.q.length)return;doAct('mir');R.q.push('sho');return}      // 侧面观察：中镜＋外后视镜，接着回头看盲点
  if(m==='go'&&R.lc){cancelLC();return}      // 换线中再按一下：取消
+ if(m==='mir'&&R.lc&&R.look){R.look=null;R.q=R.q.filter(x=>x==='go');doAct('mir');return}      // 换线中再按中、侧镜：马上重新看（不排队）
  if(m==='mir'||m==='sho'||m==='go'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='go'&&R.q.includes('go')))R.q.push(m);mk();return}      /* 换线键只记一次：多按也不会变成“取消换线” */doAct(m)}}      // 手快的玩家：前一个动作（看镜子、看盲点）还没做完就按下一个，记下来，做完一个接着做下一个
-function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mir'?'M':'O',t:0,side:R.lc?((m==='mir'&&GSTD()&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?(R.lc.to==='L'?'R':'L'):R.lc.to):other()};      /* G：换线过了一半，再按中、侧镜就看中镜和原来那一侧的镜子 */mk()}
-function nextAct(){const m=R.q.shift();if(m)doAct(m);mk()}
+function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mir'?'M':'O',t:0,side:R.lc?((m==='mir'&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?(R.lc.to==='L'?'R':'L'):R.lc.to):other()};      /* 换线中（G2、G 都一样）：车身过半之前看要去的那一侧，过半以后看原来那一侧 */mk()}
+function nextAct(){while(R.q.length&&!R.look){const m=R.q.shift();doAct(m)}mk()}      /* 排着的动作一个接一个做完（“换线”不是转头动作，做完要接着做下一个，否则后面的键会一直亮着、按什么都没反应） */
 function cmdUp(m){if(R&&(m==='mir'||m==='sho')&&R.hk===m)R.hk=null}
 // 空档够不够：旁边／盲区里有车不行；后车比你快、换过去会逼它刹车不行；前车比你慢、离得太近不行（前车比你快、正在开远就没关系）
 function gapWhy(to){let w=null;R.cars.forEach(c=>{if(c.lane!==to||w)return;const dz=c.z-R.z,dv=c.cv-R.v;
@@ -97,7 +98,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  // 换完线：转向灯要关
  if(!R.lc&&R.sig&&R.lastDone>0&&t-R.lastDone>5&&R.sigT<R.lastDone)ev('sigOn');
  // 看后视镜／回头看盲区
- if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
+ if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;if(R.hk&&R.t-(R.hkT||0)>4)R.hk=null;      /* 按住最多算 4 秒：手机上偶尔收不到松手，不能让头一直定住、后面的动作全卡住 */L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
   if(L.k==='M'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){{const hm=R.hk==='mir'&&L.t>=1.1,ty=sd<0?MLYAW:MRYAW,tp=sd<0?MLPIT:MRPIT;R.yaw+=((hm?(ty+MYAW)/2:ty)-R.yaw)*k9;R.pit+=((hm?(tp+MPIT)/2:tp)-R.pit)*k9}      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */      /* 视线落在外后视镜上，镜子完整地出现在画面偏左（或偏右）一点，不被按钮挡住 */if(L.t>1)R.mT[L.side]=t}
    else if(R.q[0]==='sho'){R.look=null;mk();nextAct()}      /* 侧面观察：看完外后视镜直接转头看盲点，中间不回到前方 */
    else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.7){R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}

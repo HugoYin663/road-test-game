@@ -462,6 +462,7 @@ function krAct(m){if(m==='lc'){if(R.kr&&R.kr.lc)krCancel();else if(R.kr)krStart(
 function krSide(){const K=R.kr,L=K&&K.lc;if(L&&!L.cancel)return (R.u-L.u0)/L.len>=.5?L.from:L.to;return K&&K.lane==='L'?'R':'L'}
 function krGap(laneZ){const a=myPath(R.u);let w=null;wCars().forEach(c=>{if(w||Math.abs(c.z-laneZ)>1.6)return;const al=a[0]-c.x,dv=c.v-R.v;      // al>0：那辆车在你前面
   if(al<5.6&&al>-12)w='B';else if(al<0){const g=-al-4.6;if(g<Math.max(6,.6*c.v)+Math.max(0,dv)**2/4)w='R'}else{const g=al-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='F'}});return w}
+function krNext(){while(R.q.length&&!R.look){const n=R.q.shift();krAct(n)}mk()}      /* 排着的动作一个接一个做完（“换线”不是转头动作，做完要接着做下一个） */
 function krStart(){const K=R.kr;if(K.lc||R.crash||K.right)return;      /* 已经换到右道：不能再换 */const to=K.lane==='L'?'R':'L',t=R.t;
  if(K.sig!==to)ev('lcNoSig');else if(t-K.sigT<2)ev('lcSigShort');
  if(!(R.mT2!=null&&t-R.mT2<10))ev('lcNoMir');if(!(R.oT2[to]!=null&&t-R.oT2[to]<10))ev('lcNoSho');
@@ -478,12 +479,12 @@ function krStep(dt){const K=R.kr,t=R.t,u=R.u;
 function lookStep(dt,t){
  if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35||L.k==='C'&&L.t<.75?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
   if(L.k==='C'){if(R.hk==='mirC'&&L.t>.7)L.t=.7;if(L.t<.75){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9;if(L.t>.3)R.mC=t}      /* G 牌左转前、路口里：只看中镜（按住一直看） */
-   else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.2){R.look=null;R.yaw=0;R.pit=0;mk();const n=R.q.shift();if(n)krAct(n);mk()}}}
+   else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.2){R.look=null;R.yaw=0;R.pit=0;mk();krNext()}}}
   else if(L.k==='M'){if(R.kr&&R.kr.lc&&L.t<.55)L.side=krSide();if(L.t>.3)R.mC=t;if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){{const hm=R.hk==='mir'&&L.t>=1.1,ty=sd<0?MLYAW:MRYAW,tp=sd<0?MLPIT:MRPIT;R.yaw+=((hm?(ty+MYAW)/2:ty)-R.yaw)*k9;R.pit+=((hm?(tp+MPIT)/2:tp)-R.pit)*k9}      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */if(L.t>1)R.mT2=t}
-   else if(R.q[0]==='sho'){R.look=null;mk();const n=R.q.shift();if(n)krAct(n);mk()}      /* 右侧观察：看完右镜直接转头看右盲点，中间不回到前方 */
-   else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.7){R.look=null;R.yaw=0;R.pit=0;mk();const n=R.q.shift();if(n)krAct(n);mk()}}}
+   else if(R.q[0]==='sho'){R.look=null;mk();krNext()}      /* 右侧观察：看完右镜直接转头看右盲点，中间不回到前方 */
+   else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.7){R.look=null;R.yaw=0;R.pit=0;mk();krNext()}}}
   else{if(L.t<.95){R.yaw+=((sd<0?-2.2:2.25)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT2[L.side]=t}
-   else{R.yaw+=(0-R.yaw)*Math.min(1,dt*12);R.pit+=(0-R.pit)*k9;if(L.t>1.3){R.oT2[L.side]=t;R.look=null;R.yaw=0;R.pit=0;mk();const n=R.q.shift();if(n)krAct(n);mk()}}}}}
+   else{R.yaw+=(0-R.yaw)*Math.min(1,dt*12);R.pit+=(0-R.pit)*k9;if(L.t>1.3){R.oT2[L.side]=t;R.look=null;R.yaw=0;R.pit=0;mk();krNext()}}}}}
 // 后车：停在停车线后面等下一次绿灯（简单模式：转完弯后后面没有车）。
 // 困难模式：你转完弯开出约 14 米时，后面路口出来一辆车，在左车道快速追上来，打右转灯换到右车道，从右边超过你——你要等它过去再换
 function folStep(dt,u){if(DIFF==='hard'&&!R.psOn&&u>=ce+6&&!R.crash){const x0=myPath(u)[0]+14,ok=wCars().every(c=>Math.abs(c.x-x0)>14);if(ok){R.psOn=true;const c=car(C[[1,3,5,7][Math.random()*4|0]]);live.push(c);R.fol={car:c,free:true,go:true,x:x0,z:TZR,h:-Math.PI/2,lane:'R',v:19.4}}}      /* 困难：你刚转完，右车道后面一辆车以约 70 km/h 开上来，几秒就从右边超过去——等它过去再换 */
