@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>停车场倒车入位 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1207f"></script>
+<script src="lib/mockfx.js?v=1207g"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -23,7 +23,7 @@ canvas{display:block;position:fixed;inset:0;width:100%!important;height:100%!imp
 .b{width:96px;height:62px;font-size:18px}
 .pos{position:fixed}
 #bsigL,#bsigR{background:#1f78d8}#bmir{background:#d98a1f}#bshL,#bshR{background:#7b5bd6}#bback{background:#5b6b80}
-#bsigL{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#bsigL{left:calc(114px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}#bobL{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #bsigR{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #bmir{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 #bshL{left:calc(114px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px))}
@@ -71,7 +71,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <div id="bn">停车场倒车入位</div><div id="cf"></div><div id="fl"></div><div id="cgap" style="display:none"></div><div id="split"></div>
 <button id="vb">俯视</button><button id="hm">首页</button><button id="fs">全屏</button>
 <button class="b pos" id="bsigL" data-m="sigR">右转灯<small>Signal</small></button>
-<button class="b pos" id="bsigR" data-m="obsR" style="background:#7b5bd6">右侧观察<small>两面镜＋右盲点</small></button>
+<button class="b pos" id="bobL" data-m="obsL" style="background:#7b5bd6">左侧观察<small>左镜＋看左边</small></button><button class="b pos" id="bsigR" data-m="obsR" style="background:#7b5bd6">右侧观察<small>右镜＋看右边</small></button>
 <button class="b pos" id="bmir" data-m="obs360" style="background:#d98a1f;font-size:17px;white-space:nowrap">360°观察<small>四周看一遍</small></button>
 <button class="b pos" id="bshL" data-m="mL" style="background:#3a7d8c">左镜<small>按住看左外后视镜</small></button>
 <button class="b pos" id="bshR" data-m="mR" style="background:#3a7d8c">右镜<small>按住看右外后视镜</small></button>
@@ -89,18 +89,18 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <p class="mu">参考 90 DEGREE PARKING (BACKING IN) 教材的步骤。仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1207f"></script>
-<script src="lib/en.js?v=1207f"></script>
-<script src="lib/actors.js?v=1207f"></script>
-<script src="lib/mirgeo.js?v=1207f"></script>
-<script src="lib/cockpit.js?v=1207f"></script>
-<script src="lib/hq.js?v=1207f"></script>
-<script src="lib/ui.js?v=1207f"></script>
-<script src="lib/houses.js?v=1207f"></script>
-<script src="lib/hood.js?v=1207f"></script>
-<script src="lib/lowspeed.js?v=1207f"></script>
-<script src="stall.js?v=1207f"></script>
-<script src="lib/voice.js?v=1207f"></script>
-<script src="lib/mock.js?v=1207f"></script>
-<script src="lib/sit.js?v=1207f"></script>
+<script src="lib/core.js?v=1207g"></script>
+<script src="lib/en.js?v=1207g"></script>
+<script src="lib/actors.js?v=1207g"></script>
+<script src="lib/mirgeo.js?v=1207g"></script>
+<script src="lib/cockpit.js?v=1207g"></script>
+<script src="lib/hq.js?v=1207g"></script>
+<script src="lib/ui.js?v=1207g"></script>
+<script src="lib/houses.js?v=1207g"></script>
+<script src="lib/hood.js?v=1207g"></script>
+<script src="lib/lowspeed.js?v=1207g"></script>
+<script src="stall.js?v=1207g"></script>
+<script src="lib/voice.js?v=1207g"></script>
+<script src="lib/mock.js?v=1207g"></script>
+<script src="lib/sit.js?v=1207g"></script>
 </body></html>
