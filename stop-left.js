@@ -69,7 +69,7 @@ if(NOSTOP){const g=$('bgo');if(g)g.innerHTML='转弯<small>Turn</small>'}      /
 if(NOSTOP&&!/[?&]mock=1/.test(location.search)){document.title='无停牌左转 · 3D 路考练习';$('bn').textContent='无停牌左转';const pn=document.querySelector('#ov .pn');      /* 单项练习：开始卡片换成“无停牌左转”的说明 */
  pn.querySelector('h2').textContent='无停牌左转 · 3D';pn.querySelector('h2').nextElementSibling.innerHTML='加拿大的住宅小区，双向一条车道、路上不画线。前面是<b>没有停牌</b>的十字路口（四个方向都不停），考官让你在这里<b>左转</b>。对面的直行车不停，你要让它；你要转进去那条路上有人行横道，有行人也要让。';
  const md=pn.querySelectorAll('.md span');md[0].textContent='对面直行车一小团、一个大空档，有时有行人过马路';md[1].textContent='对面车更密、空档更短，更常有行人';
- pn.querySelector('details div').innerHTML='<p>1. 听到“前面路口左转”，打<b>左转灯</b>。系统会提前<b>慢慢减速</b>，到路口前开得很慢（约 10 km/h）。</p><p>2. 你只管<b>停车</b>和<b>转弯</b>（同一个键）：对面有直行车开过来、你要转进去那条路的人行横道上有行人，就按<b>停车</b>等；对面车过去了、空档够、行人走过了，按<b>转弯</b>，系统转过去。</p><p>3. 都不按：车开到路口边会<b>自己停住</b>，等你按<b>转弯</b>才转。对面车还没过去、行人还在人行横道上就按转弯转过去，就是抢了路权（严重错误）。提前按了转弯，到路口边就直接转过去。</p><p>4. 转之前按<b>左侧观察</b>、<b>右侧观察</b>观察。对面没车、也没有行人还一直停着不走，算犹豫。</p><p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>'}
+ pn.querySelector('details div').innerHTML='<p>1. 听到“前面路口左转”，打<b>左转灯</b>。系统会提前<b>慢慢减速</b>，到路口前开得很慢（约 10 km/h）。</p><p>2. 你只管<b>停车</b>和<b>转弯</b>（同一个键）：对面有直行车开过来、你要转进去那条路的人行横道上有行人，就按<b>停车</b>等；对面车过去了、空档够、行人走过了，按<b>转弯</b>，系统转过去。</p><p>3. 都不按：车开到路口边会<b>自己停住</b>，等你按<b>转弯</b>才转。对面车还没过去、行人还在人行横道上就按转弯转过去，就是抢了路权（严重错误）。离路口还远时按转弯，车只是接着往前溜，到路口边还是会停住，再按一次才转。</p><p>4. 转之前按<b>左侧观察</b>、<b>右侧观察</b>观察。对面没车、也没有行人还一直停着不走，算犹豫。</p><p>违规和危险驾驶会当场闪现提示，结束后汇总成卡片。</p>'}
 if(NOSTOP){{const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.05,.05,3.1,8),M(0x8a9099),0,1.55,.05));blades(g,2.5);place(g,RW+1.0,CW0-1.4,0);scene.add(g)}      /* 没有停牌：你这边路角也有绿色路名牌，路口更明显 */
  signPost(CW0-1.0,-(RW+1.0),Math.PI/2,STOPT,.75,.75,1.55,blades);signPost(-CW0+1.0,RW+1.0,-Math.PI/2,STOPT,.75,.75,1.55)}      // 没有停牌的左转：STOP 在横路上（左右两边）
 else{signPost(RW+1.0,(AW4?SL+.4:CW0)-1.4,0,STOPT,.75,.75,1.55,blades);      // 你这边：右边路角
@@ -288,7 +288,7 @@ function cmd(m){if(!R||R.over||!playing)return;
    if(dA>R.v*R.v/(2*5)+.2){R.stopT=tg;R.stopA=NOSTOP?3:5}else{R.stopT=fz+R.v*R.v/14;R.stopA=7}}
   R.stopReq=true;R.creep=false;mk();return}
  if(m==='creep'){if(R.v<.6&&(R.stopped||R.everStop)){if(pedNear())pedEv();R.creep=true;R.stopReq=false;mk()}else if(R.stopReq&&R.v<2.5)R.creepQ=true;else flash('先停车，再前移');return}      /* 正在停：按住前移，车一停稳就开始前移 */      /* 停稳过一次以后：前移、停、再前移都可以（不用等车完全停住；同时按着观察键也行） */
- if(m==='go'){if(NOSTOP&&front()<LIM()-12){R.goReq=true;if(R.stopReq||R.stopped){R.stopReq=false;R.stopped=false;R.stopT=null;mk()}return}startTurn()}}      /* 没有停牌：离路口还远时按行驶＝到路口边直接转过去 */      /* 没有停牌：离路口还远时按行驶只是接着慢慢往前开 */
+ if(m==='go'){if(NOSTOP&&front()<LIM()-12){if(R.stopReq||R.stopped){R.stopReq=false;R.stopped=false;R.stopT=null;mk()}return}startTurn()}}      /* 没有停牌：离路口还远时按“转弯”只是接着慢慢往前开，到路口边还是会停住，再按一次才转 */      /* 没有停牌：离路口还远时按行驶只是接着慢慢往前开 */
 function cmdUp(m){if(!R)return;if(m==='mirC')R.mirH=false;if((m==='lookL'&&R.look<0)||(m==='lookR'&&R.look>0)){R.lookUp=R.t;mk()}if(m==='creep'){R.creepQ=false;if(R.creep){R.creep=false;R.stopReq=true;mk()}}}
 addEventListener('keydown',e=>{if(e.repeat)return;const k={ArrowLeft:'lookL',ArrowRight:'lookR',s:'stop',c:'creep',g:'go',l:'sig'}[e.key];if(k)cmd(k)});
 addEventListener('keyup',e=>{const k={ArrowLeft:'lookL',ArrowRight:'lookR',c:'creep'}[e.key];if(k)cmdUp(k)});
