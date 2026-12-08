@@ -105,14 +105,16 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
    if(R.B&&!R.B.st&&(R.z<ZS(KB)+18&&R.z>ZS(KB)+9||R.z+LW.HL<ZS(KB)-4)&&      /* 只在你还没开到它后面时才开始倒（或者你已经开过去了）：你已经在它车后，就等你过去 */!(R.AC&&!R.AC.gone&&Math.abs(R.AC.z-ZS(KB))<14)&&!(R.P1&&!R.P1.gone&&Math.abs(R.P1.z-ZS(KB))<3&&R.P1.x<XC)){R.B.st=1;R.B.t0=t;R.B.rl.forEach(m=>m.visible=true);R.haz.push(()=>{const B=R.B;if(B.gone)return null;const ds=boxCorners([B.x,B.z,B.h,LW.HL,LW.HW]).map(q=>inPath(q[0],q[1],.1)).filter(d=>d!=null);return ds.length?Math.min(...ds):null})}
    if(R.z<-5&&!R.insR){R.insR=1;banner('考官：前面右转，然后左转上大路（turn right at the end, then left onto the road）','#ffe27a',1);R.insRT=t}
    if(R.insR===1){R.insR=2;const b=$('bsig');b.dataset.m='sigR';b.innerHTML='右转灯<small>Signal</small>'}      /* 车道尽头右转：自己打右转灯、看左右，有车就停下让，没车就慢慢转过去 */
-   if(R.EV.ec&&!R.EC&&R.z<ZA+16)ecSpawn();
+   if(R.EV.ec&&!R.EC&&R.z<-5)ecSpawn();
+   if(R.EC&&R.EC.st==='hold'&&R.z-LW.HL<ZA+8&&R.v>.3)R.EC.st='drive';      /* 困难：快到车道尽头时，左边（商铺那头）开过来一辆车，正好在你要右转时经过：要停下让它 */
    if(!R.endChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.endChk=1;if(R.sig!=='R')ev('noSigR');if(!sawScan(12))ev('noScanEnd')}
    if(R.EC&&!R.ecChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.ecChk=1;const E=R.EC,xs=corners().map(q=>q[0]);if(!E.gone&&E.x+LW.HL>Math.min(...xs)-1&&E.x-LW.HL<Math.max(...xs)+12)ev('noYieldEC')}      /* 你转进通道时，左边开过来的车还没过去、离你又不远 */
-   if(R.EV.pe&&!R.PE&&R.z<-15.5){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-3.5,v:1.3,ph:0,t0:t};R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
+   if(R.EV.pe&&!R.PE&&R.z-LW.HL<ZA+3){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-3.5,v:1.25,ph:0,t0:t};      /* 困难：你在车道尽头让车的时候，出口人行道上有人走过来，等你右转进通道、往出口开时正好横过出口：再让一次 */R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
    if(R.auto.i>=PATH.i2){R.ph=3;if(R.sig==='R')setSig(null);{const b=$('bsig');b.dataset.m='sigL';b.innerHTML='左转灯<small>Signal</small>';mk()}      /* 转完右转灯自己灭；左转上大路已经和右转一起说过了，这里不再弹窗、不再读 */}}
   pedStep(dt);backStep(dt);ecStep(dt);
   // ---------- 往出口、上大路 ----------
   if(R.ph===3){const fx=frontX();
+   if(HARD&&!R.injT&&fx<XR+9){R.injT=1;const q=R.tf.q,add=(L,ta)=>{if(!q[L].some(x=>Math.abs(x-ta)<2)&&!R.tf.cars.some(o=>!o.gone&&o.L===L&&Math.abs((ZC-o.z)*o.dir/VR-(ta-R.t))<2)){q[L].push(ta);q[L].sort((a,b)=>a-b)}};add('N',R.t+4);add('S',R.t+6.5);add('N',R.t+9)}      /* 困难：快到大路边时，左右两边都有直行车过来：要等它们过去再左转 */
    if(!R.sigLchk&&fx<XR+1.5){R.sigLchk=1;if(R.sig!=='L')ev('noSigL2')}      /* 右转完到大路边只有十几米：车头到了大路边上还没打左转灯才算错（留出关右转灯、打左转灯的时间） */
    if(R.v===0&&R.stopReq){const d=fx-XR;if(R.minStop==null||d<R.minStop)R.minStop=d}
    if(fx<XR-.3){R.ph=4;      // 车头进了大路：这时判断
@@ -177,13 +179,13 @@ const ECP=(()=>{const P=[],seg=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[
  const Rr=3.6,cx=NX+Rr,cz=ZL+Rr;seg([XC+40,ZL],[cx,ZL]);const iH=P.length;for(let i=0;i<12;i++){const a=-Math.PI/2-Math.PI/2*i/12;P.push([cx+Rr*Math.cos(a),cz+Rr*Math.sin(a)])}seg([NX,cz],[NX,400]);P.push([NX,400]);
  const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return{P,L,sH:L[iH]-((XR+.3+LW.HL)-cx),s0:(XC+40)-(XC+18)}})();      // s0：从商铺南头附近出现      // sH：车头停在大路边的位置
 function ecAt(s){const{P,L}=ECP;let i=0;while(i<L.length-2&&L[i+1]<s)i++;const f=Math.min(1,Math.max(0,(s-L[i])/(L[i+1]-L[i]||1)));return[P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f,Math.atan2(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1])]}
-function ecSpawn(){const c=car([0xb9bec4,0x3a7d44,0x4a4f57][Math.random()*3|0]);live.push(c);const p=ecAt(ECP.s0);R.EC={c,s:ECP.s0,v:3.2,x:p[0],z:p[1],h:p[2],st:'drive'};
+function ecSpawn(){const c=car([0xb9bec4,0x3a7d44,0x4a4f57][Math.random()*3|0]);live.push(c);const p=ecAt(ECP.s0);R.EC={c,s:10,v:0,x:p[0],z:p[1],h:p[2],st:'hold'};{const q=ecAt(10);R.EC.x=q[0];R.EC.z=q[1];R.EC.h=q[2]}
  R.haz.push(()=>{const E=R.EC;if(!E||E.gone)return null;const ds=boxCorners([E.x,E.z,E.h,LW.HL,LW.HW]).map(q=>inPath(q[0],q[1],.1)).filter(d=>d!=null);return ds.length?Math.min(...ds):null})}
-function ecStep(dt){const E=R.EC;if(!E||E.gone)return;let vt=E.st==='go'?(E.road?VR:6):3.5;
+function ecStep(dt){const E=R.EC;if(!E||E.gone)return;let vt=E.st==='go'?(E.road?VR:6):E.st==='hold'?0:6;
  if(E.st==='drive'){vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,ECP.sH-E.s)));if(E.s>=ECP.sH-.05&&E.v<.1)E.st='wait'}
  if(E.st==='wait'){vt=0;const ok=R.tf.cars.every(o=>{if(o.gone||o.L!=='N')return true;if(o.z-LW.HL>ZA+.5)return true;return((ZB-.5)-(o.z+LW.HL))/o.v>5.5});if(ok)E.st='go'}      /* 近处车道（从左边来的车）有 5.5 秒以上的空档再右转 */
  const cl=npcClear(E.x,E.z,E.h,1,'EC');if(cl<2.5)vt=0;else vt=Math.min(vt,(cl-2.5)*1.2+.1);      // 让行人、让你的车
- E.v=vt<E.v?Math.max(vt,E.v-6*dt):Math.min(vt,E.v+(E.road?2.5:1.5)*dt);E.s+=E.v*dt;const p=ecAt(E.s);E.x=p[0];E.z=p[1];E.h=p[2];if(E.x<XR-.5&&E.h>-.2)E.road=true;
+ E.v=vt<E.v?Math.max(vt,E.v-6*dt):Math.min(vt,E.v+(E.road?2.5:2.2)*dt);E.s+=E.v*dt;const p=ecAt(E.s);E.x=p[0];E.z=p[1];E.h=p[2];if(E.x<XR-.5&&E.h>-.2)E.road=true;
  if(R.ph===2&&R.v>.5){const ds=boxCorners([E.x,E.z,E.h,LW.HL,LW.HW]).map(q=>inPath(q[0],q[1],.1)).filter(d=>d!=null);if(ds.length&&Math.min(...ds)<4)ev('noYieldEC')}      /* 它在你前面横过、离你不到 4 米你还在开（系统要帮你急刹） */
  place(E.c,E.x,E.z,E.h,0);if(E.z>ZC+200){E.c.visible=false;E.gone=1}}
 window.FREEZE_STATIC=1;      // 停车场：不会动的东西合并（转头看时不卡）

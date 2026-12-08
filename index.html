@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1206x"></script>
-<script src="lib/voice.js?v=1206x"></script>
-<script src="lib/sheet.js?v=1206x"></script>
+<script src="lib/mockfx.js?v=1207a"></script>
+<script src="lib/voice.js?v=1207a"></script>
+<script src="lib/sheet.js?v=1207a"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1206x';
+const V='1207a';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==V){let k='';try{k=sessionStorage.getItem('rt_rl')||''}catch(e){}if(k!==v){try{sessionStorage.setItem('rt_rl',v)}catch(e){}location.replace(location.pathname+'?r='+v+location.hash)}}}).catch(()=>{})}catch(e){}      /* 手机（尤其加到主屏幕的）常常还在用旧的首页：发现有新版本就自动重新载入一次 */
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
