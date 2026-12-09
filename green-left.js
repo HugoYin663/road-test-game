@@ -18,7 +18,7 @@ function turnShape(D,TH){const T=TURN,ds=.05,out=[[0,0]];let x=0,z=0,h=0,n=0;con
 function turnPts(x0){let best=null;for(let d=60;d<=82;d+=.5){const TH=d*Math.PI/180,a=turnShape(0,TH);let D=(TZ-TURN.Z0-a[a.length-1][1])/Math.cos(TH);if(D<0)continue;let b=turnShape(D,TH);D+=(TZ-TURN.Z0-b[b.length-1][1])/Math.cos(TH);b=turnShape(D,TH);const e=Math.abs(x0+b[b.length-1][0]-TURN.END);if(!best||e<best.e)best={e,b}}
  return best.b.map(q=>[x0+q[0],TURN.Z0+q[1]])}
 function mkPath(xw,zs){const TR=turnPts(xw),z0=TR[0][1],zW=z0-TURN.W,SP=zs==null?[[XL,SL-2.05],[XL,SL+1.4],[xw,zW-2.2],[xw,zW]]:[[XL,zs],[XL,zs+(zW-zs)*.4],[xw,zW-(zW-zs)*.4],[xw,zW]];      /* zs：已经开进路口后才按 Zig-Zag，从现在的位置斜着挪过去（距离短就挪得少一点） */      // Zig-Zag 做完停在等候点；起步后先直走一小段再转
- const pre=[[XL,-220],...Array.from({length:21},(_,i)=>cub(SP,i/20))],pts=[...pre,...TR,[-900,TZ]],p=path(pts);
+ const zA=zs==null?SL-2.05:zs,zB=zW-1,xA=zs==null?XL:XL,N=Math.max(2,Math.ceil((zW-zA)/.25)),pre=[[XL,-220],...Array.from({length:N+1},(_,i)=>{const z=zA+(zW-zA)*i/N,k=Math.max(0,Math.min(1,(z-zA)/(zB-zA))),S=k*k*k*(k*(k*6-15)+10);return[xA+(xw-xA)*S,z]})],      /* 标准 Zig-Zag：整辆车平移到左边，最后车身摆正、轮子也摆正（S 曲线两头的方向、弯度都是 0），再直走 1 米到等候点 */pts=[...pre,...TR,[-900,TZ]],p=path(pts);
  let L=0,cs=0,ce=0;for(let i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(i===pre.length)cs=L;if(i===pts.length-2)ce=L}
  const at=zz=>{for(let u=0;u<L;u+=.05)if(p(u)[1]>=zz)return u;return L};
  const ZC={};[-1.75,-5.25,-8.75,-11.25].forEach(Ln=>{for(let u=cs;u<L;u+=.05){const q=p(u);if(q[0]<=Ln){ZC[Ln]=q[1];break}}});

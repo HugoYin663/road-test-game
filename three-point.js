@@ -70,14 +70,15 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  const clear=x=>!occ||x+1.25<mn-.3||x-1.25>mx+.3;      // 车宽 1.9，两边各留 0.3 米
  // 可以走的空当：路左边到你的车、你的车到路右边
  let tx=c.lx;if(!clear(c.lx)){const L=[[-HRW+.15,mn-.3],[mx+.3,HRW-.15]].filter(q=>q[1]-q[0]>=2.4).sort((p,q)=>Math.abs((p[0]+p[1])/2-c.lx)-Math.abs((q[0]+q[1])/2-c.lx));
-  if(L.length&&Math.abs(R.v)<.1&&c.wait>1){tx=(L[0][0]+L[0][1])/2}else tx=null}      // 你停着、它等了 1 秒以上、空当够：绕过去
- if(tx!=null)c.x+=Math.max(-1.2*dt,Math.min(1.2*dt,tx-c.x));
- // 前面最近的障碍（在它车身宽度范围里的你的车）
+  if(L.length&&Math.abs(R.v)<.1&&(c.wait>.6||c.det)){tx=(L[0][0]+L[0][1])/2;c.det=1}else{tx=null;c.det=0}}else c.det=0      /* 你停着、空当够：慢慢绕过去；你在动：远远就减速，停在你前面约 10 米等 */
  let gap=99;near.forEach(p=>{if(Math.abs(p[0]-c.x)<1.25){const d=(p[1]-c.z)*c.dir-2.3;if(d>-1)gap=Math.min(gap,d)}});
- let vt=Math.abs(c.x-c.lx)>.3?4:11;if(gap<40)vt=Math.min(vt,Math.sqrt(2*4*Math.max(0,gap-3)));if(gap<3.2)vt=0;
+ const sw=tx!=null&&Math.abs(tx-c.x)>.25;let vt=sw||c.det?3:11;if(!c.det&&gap<70)vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,gap-10)));if(gap<3)vt=0;      /* 看到前面路上有你的车：提前慢慢减速（不冲到跟前才急刹） */
  c.wait=c.v<.3?c.wait+dt:0;
- c.v=c.v>vt?Math.max(vt,c.v-7*dt):Math.min(vt,c.v+2*dt);c.z+=c.dir*c.v*dt;
- const hd=Math.max(-.25,Math.min(.25,(tx==null?0:tx-c.x)*.25))*c.dir;place(R.trc,c.x,c.z,(c.dir>0?0:Math.PI)+hd,0);
+ c.v=c.v>vt?Math.max(vt,c.v-(gap<6?7:2.5)*dt):Math.min(vt,c.v+1.8*dt);
+ // 方向：像真车一样前轮转向，车头慢慢转过去再转回来（转弯半径不小于 6 米），不横着平移
+ c.hl=c.hl||0;{const hd=tx==null?0:Math.max(-.4,Math.min(.4,Math.atan((tx-c.x)/Math.max(5,c.v*1.6)))),r=Math.max(.05,c.v)/6*dt;c.hl+=Math.max(-r,Math.min(r,hd-c.hl))}
+ c.x+=Math.sin(c.hl)*c.v*dt;c.z+=c.dir*Math.cos(c.hl)*c.v*dt;
+ place(R.trc,c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,0);
  // 它开过来（30 米以内、还在开）的时候你在动：没让车
  const ahead=(R.z-c.z)*c.dir;if(R.ph>=1&&R.ph<5&&Math.abs(R.v)>.1&&ahead>-2&&ahead<30&&c.v>2&&!R.autoGo)ev('unsafe');
  if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=t+15+Math.random()*25}}
