@@ -189,10 +189,11 @@ const inBoxP=(x,z)=>Math.abs(x)<RW+.6&&Math.abs(z)<RW+.6;
 function meIn(){const p=me();return bc4([p[0],p[1],p[2],2.3,.95]).some(q=>inBoxP(q[0],q[1]))}
 function aIn(a){const q=a.P(a.u);return bc4([q[0],q[1],q[2],2.3,.95]).some(r=>inBoxP(r[0],r[1]))}
 const cleared=a=>a.st==='gone'||(a.st==='go'&&!aIn(a)&&a.u>a.stopAt+12);
+function halfDone(a){if(a.st!=='go')return false;const q=a.P(a.u),h0=a.P(a.stopAt)[2],dh=Math.abs(normA(q[2]-h0));if(dh>.75)return true;return q[0]*Math.sin(q[2])+q[1]*Math.cos(q[2])>0}      /* 先走的车已经转过一半（转了 40° 以上，或者直行车过了路口中心）：你可以慢慢开始走了 */
 // 轮到谁：先停稳的先走（你也在里面，用你第一次停稳的时间）
 const RANK={Rt:0,L:1,P:2,O:3};      // 同时停下时谁先走：右边来的先走；左转的让直行的
 const bef=(bt,bk,at,ak)=>bt<at-.05||(Math.abs(bt-at)<=.05&&RANK[bk]<RANK[ak]);
-function myTurn(){const tm=R.stop1;if(tm==null)return false;return R.A.every(a=>a.tStop==null||!bef(a.tStop,a.k,tm,'P')||cleared(a))}
+function myTurn(){const tm=R.stop1;if(tm==null)return false;return R.A.every(a=>a.tStop==null||!bef(a.tStop,a.k,tm,'P')||cleared(a)||halfDone(a))}
 function aStep(dt){const t=R.t,p=me();
  R.A.forEach(a=>{if(a.st==='gone')return;let vt=a.v;
   if(a.st==='app'){const dA=a.stopAt-a.u,tA=tPlayer()+a.off;      /* 按你大概什么时候停下来安排：对面左转车比你早约 2 秒停稳；左边的车更早；右边的车比你晚到约 2 秒 */vt=Math.max(2,Math.min(16,dA/Math.max(.6,tA)));vt=Math.min(vt,Math.sqrt(2*3.2*Math.max(0,dA)));
@@ -298,7 +299,7 @@ function lookedLR(){const t0=Math.min(R.stop1!=null?R.stop1-1:R.t,R.t-20);return
 function startTurn(){const t=R.t;if(pedNear())pedEv();
  if(GLT()){const t1=R.stop1!=null?R.stop1:t;if(!(R.mC1!=null&&R.mC1<=t1+.5))ev('gMirA');if(!(R.lookL>-9))ev('gBlindA')}      // G：停车前（接近时）看中镜；转之前看过左侧（左盲点、左边人行道）
  if(AW4){if(!R.everStop)ev('noStop');if(R.sig!=='R')ev('noSig');if(!lookedLR())ev('noLook');
-  if(!myTurn()||R.A.some(a=>a.st==='go'&&aIn(a))){const a=R.A.find(b=>b.st!=='gone'&&!cleared(b));ev('yield4',a?{focus:a.P(a.u),add:'（红圈是那辆比你先停下的车）'}:{})}
+  if(!myTurn()||R.A.some(a=>a.st==='go'&&aIn(a)&&!halfDone(a))){const a=R.A.find(b=>b.st!=='gone'&&!cleared(b));ev('yield4',a?{focus:a.P(a.u),add:'（红圈是那辆比你先停下的车）'}:{})}
   R.turnP=turnPath();R.u=0;R.mode='turn';R.stopReq=false;R.creep=false;mk();banner('右转','');return}
  if(NOSTOP){if(!R.sig)ev('noSig');if(!(R.lookL>t-20||R.lookR>t-20))ev('noLookN');R.chkO=true;      /* 对面来车：等车真的开始转弯（离开直线）时再判断；横路人行横道上有行人时系统会停在人行横道前等，不算错 */
   R.turnP=turnPath();R.u=0;R.mode='turn';R.stopReq=false;R.creep=false;mk();banner('左转','');return}

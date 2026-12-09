@@ -142,7 +142,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.p
    if(!R.sigChk&&s>PATH.L[PATH.i1]-22){R.sigChk=1;if(R.sig!=='R')ev('noSigIn')}
    if(TURNIN&&!R.shChk&&i>=PATH.i1){R.shChk=1;if(!sawSh('R',10))ev('noShRIn');if(TINP&&!(sawSh('XL',12)&&sawSh('XR',12)))ev('gScanIn')}      /* G：过人行横道转进考场之前，要做左右观察 */      /* 开始转弯时：10 秒内回头看过右后方 */
    if(TURNIN)ltYieldChk(dt,s);
-   if(R.EV.pe&&!R.PE&&s>PATH.L[PATH.i1]-28){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-10.5,v:1.3,ph:0};R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
+   if(R.EV.pe&&!R.PE&&(PATH.L[PATH.i1]-28-s)/Math.max(R.v,1)<=22/1.3){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-32.5,v:1.3,ph:0};      /* 行人从人行道远处（南边二三十米外）一路走过来，到出入口时正好横过：不会突然冒出来 */R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
    if(R.EV.ec&&!R.EC&&i>=PATH.i1)ecSpawn();
    if(i>=PATH.i2){if(TURNIN&&!TINP){R.ph=9;R.endT=R.t+2.5;if(R.sig==='R')setSig(null)}else{R.ph=1;if(R.sig==='R')setSig(null);if(TINP)keys(false);banner('考官：前面左转，进车道（turn left into the aisle）','#ffe27a',1)}}}      /* 转完右转灯自己灭 */
   if(R.ph===9&&R.t>R.endT&&!R.over){finish();return}      /* 模拟考试（var=turnin）：右转进了考场就结束，接倒车入位 */
