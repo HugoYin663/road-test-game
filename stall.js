@@ -89,7 +89,7 @@ const SCENE={creepMode:true,g:0,Y:()=>0,TXT:ST_TXT,tpObs:()=>true,      /* 左�
   acStep(R,dt);
   if(!R.cHit){const me=[R.x,R.z,R.h,LW.HL,LW.HW];if(CONES.some(c=>boxPtDist(me,c)<.22)){R.cHit=1;ev('hitCone');crashSnd()}}
   if(R.ph===3&&!R.over){const lo=Math.max(R.pT,R.pbT||0,R.gT||0);if(R.pb&&t-lo>1.5){parkDone();finish()}else if(!R.pb&&t-R.pT>5&&t-lo>1.5){parkDone();ev('noPB');finish()}}      /* 挂 P、拉手刹以后，停 1.5 秒没有别的操作才算做完；挂 P 后 5 秒还没拉手刹，判错再结束 */
-  if(t>240&&!R.over){if(R.ph<3)ev('noP');finish()}},
+  if(t>400&&!R.over){if(R.ph<3)ev("noP");finish()}},
  draw(R){},
  topCam(R){return R.ph>=1?[3.5,2,24]:[R.x+1.5,R.z+4,26]}};
 function parkDone(){const cs=corners(),zs=cs.map(q=>q[1]),xs=cs.map(q=>q[0]),zl=-SWD/2,zr=SWD/2,over=Math.max(zl-Math.min(...zs),Math.max(...zs)-zr),fx=Math.min(...xs),da=normA(R.h+Math.PI/2);

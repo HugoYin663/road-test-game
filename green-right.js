@@ -257,14 +257,14 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   if(R.pastY&&R.xg&&R.t-R.xgT>2&&v<.05){if(R.cs==='5e')ev('goX');else ev('blockX','blockX2');R.xw=(R.xw||0)+dt;if(R.xw>1){finish();return}}   // 横向已经放行、直行车开始走，你走不了了：结束
   {const X=R.peds.filter(p=>p.k==='X');const B=X.filter(p=>p.det);if(R.pastY&&v<.05&&B.length&&B.every(p=>p.passed)){R.xd=(R.xd||0)+dt;if(R.xd>1.5){finish();return}}}   // 被挡的行人绕过你的车之后，结束
   R.wasB=behind()}
- if(R.emg&&!R.pol&&!R.emgE&&R.sT>1.2&&R.yT<0&&!R.fl&&R.peds.every(p=>pedZone(p,R.t+3)===0)){R.pol=makePolice(R.emg);R.emgOn=true}
- if(R.emgE&&!R.pol&&u>=uS-45){R.pol=makePolice('L');R.emgOn=true}      // 没有行人的警车局：你离停车线约 45 米时，警车从左边鸣笛开来——停在停车线后让它      // 你停车等行人时，警车鸣笛开过来
- R.polsOld.forEach(P=>{P.u=Math.min(P.u+21*dt,560)});
+ if(R.emg&&!R.pol&&!R.emgE&&R.sT>1.2&&R.yT<0&&!R.fl&&R.peds.every(p=>pedZone(p,R.t+(R.emg==='O'?12:9))===0)){R.pol=makePolice(R.emg,true);R.emgOn=true}      /* 警车从远处开过来要多花 6～9 秒，所以提前叫它出发 */
+ if(R.emgE&&!R.pol&&u>=uS-95){R.pol=makePolice('L',true);R.emgOn=true}      // 没有行人的警车局：你离停车线约 45 米时，警车从左边鸣笛开来——停在停车线后让它      // 你停车等行人时，警车鸣笛开过来
+ R.polsOld.forEach(P=>{P.u=Math.min(P.u+21*dt,820)});
  if(R.pol&&R.polPassT==null&&polPassed(R.pol)){R.polPassT=R.t}
  if(R.pol){const P=R.pol,pq=P.pp(P.u),a=myPath(u),dx=a[0]-pq[0],dz=a[1]-pq[1],fw=dx*Math.sin(pq[2])+dz*Math.cos(pq[2]),lat=dx*Math.cos(pq[2])-dz*Math.sin(pq[2]);
-  let vt=R.polPassT!=null?21:P.vmax;if(fw>0&&fw<24&&Math.abs(lat)<2.6)vt=Math.min(vt,Math.max(0,(fw-9)*1.6));
+  let vt=R.polPassT!=null?21:polVt(P,P.vmax);if(fw>0&&fw<24&&Math.abs(lat)<2.6)vt=Math.min(vt,Math.max(0,(fw-9)*1.6));
   if(P.chase&&a[0]<18)vt=Math.min(vt,Math.sqrt(2*7*Math.max(0,Math.hypot(dx,dz)-10)));       // 你没让路：警车刹车避让，然后跟在你后面        // 前面有你的车：减速跟在后面
-  P.v=P.v>vt?Math.max(vt,P.v-8*dt):Math.min(vt,P.v+4*dt);P.u=Math.min(P.u+P.v*dt,560);      /* 过了路口加速到 75 开远 */
+  P.v=P.v>vt?Math.max(vt,P.v-8*dt):Math.min(vt,P.v+4*dt);P.u=Math.min(P.u+P.v*dt,820);      /* 过了路口加速到 75 开远 */
   const fz=a[1]+2.35*Math.cos(a[2]);if(!R.polE&&!polPassed(P)&&fz>-9.5&&a[0]<16&&v>.3){R.polE=true;P.chase=true;ev('police')}      // 警车没过去，车头就进了路口
   if(!R.polE&&R.polPassT!=null&&!R.nsc&&fz>-9.5&&a[0]<16){R.nsc=true;if(!(R.lastScan>=R.pol.t0))ev('noScanP')}   // 警车过去后跟着走可以，但车头进路口前要再看一眼左边       // 警车通过路口时你还在开 → 严重错误
   if(P.chase){if(a[0]>16&&!R.po){R.po=true;R.mode=m='stop';R.stopA=3;R.stopT=Math.min(UEND-2,u+v*v/6+.5);mk();flash('警车示意你靠边停车')}
@@ -331,7 +331,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=t
  pedSigTick(ts);
  R.polsOld.forEach(P=>{const q=P.pp(P.u),b=Math.sin(ts/1000*14)>0;place(P.car,q[0],q[1],q[2]);P.car.visible=q[0]<400;P.rd.visible=b;P.bu.visible=!b});
  if(R.pol){const P=R.pol,pq=P.pp(P.u),b=Math.sin(ts/1000*14)>0;place(P.car,pq[0],pq[1],pq[2]);P.car.visible=pq[0]<400;P.rd.visible=b;P.bu.visible=!b;{const tq=P.pp(Math.max(0,P.u-P.gap)),T2=P.tail;place(T2.car,tq[0],tq[1],tq[2]);T2.car.visible=tq[0]<400&&P.u>P.gap;T2.rd.visible=!b;T2.bu.visible=b}
-  if(playing&&!R.over){if(!SIR)sirenOn();if(SIR){const a=myPath(R.u),d=Math.hypot(a[0]-pq[0],a[1]-pq[1]);SIR.o.frequency.value=950+380*Math.sin(ts/1000*2*Math.PI/3.2);SIR.g.gain.value=Math.min(.16,5/(d+25))}}else sirenOff()}
+  if(playing&&!R.over&&(P.sirT!=null||polToX(P)<110)){if(P.sirT==null)P.sirT=ts;if(!SIR)sirenOn();if(SIR){const a=myPath(R.u),d=Math.hypot(a[0]-pq[0],a[1]-pq[1]);SIR.o.frequency.value=950+380*Math.sin(ts/1000*2*Math.PI/3.2);SIR.g.gain.value=Math.min(.16,5/(d+25))*Math.min(1,(ts-P.sirT)/1500)}}else sirenOff()}      /* 远处不鸣笛，离路口约 110 米才开警笛（1.5 秒渐响） */
  if(R.fol){const fq=myPath(R.fol.u);place(R.fol.car,fq[0],fq[1],fq[2])}
  if(R.sig&&playing&&!R.over){const on=Math.sin(ts/1000*9.4)>0;$('sg').style.opacity=on?1:.15;if(on!==loop.sgOn){loop.sgOn=on;tick(on)}}
  const q=myPath(R.u);place(mine,q[0],q[1],q[2]);

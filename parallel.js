@@ -44,7 +44,7 @@ const SCENE={creepMode:true,g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike','n
   if(HARD)bikeStep(R,dt);
   if(R.ph===2)R.segD=(R.segD||0)+Math.abs(R.v)*dt;
   if(R.ph===3&&!R.over){const lo=Math.max(R.pT,R.pbT||0,R.gT||0);if(R.pb&&t-lo>1.5){parkDone();finish()}else if(!R.pb&&t-R.pT>5&&t-lo>1.5){parkDone();ev('noPB');finish()}}      /* 挂 P、拉手刹以后，停 1.5 秒没有别的操作才算做完；挂 P 后 5 秒还没拉手刹，判错再结束 */
-  if(t>200&&!R.over){if(R.ph<3)ev('noP');finish()}},
+  if(t>360&&!R.over){if(R.ph<3)ev("noP");finish()}},
  draw(R){},
  topCam(R){return R.ph>=1?[.5,(PA+PB)/2,26]:[R.x-1.5,R.z+4,26]}};
 function ppFar(){const g=curbGap(1),a=Math.abs(Math.sin(R.h));return !g||Math.max(g.front,g.rear)>1.1||a>.26||R.x<HRW-3}

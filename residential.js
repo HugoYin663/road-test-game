@@ -103,7 +103,7 @@ const SCENE={creepMode:R=>R.task!=='hp',tpObs:R=>R.task==='tp'&&tpCross(R),Y:YF,
   if(R.tpWait&&R.z>PZB+6){R.tpWait=0;R.insAt=R.t;$('bgas').style.visibility=''}
   if(R.insAt!=null&&R.t>=R.insAt){banner(R.insTxt,'#ffe27a',1);R.insAt=null;R.insT=R.t;if(R.task==='pk')PKARW.visible=true}
   if(R.task==='hp')hpStep(R,dt);else if(R.task==='tp')tpStep(R,dt);else if(R.task==='pk')pkStep(R,dt);
-  if(R.t>420&&!R.over)finish()},
+  if(R.t>720&&!R.over)finish()},
  topCam(R){return[R.x-3,R.z+2,22]}};
 Object.defineProperty(SCENE,'g',{get(){return GF(R?R.z:0)}});      // 坡度随位置变（坡道上才有）
 // ---------------- 1. 坡道停车（和“上下坡停车”一样） ----------------

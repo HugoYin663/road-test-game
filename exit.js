@@ -108,6 +108,7 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
    if(R.z<-5&&!R.insR){R.insR=1;banner('考官：前面右转，然后左转上大路（turn right at the end, then left onto the road）','#ffe27a',1);R.insRT=t}
    if(R.insR===1){R.insR=2;const b=$('bsig');b.dataset.m='sigR';b.innerHTML='右转灯<small>Signal</small>'}      /* 车道尽头右转：自己打右转灯、看左右，有车就停下让，没车就慢慢转过去 */
    if(R.EV.ec&&!R.EC&&R.z<-5)ecSpawn();
+   if(R.EV.pe&&!R.PE&&R.z<ZA+25)peSpawn(ZB-13);      /* 困难：你在车道里往南开、离尽头约 25 米时，出口人行道南边有人走过来 */
    if(HARD&&!R.OC&&R.z<-5)ocSpawn();
    if(R.EC&&R.EC.st==='hold'&&R.z-LW.HL<ZA+8&&R.v>.3)R.EC.st='drive';      /* 困难：快到车道尽头时，左边（商铺那头）开过来一辆车，正好在你要右转时经过：要停下让它 */
    if(!R.endChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.endChk=1;if(R.sig!=='R')ev('noSigR');if(!sawScan(12))ev('noScanEnd')}
@@ -116,7 +117,7 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
   pedStep(dt);backStep(dt);ecStep(dt);ocStep(dt);
   // ---------- 往出口、上大路 ----------
   if(R.ph===3){const fx=frontX();
-   if(R.EV.pe&&!R.PE&&fx<-(XC+1.3)+13&&(!R.EC||R.EC.gone||R.EC.x<-(XC+1.3)-4)){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-1.2,v:1.25,ph:0,t0:t};      /* 困难：你让过的那辆车先开过人行道、到大路边等着转弯；这时出口人行道上有人横过出口，正好挡在你前面：要让行人（不是前车替你让） */R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
+   if(R.EV.pe&&!R.PE)peSpawn(ZB-4);      /* 万一还没出来：就在近处出来 */
    if(HARD&&!R.injT&&fx<XR+9){R.injT=1;const q=R.tf.q,add=(L,ta)=>{if(!q[L].some(x=>Math.abs(x-ta)<2)&&!R.tf.cars.some(o=>!o.gone&&o.L===L&&Math.abs((ZC-o.z)*o.dir/VR-(ta-R.t))<2)){q[L].push(ta);q[L].sort((a,b)=>a-b)}};add('N',R.t+4);add('S',R.t+6.5);add('N',R.t+9)}      /* 困难：快到大路边时，左右两边都有直行车过来：要等它们过去再左转 */
    if(!R.sigLchk&&fx<XR+1.5){R.sigLchk=1;if(R.sig!=='L')ev('noSigL2')}      /* 右转完到大路边只有十几米：车头到了大路边上还没打左转灯才算错（留出关右转灯、打左转灯的时间） */
    if(R.v===0&&R.stopReq){const d=fx-XR;if(R.minStop==null||d<R.minStop)R.minStop=d}
@@ -158,11 +159,13 @@ function acStep(dt){const A=R.AC;if(!A||A.gone)return;if(sawScan(1.5)||((R.oT.XL
   if(!A.done&&A.z-LW.HL>Math.max(...zs)+1){A.done=true;if(!R.ev.some(e=>e.key==='noYieldCar')){if(A.seen)banner('看到车道上的车，停下让它先过去：正确','#7ee787');else ev('noSeeCar')}}}
  if(A.z>78){A.c.visible=false;A.gone=1}}      // 开到停车场北头
 // 行人：车道里横过去的（从西边的车中间走出来，走向东边的商铺）；出口人行道上走的
+function peSpawn(z0){const t=R.t;const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:z0,v:1.25,ph:0,t0:t};      /* 困难：你让过的那辆车先开过人行道、到大路边等着转弯；这时出口人行道上有人横过出口，正好挡在你前面：要让行人（不是前车替你让） */R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}      /* 出口人行道上的行人（困难） */
 function pedStep(dt){const P1=R.P1;if(P1&&!P1.gone){if(P1.x<XC+2.9)P1.x+=P1.v*dt;else P1.z+=P1.v*dt;walk(P1,dt);place(P1.o,P1.x,P1.z,P1.x<XC+2.9?Math.PI/2:0,0);      /* 走到商铺门前的人行道：转身沿着商铺往北走（不会在楼前一下子消失） */
   const sh=Math.sin(R.h),ch=Math.cos(R.h),fw=(P1.x-R.x)*sh+(P1.z-R.z)*ch-LW.HL,lt=(P1.x-R.x)*ch-(P1.z-R.z)*sh;      /* 用车的方向算：行人在车头前 2.5 米以内、还在你的车道上或正要走进来（从你右边走过来，走过你车的左边才算过去） */
   if(R.v>.3&&fw>-.3&&fw<2.5&&lt>-(LW.HW+.5)&&lt<LW.HW+1.4)ev('noYieldPed');      /* 开着车离行人不到 2.5 米 */
   if(P1.z>75){P1.o.visible=false;P1.gone=1}}
- const PE=R.PE;if(PE&&!PE.gone){PE.z+=PE.v*dt;walk(PE,dt);place(PE.o,PE.x,PE.z,0,0);
+ const PE=R.PE;if(PE&&!PE.gone){if(!PE.sy){const tz=ZL-LW.HW-.3,dz=tz-PE.z,dp=R.ph<3?Math.max(0,R.z-LW.HL-ZL)+4.6:Math.max(0,frontX()-(PE.x+4));let tc=dp/Math.max(R.v,2);const E=R.EC;if(E&&!E.gone&&E.x>PE.x-3.5&&E.x<frontX()+1)tc=Math.max(tc,(E.x-(PE.x-3.5))/Math.max(E.v,1.5)+.3);PE.v=Math.min(1.8,Math.max(.7,dz/Math.max(tc,.4)));      /* 你离人行道还要开多久（先等前面那辆车过去）：行人按这个调步速 */if(dz<1.5){PE.sy=1;PE.v=1.25}}      /* 行人从南边 14 米外就走过来；按你开过来的快慢调步速（0.8～1.7 米/秒），正好在你到人行道前走到你前面 */
+  PE.z+=PE.v*dt;walk(PE,dt);place(PE.o,PE.x,PE.z,0,0);
   const fx=frontX();if(PE.z>R.z-LW.HW-1.6&&PE.z<R.z+LW.HW+.5&&R.v>.3&&fx<PE.x+2.5&&fx>PE.x-.5&&R.ph>=3)ev('noPedE');      /* 行人在你要走的地方（往北走，走过你车的右边就算过去了） */
   if(PE.z>ZA+90){PE.o.visible=false;PE.gone=1}}}      /* 走远了才拿掉 */
 // 倒车出来的车：车头朝里停着，倒出来（往右打），车头朝北，然后往北开走（走东半边）

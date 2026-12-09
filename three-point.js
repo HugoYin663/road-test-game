@@ -50,7 +50,7 @@ const SCENE={creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['uns
   if(!R.autoGo&&!R.over&&Math.cos(R.h)<-.94&&R.revDist>.5){if(R.v>.1&&R.gear==='D'){R.autoGo=true;R.wl=R.wr=false;SCN.onGo(R);gasMode('go');mk()}else if(!R.goShown&&R.gear==='D'){R.goShown=1;R.gas=false;gasMode('go');banner('车头调过来了：按右下角“行驶”，系统开走','#7ee787')}}
   if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.5*dt);const hd=Math.atan2(-2.1-R.x,-6);let e=hd-R.h;while(e>Math.PI)e-=2*Math.PI;while(e<-Math.PI)e+=2*Math.PI;
    R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3.5){finish();return}}
-  if(t>180)finish()},
+  if(t>300)finish()},
  topCam(R){return R.ph>=1?[-3,(R.z+(R.z0||R.z))/2,28]:[R.x-3,R.z+2,22]}};
 // 路上开过来的车：不会穿过你的车。前面被你的车挡住就停下来等；你停着、旁边空间够（2.4 米以上），它就慢慢从旁边绕过去；空间不够就一直等
 // 来车（只在困难模式）：一半从远处（约 230 米外，雾里慢慢开过来），一半从 30～90 米外某户的车道倒出来再开走——不会突然冒出来
