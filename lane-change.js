@@ -127,7 +127,7 @@ MRL.rt.setSize(512,256);MRR.rt.setSize(512,256);
 // 外后视镜的视野按真实的平面镜来：左镜水平约 16°（里侧刚好看到一点自己的车身），右镜约 24°。
 // 旁边车道的车离你侧后方很近时（车头在你后面约 1～9 米），镜子里看不到它——这就是盲区，只有回头看盲点才看得到；再往前开到你正侧面，从侧窗就能看到
 {const vf=h=>2*Math.atan(Math.tan(h/2*Math.PI/180)/2)*180/Math.PI;MRL.c.fov=vf(16);MRL.dir.set(Math.sin(7*Math.PI/180),-.03,-1).normalize();MRR.c.fov=vf(24);MRR.dir.set(-Math.sin(11*Math.PI/180),-.03,-1).normalize();[MRL,MRR].forEach(m=>m.c.updateProjectionMatrix())}      // 外后视镜画面清楚一些（专门看后视镜时会放大）
-function placeMine(){place(mine,R.x,R.z,R.h);mine.userData.bl.forEach(m=>{m.position.x=R.sig==='R'?-.88:.88})}
+function placeMine(){place(mine,R.x,R.z,R.h);mine.userData.bl.forEach(m=>{m.position.x=(R.sig==='R'?-1:1)*Math.abs(m.position.x)})}
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);const bl=Math.sin(ts/1000*15)>0;
  R.cars.forEach(c=>{if(c.lane&&!c.crash)c.x=LX[c.lane];place(c.c,c.x,c.z,c.spin||0);c.c.visible=Math.abs(c.z-R.z)<420});
  R.opp.forEach(o=>place(o.c,o.x,o.z,Math.PI));

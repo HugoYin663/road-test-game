@@ -291,7 +291,7 @@ function finish(){if(R.over)return;R.over=true;setSig(null);const o=$('ov');let 
 let last=0,fovH=FOVD;
 MRL.rt.setSize(512,256);MRR.rt.setSize(512,256);
 {const vf=h=>2*Math.atan(Math.tan(h/2*Math.PI/180)/2)*180/Math.PI;MRL.c.fov=vf(16);MRL.dir.set(Math.sin(7*Math.PI/180),-.03,-1).normalize();MRR.c.fov=vf(24);MRR.dir.set(-Math.sin(11*Math.PI/180),-.03,-1).normalize();[MRL,MRR].forEach(m=>m.c.updateProjectionMatrix())}
-function placeMine(){const p=me();place(mine,p[0],p[1],p[2],myY());mine.userData.bl.forEach(m=>{m.position.x=R.sig==='R'?-.88:.88})}
+function placeMine(){const p=me();place(mine,p[0],p[1],p[2],myY());mine.userData.bl.forEach(m=>{m.position.x=(R.sig==='R'?-1:1)*Math.abs(m.position.x)})}
 let TOPC=null;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);if(POL&&PCAR){const ph=(ts/1000*3.2)%1,b=ph<.5,on=(ph%.5)<.12||((ph%.5)>.2&&(ph%.5)<.32);PCAR.rd.visible=b;PCAR.bu.visible=!b;PCAR.sr.visible=b&&on;PCAR.sb.visible=!b&&on;const d=Math.max(1,Math.abs(me()[0]-XPOL)),k=Math.min(6,1+d/80);PCAR.sr.scale.set(3.2*k,3.2*k,1);PCAR.sb.scale.set(3.2*k,3.2*k,1)}      /* 红蓝交替、每次快闪两下；离得越远光晕越大，远处也看得清 */      /* 警车闪灯 */const bl=Math.sin(ts/1000*15)>0;const p=me();
  R.cars.forEach(c=>{const q=carPos(c);place(c.c,q[0],q[1],q[2]+(c.spin||0),carY(c));c.c.visible=!c.gone&&Math.hypot(q[0]-p[0],q[1]-p[1])<420;if(c.bk)c.bk.forEach(m=>m.visible=!!c.bOn)});
