@@ -150,10 +150,11 @@ function trSpawn(R){const drv=HOOD.drives.map(d=>({d,zc:(d.z0+d.z1)/2})).filter(
  if(drv.length&&Math.random()<.5){const o=drv[Math.random()*drv.length|0],s=o.d.side,dir=Math.random()<.5?1:-1,x0=s*(HRW+5.5);R.tr={x:x0,lx:dir<0?-2.1:2.1,z:o.zc,dir,v:0,wait:0,out:{t:0,s,x0}}}
  else{const fromAhead=Math.random()<.5;R.tr={x:fromAhead?-2.1:2.1,lx:fromAhead?-2.1:2.1,z:fromAhead?R.z+230:R.z-230,dir:fromAhead?-1:1,v:11,wait:0}}
  R.trc.visible=true}
-function trOut(R,c,dt){const o=c.out,T1=5;o.t+=dt;const k0=Math.min(1,o.t/T1),k=k0*k0*(3-2*k0),h0=o.s>0?Math.PI/2:-Math.PI/2,hf=c.dir>0?0:Math.PI;let dh=hf-h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
+function trOut(R,c,dt){const o=c.out,T1=5;o.t+=dt;if(!o.sg){o.sg=1;const h0=o.s>0?Math.PI/2:-Math.PI/2;carSig(R.trc,-Math.sin(h0)*c.dir>0?'L':'R');c.sgOff=R.t+T1+1.5}      /* 倒出车道：打要去那一侧的灯，开起来以后关掉 */
+const k0=Math.min(1,o.t/T1),k=k0*k0*(3-2*k0),h0=o.s>0?Math.PI/2:-Math.PI/2,hf=c.dir>0?0:Math.PI;let dh=hf-h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
  c.x=o.x0+(c.lx-o.x0)*k;c.z=o.z0==null?(o.z0=c.z):o.z0;c.z=o.z0-c.dir*1.6*Math.sin(k*Math.PI/2);place(R.trc,c.x,c.z,h0+dh*k,typeof YF!=='undefined'?YF(c.z):0);      /* 车头朝房子停着：倒出来，边倒边转，转正后往前开 */
  if(o.t>=T1)delete c.out}
-function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}
+function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(c.sgOff&&t>c.sgOff){c.sgOff=0;carSig(R.trc,null)}
  const cs=corners(),pts=[];for(let i=0;i<4;i++){const a=cs[[0,1,3,2][i]],b=cs[[1,3,2,0][i]];for(let k=0;k<4;k++)pts.push([a[0]+(b[0]-a[0])*k/4,a[1]+(b[1]-a[1])*k/4])}
  const near=pts.filter(p=>{const d=(p[1]-c.z)*c.dir;return d>-6&&d<45});
  const xs=near.map(p=>p[0]),mn=Math.min(...xs),mx=Math.max(...xs),occ=near.length>0;
@@ -166,7 +167,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}
  c.wait=c.v<.3?c.wait+dt:0;c.v=c.v>vt?Math.max(vt,c.v-7*dt):Math.min(vt,c.v+2*dt);c.z+=c.dir*c.v*dt;
  const hd=Math.max(-.25,Math.min(.25,(tx==null?0:tx-c.x)*.25))*c.dir;place(R.trc,c.x,c.z,(c.dir>0?0:Math.PI)+hd,YF(c.z));
  const ahead=(R.z-c.z)*c.dir;if(R.ph>=1&&R.ph<5&&Math.abs(R.v)>.1&&ahead>-2&&ahead<30&&c.v>2&&!R.autoGo)E('unsafe');
- if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;R.trT=t+15+Math.random()*25}}
+ if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=t+15+Math.random()*25}}
 // ---------------- 3. 平行停车（往南开，停在路西边；和“平行停车”一样，用“往南看”的坐标来算） ----------------
 // 本地坐标：lx＝-x、lz＝-z（往南开就像往北开，右边是路缘）
 const PAl=-PZA,PBl=-PZB,LANEW=-(PX-2*LW.HW-1);

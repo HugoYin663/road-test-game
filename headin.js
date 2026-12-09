@@ -185,6 +185,7 @@ function inBox(b,px,pz){const s=Math.sin(b[2]),c=Math.cos(b[2]),dx=px-b[0],dz=pz
 function ecSpawn(){const c=car([0xb9bec4,0x3a7d44,0x4a4f57][Math.random()*3|0]);live.push(c);const s0=(XC+40)-24,p=at(ECP,s0);R.EC={c,s:s0,v:3.4,x:p[0],z:p[1],h:p[2],st:'drive'};
  R.haz.push(()=>{const E=R.EC;return!E||E.gone?null:boxHaz([E.x,E.z,E.h])})}
 function ecStep(dt){const E=R.EC;if(!E||E.gone)return;let vt=E.st==='go'?(E.road?VR:6):3.5;
+ if(!E.sgOff&&E.s>ECP.sH-25)carSig(E.c,'R');if(E.road&&!E.sgOff&&E.z>ZC+12){E.sgOff=1;carSig(E.c,null)}      /* 快到大路边就打右灯，转上大路以后关灯 */
  if(E.st==='drive'){vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,ECP.sH-E.s)));if(E.s>=ECP.sH-.05&&E.v<.1)E.st='wait'}
  if(E.st==='wait'){vt=0;const ok=R.tf.cars.every(o=>{if(o.gone||o.L!=='N')return true;if(o.z-LW.HL>ZA+.5)return true;return((ZB-.5)-(o.z+LW.HL))/o.v>5.5});if(ok)E.st='go'}      /* 近处车道有 5.5 秒以上的空档再右转 */
  const cl=npcClear(E.x,E.z,E.h,'EC');if(cl<2.5)vt=0;else vt=Math.min(vt,(cl-2.5)*1.2+.1);      // 让行人、让你的车
@@ -200,6 +201,7 @@ function acStep(dt){const A=R.AC;if(!A||A.gone)return;const cs=corners(),zs=cs.m
  const p0=at(ACP,A.s),ox=p0[1]>ZE+4?A.off:0;
  const cl=npcClear(p0[0]+ox,p0[1],p0[2],'AC',.2),vt=cl<2.5?0:Math.min(A.z-R.z<16?3:4.2,(cl-2.5)*1.2);A.v=vt<A.v?Math.max(vt,A.v-6*dt):Math.min(vt,A.v+1.5*dt);
  if(A.v<.1&&cl<3&&!A.honk&&R.v>.05&&R.ph<5){A.honk=1;honk()}
+ if(!A.sgOff){if(A.z<ZE+25)carSig(A.c,'R');if(A.x>LANE+8){A.sgOff=1;carSig(A.c,null)}}      /* 右转进停车场：打右灯，转完关灯 */
  A.s+=A.v*dt;const p=at(ACP,A.s);A.x=p[0]+(p[1]>ZE+4?A.off:0);A.z=p[1];A.h=p[2];place(A.c,A.x,A.z,A.h,0);SCN.obst[A.oi]=[A.x,A.z,A.h];
  if(!A.done&&A.z>ZA){const front=A.z-LW.HL,mz=Math.max(...zs),inWay=Math.min(...xs)<A.x+LW.HW+.5;
   if(!A.inW&&inWay&&R.v>.05&&front>Math.min(...zs)-1){A.inW=1;if((front-mz)/Math.max(1,A.v)<3.5)ev('noYieldCar')}      /* 你的车头摆进它的车道的时候，它不到 3.5 秒就到了 */
