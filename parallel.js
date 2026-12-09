@@ -6,6 +6,7 @@ const HOOD=buildHood({g:0,curbR:true,curbL:true,quiet:[[-17,4]]});      // 只�
 const PX=HRW-.35-LW.HW,PA=0,SPACE=8.5,PB=PA-LW.HL*2-SPACE;
 const PARKS=[[PX,PA],[PX,PB]];      // 路边只停两辆：参考车 A 和后面的车 B
 const PK_TXT={
+ notDone:["平行停车没有完成","倒进去以后调整了三次以上，车还是很歪或者离路缘很远，这一项算没有完成。倒进去以后最多调整两次（往前＋往后算一次）。"],
  noSigR:["停车前没有打右转灯","平行停车之前：看后视镜、打右转灯（告诉后面的车你要停车）、看右边盲点。"],
  noMirror:["没有看后视镜","开到参考车旁边停车之前，要先看后视镜，确认后面没有车紧跟着。"],
  noShoulderR:["倒车前没有看右边盲点","平行停车倒进去之前，要回头看右边盲点：右后方可能有自行车、行人。"],
@@ -21,7 +22,7 @@ const PK_TXT={
  noYieldBike:["有自行车过来时没有停车让行","倒车、打方向时车头会摆到车道上。发现后面有自行车过来，要停车让它先过去，再继续。"],
  noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（360° 观察、左镜）。倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P（再熄火、拉手刹）。"]};
-const SCENE={g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车不再要求按住回头看：倒车前做 360° 观察（里面包括看正后面） */
+const SCENE={creepMode:true,g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike','notDone'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车不再要求按住回头看：倒车前做 360° 观察（里面包括看正后面） */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  // 考试模式：从后面 140 米开过来（听到指令后有 10 秒左右看镜子、打灯，系统才开始减速），一开始考官就发指令；离参考车约 14 米时系统已经减到很慢，你点“停车”停在参考车旁边；开过参考车 8 米还没停就算错过
  exam:{laneX:PX-2*LW.HW-1,startZ:PA-140,crawlZ:PA-14,missZ:PA+8,side:'R',insText:'考官：用前面那辆白车做参考，在它后面平行停车'},
@@ -35,7 +36,7 @@ const SCENE={g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike'],vmax:2.0,noSplit
  on360Start(R){if(HARD&&!R.bk&&R.ph>=1&&(R.n360||0)-(R.n360b||0)+1>=R.bkK){bikeSpawn(R,26);R.bk.seen=true}},      // 停到参考车旁边以后，“右侧观察”变成按住看右前方（找 A 柱参考点）
  onSeg(dir,n){if(HARD&&!R.bk&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))bikeSpawn(R,14);      // 困难模式：没做观察就开始动车，自行车马上从后面过来
  if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');      /* 每次开始倒车前 30 秒内做过 360° 观察（看到正后方就算做过） */
-  if(R.ph>=2){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}},      /* 每换一次方向，结算上一段：走了 30 厘米以上才算一次 */
+  if(R.ph>=2){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0;if(R.ph<3&&R.moves>=5&&!R.over&&(R.moves>=7||ppFar())){ev('notDone');finish()}}},      /* 每换一次方向，结算上一段：走了 30 厘米以上才算一次。要开始第 3 次调整时还差得很远（很歪、离路缘很远），或者第 3 次调整完还没停好：算没完成，结束 */
  step(R,dt){const t=R.t;
   // 0：开到参考车旁边停下（第一次停在参考车附近）：检查 M.S.B. 和起始位置
   if(R.ph===0&&R.v===0&&R.z>PA-6&&R.z<PA+4){R.ph=1;R.n360b=R.n360||0;R.bkK=1;      /* 停下以后第一次 360° 观察时自行车就出现（原来随机第 1 或第 2 次，第 2 次才出现太突然） */obsLbl(1);if(!EXAM)msb('R',{sh:'noShoulderR'});      /* 考试模式里减速前已经检查过镜子和转向灯 */const gap=(PX-LW.HW)-(R.x+LW.HW),al=(R.z-LW.HL)-(PA-LW.HL);banner('挂 R，做 360° 观察，慢慢倒进车位（倒车时一直观察）','#ffe27a')}
@@ -46,6 +47,7 @@ const SCENE={g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike'],vmax:2.0,noSplit
   if(t>200&&!R.over){if(R.ph<3)ev('noP');finish()}},
  draw(R){},
  topCam(R){return R.ph>=1?[.5,(PA+PB)/2,26]:[R.x-1.5,R.z+4,26]}};
+function ppFar(){const g=curbGap(1),a=Math.abs(Math.sin(R.h));return !g||Math.max(g.front,g.rear)>1.1||a>.26||R.x<HRW-3}
 function parkDone(){const g=curbGap(1),fA=(PA-LW.HL)-(R.z+LW.HL),rB=(R.z-LW.HL)-(PB+LW.HL),inS=R.x>HRW-2.2&&fA>-.2&&rB>-.2;
  if(!inS)ev('notIn');
  else{const gt='（右轮离路缘 前 '+Math.round(g.front*100)+' 厘米、后 '+Math.round(g.rear*100)+' 厘米）';      // 宽容度：前后都在 40 厘米内、前后相差不到 25 厘米都不算错

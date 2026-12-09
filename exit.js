@@ -109,11 +109,11 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
    if(R.EC&&R.EC.st==='hold'&&R.z-LW.HL<ZA+8&&R.v>.3)R.EC.st='drive';      /* 困难：快到车道尽头时，左边（商铺那头）开过来一辆车，正好在你要右转时经过：要停下让它 */
    if(!R.endChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.endChk=1;if(R.sig!=='R')ev('noSigR');if(!sawScan(12))ev('noScanEnd')}
    if(R.EC&&!R.ecChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.ecChk=1;const E=R.EC,xs=corners().map(q=>q[0]);if(!E.gone&&E.x+LW.HL>Math.min(...xs)-1&&E.x-LW.HL<Math.max(...xs)+12)ev('noYieldEC')}      /* 你转进通道时，左边开过来的车还没过去、离你又不远 */
-   if(R.EV.pe&&!R.PE&&R.z-LW.HL<ZA+3){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-3.5,v:1.25,ph:0,t0:t};      /* 困难：你在车道尽头让车的时候，出口人行道上有人走过来，等你右转进通道、往出口开时正好横过出口：再让一次 */R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
    if(R.auto.i>=PATH.i2){R.ph=3;if(R.sig==='R')setSig(null);{const b=$('bsig');b.dataset.m='sigL';b.innerHTML='左转灯<small>Signal</small>';mk()}      /* 转完右转灯自己灭；左转上大路已经和右转一起说过了，这里不再弹窗、不再读 */}}
   pedStep(dt);backStep(dt);ecStep(dt);
   // ---------- 往出口、上大路 ----------
   if(R.ph===3){const fx=frontX();
+   if(R.EV.pe&&!R.PE&&fx<-(XC+1.3)+13&&(!R.EC||R.EC.gone||R.EC.x<-(XC+1.3)-4)){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-1.2,v:1.25,ph:0,t0:t};      /* 困难：你让过的那辆车先开过人行道、到大路边等着转弯；这时出口人行道上有人横过出口，正好挡在你前面：要让行人（不是前车替你让） */R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
    if(HARD&&!R.injT&&fx<XR+9){R.injT=1;const q=R.tf.q,add=(L,ta)=>{if(!q[L].some(x=>Math.abs(x-ta)<2)&&!R.tf.cars.some(o=>!o.gone&&o.L===L&&Math.abs((ZC-o.z)*o.dir/VR-(ta-R.t))<2)){q[L].push(ta);q[L].sort((a,b)=>a-b)}};add('N',R.t+4);add('S',R.t+6.5);add('N',R.t+9)}      /* 困难：快到大路边时，左右两边都有直行车过来：要等它们过去再左转 */
    if(!R.sigLchk&&fx<XR+1.5){R.sigLchk=1;if(R.sig!=='L')ev('noSigL2')}      /* 右转完到大路边只有十几米：车头到了大路边上还没打左转灯才算错（留出关右转灯、打左转灯的时间） */
    if(R.v===0&&R.stopReq){const d=fx-XR;if(R.minStop==null||d<R.minStop)R.minStop=d}

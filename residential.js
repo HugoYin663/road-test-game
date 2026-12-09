@@ -27,6 +27,7 @@ const RS_TXT=Object.assign({},pre('hp',{
  noShoulderL:["离开前没有做左侧观察","从路边开出来之前，要做左侧观察（中镜、左镜、左盲点）：后面可能有车正要开过来。"],
  farCurb:["停车离路边太远","要停在离路缘（或路边）30 厘米以内（45 厘米内不算错），车身和路边平行。"],
  notPar:["车身没有和路边平行","停车时车身要和路边平行，车头不要歪着。"],
+ notDone:["平行停车没有完成","倒进去以后调整了三次以上，车还是很歪或者离路缘很远，这一项算没有完成。倒进去以后最多调整两次（往前＋往后算一次）。"],
  noFinish:["坡道停车没有完成","考官让你靠边做坡道停车，你没有按要求停好（调头了、开走了，或者很久都没停好）。这一项算没有完成，考官会让你接着做下一项。"],
  wrongWheels:["车轮方向转错了","上坡有路缘：方向盘往左打（车轮朝外），松刹车后车往后溜，前轮抵住路缘；下坡有路缘、没有路缘：方向盘往右打（车轮朝路边）。"],
  weakWheels:["车轮没有打够","停坡道时方向盘要打到底（或接近打到底），车万一滑动才能被路缘挡住、或者往路边走。"],
@@ -62,7 +63,7 @@ const RS_TXT=Object.assign({},pre('hp',{
  noYieldBike:["有自行车过来时没有停车让行","倒车、打方向时车头会摆到车道上。发现后面有自行车过来，要停车让它先过去，再继续。"],
  noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（360° 观察、左镜）。倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P（再熄火、拉手刹）。"]}));
-const RS_SER=[];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway','noFinish']:p==='tp'?['unsafe']:['notIn','noYieldBike']).forEach(k=>RS_SER.push(p+'_'+k)));
+const RS_SER=[];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway','noFinish']:p==='tp'?['unsafe']:['notIn','noYieldBike','notDone']).forEach(k=>RS_SER.push(p+'_'+k)));
 const E=k=>ev(R.task+'_'+k);      // 记错误（带前缀）
 // 这一小项做完：通用的错误（碰路缘、换挡等）也加上这一小项的前缀，下一小项还能再记
 function tagEv(){R.ev.forEach(e=>{if(!/^(hp|tp|pk)_/.test(e.key))e.key=R.task+'_'+e.key})}
@@ -79,7 +80,7 @@ function setBtns(t){const B=BTN[t];if(!BG1){BG1={};['bsigL','bsigR'].forEach(id=
  mk()}
 const EX_TPD={laneX:2.1,startZ:PZA-40,missZ:999,noMiss:true,side:'R',noAutoSlow:true,vcr:32/3.6,insText:''};      // tppk：从路口转进来，直接开过来
 const EX_HP={laneX:2.1,startZ:-170,missZ:-30,noMiss:true,side:'R',noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:HP_INSTXT};
-const SCENE={tpObs:R=>R.task==='tp'&&tpCross(R),Y:YF,TXT:RS_TXT,SER:RS_SER,vmax:2.2,noSplit:true,alwaysExam:true,keepIns:true,noBackCheck:true,
+const SCENE={creepMode:R=>R.task!=='hp',tpObs:R=>R.task==='tp'&&tpCross(R),Y:YF,TXT:RS_TXT,SER:RS_SER,vmax:2.2,noSplit:true,alwaysExam:true,keepIns:true,noBackCheck:true,
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  obst:[[-PX,PZA,Math.PI],[-PX,PZB,Math.PI]],
  exam:EX_HP,stpLabel:'刹车<small>点一下<br>减速靠边</small>',
@@ -178,10 +179,11 @@ function pkAutoV(R,dt){const VC=35/3.6,d=R.z-(PZA+14),vt=Math.min(VC,Math.sqrt(1
 function pkGear(g){R.gT=R.t;if(R.ph===2&&g==='P'){R.ph=3;R.pT=R.t}else if(R.ph===3&&g!=='P')R.ph=2}
 function pkSeg(dir,n){if(HARD&&!R.bk&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))bikeSpawn(R,14);
  if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>15))E('no360');
- if(R.ph>=2){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}}
+ if(R.ph>=2){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0;if(R.ph<3&&R.moves>=5&&!R.over&&(R.moves>=7||pkFar())){E('notDone');tagEv();finish()}}}      /* 要开始第 3 次调整时还差得很远，或者第 3 次调整完还没停好：算没完成，结束 */
+function pkFar(){const g=pkGap(),a=Math.abs(Math.sin(R.h));return Math.max(g.front,g.rear)>1.1||a>.26||-R.x<HRW-3}
 function pkStep(R,dt){const t=R.t;
  // 系统沿车道往南开；你点“停车”停在参考车旁边，然后自己倒车
- if(R.auto&&R.stopReq&&R.v===0){R.auto=null;R.w=0;cruiseUI(false);R.gas=false;mk();tip('停住了，现在自己开：按住油门慢慢走，用 ⟲ ⟳ 打方向，P R D 换挡')}
+ if(R.auto&&R.stopReq&&R.v===0){R.auto=null;R.w=0;cruiseUI(false);R.gas=false;mk();tip('停住了，现在自己开：点“缓慢移动”慢慢走（再点一下停），车动起来再用 ⟲ ⟳ 打方向，P R D 换挡')}
  if(R.auto&&R.ph===0&&R.z<PZA-8){ev('missed');finish();return}
  if(R.ph===0&&!R.auto&&R.v===0&&R.z>PZA-4&&R.z<PZA+6){R.ph=1;R.n360b=R.n360||0;R.bkK=1;obsLbl(1);tip('挂 R，做 360° 观察，慢慢倒进车位（倒车时一直观察）')}
  if(R.ph===1&&R.v<-.05){R.ph=2;R.moves=0;R.segD=0}

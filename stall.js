@@ -66,7 +66,7 @@ for(let k=-22;k<=22;k++)[1,-1].forEach(s=>{
  CONES.forEach(([x,z])=>{const g=new T.Group();g.add(mesh(new T.BoxGeometry(.5,.05,.5),BK,0,.025,0));
   [[0,.2,RD],[.2,.32,WT],[.32,.46,RD],[.46,.56,WT],[.56,.72,RD]].forEach(([y0,y1,m])=>{const r=y=>.2-.17*y/.72;g.add(mesh(new T.CylinderGeometry(r(y1),r(y0),y1-y0,12),m,0,.05+(y0+y1)/2,0))});
   g.userData.st=1;place(g,x,z,0,0);scene.add(g)})}
-const SCENE={g:0,Y:()=>0,TXT:ST_TXT,tpObs:()=>true,      /* 左侧、右侧观察主要看道路两边（和三点调头一样）：侧镜＋转头看那一边 */SER:['notIn','frontIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,      // 倒车时只有右镜往下翻，左镜保持原位（地平线在中间）
+const SCENE={creepMode:true,g:0,Y:()=>0,TXT:ST_TXT,tpObs:()=>true,      /* 左侧、右侧观察主要看道路两边（和三点调头一样）：侧镜＋转头看那一边 */SER:['notIn','frontIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,      // 倒车时只有右镜往下翻，左镜保持原位（地平线在中间）
  curbs:[{side:1,x:XC},{side:-1,x:-XC}],
  // 考试模式：在停车场的车道里约 15 km/h 开过来，一开始考官就发指令；开过空车位时系统减到很慢，你在合适的地方点“停车”
  exam:{laneX:LX,startZ:-32,crawlZ:-13,crawlV:1.2,missZ:11,side:'R',vcr:15/3.6,insText:'考官：右边那个空车位（上方有蓝色箭头），倒车停进去（back into the parking spot on your right）'},

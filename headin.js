@@ -105,7 +105,7 @@ function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'
  sh('blr',TURNIN&&(!TINP||!R||R.ph===0)&&!manual);      /* 右转回考场：过人行横道前做左右观察 */
  if(TURNIN&&(!TINP||R.ph===0)){sh('bsigL',0);sh('bshL',0);sh('bshR',0);sh('bshRR',!manual)}else{sh('bshRR',0);if(TINP){sh('bsigL',1);sh('bshL',1);sh('bshR',1)}}}      /* G：进了考场以后换回停车用的按键 */      /* 右转回考场：只要右转灯和“右后观察”（不用左右镜） */
 // ---------------- 场景 ----------------
-const SCENE={g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.ph>=1)||/^(crash|noYield|yieldLT)/.test(k),      /* G 模拟考试：回到考场以后头进车位不考停车，只算撞车、抢路权 */Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
+const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.ph>=1)||/^(crash|noYield|yieldLT)/.test(k),      /* G 模拟考试：回到考场以后头进车位不考停车，只算撞车、抢路权 */Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
  curbs:[{side:1,x:XC,z0:ZA,z1:200},{side:-1,x:-XC,z0:ZA,z1:200}],
  goLabel:'行驶<small>系统继续<br>开</small>',stpLabel:'停车<small>点一下<br>就停住</small>',
  okText:'进停车场前打了右转灯、让了行人；左转进车道前打了灯、让了对面的车；找车位前看镜、打灯，看了左边盲点，一次开进车位正中间，车身摆正、和两边的车对齐，挂 P、拉手刹，做得很好。',
@@ -117,7 +117,7 @@ const SCENE={g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.ph>=1)||/^(crash
   Object.assign(R,{EV:ev0,haz:[],tf:{q:trafPlan(HARD),cars:[]},AC:null,EC:null,PE:null,moves:0,segD:0});
   if(park){Object.assign(R,{x:LXA,z:ZT-9,h:0,gear:'D',ph:3,auto:null,cruise:false});keys(true);
    banner('考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1);
-   tip('打左转灯，按住油门往前开到合适的位置停住；转头看左边，方向盘往左打到底，慢慢开进去')}
+   tip('打左转灯，点“缓慢移动”往前开到合适的位置，再点一下停住；转头看左边，方向盘往左打到底，慢慢开进去')}
   else{const p=PATH.P[0];Object.assign(R,{x:p[0],z:p[1]+LW.TX,h:0,v:30/3.6,gear:'D',ph:0,auto:{pts:PATH.P,i:0},stopReq:false});keys(false);
    banner(TURNIN?'考官：前面右转，回考场（turn right into the test centre）':'考官：前面右转，进停车场（turn right into the plaza）','#ffe27a',1);if(TURNIN&&!TINP)ltSpawn()}},
  onGear(g){R.gT=R.t;if(R.ph===4&&g==='P'){R.ph=5;R.pT=R.t}else if(R.ph===5&&g!=='P')R.ph=4},      /* 挂 P 又马上换回 R/D：当作误操作，继续 */
@@ -131,7 +131,7 @@ const SCENE={g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.ph>=1)||/^(crash
   return v},
  onAutoBtn(R,m){},
  onHandover(R){R.ph=3;keys(true);if(R.EV.ac&&!R.AC)acSpawn(40);      /* 停下准备停车时，车道远处对面有车开过来 */
-  tip('转头看左边（按住“左侧观察”），方向盘往左打到底，按住油门慢慢开进车位；和车位线平行时回正')},
+  tip('转头看左边（按住“左侧观察”），点“缓慢移动”，车动起来后方向盘往左打到底，慢慢开进车位；和车位线平行时回正')},
  on360Start(R){},
  onSeg(dir,n){if(dir<0&&R.ph>=3&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
   if(R.ph>=4){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}},
