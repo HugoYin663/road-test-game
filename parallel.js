@@ -22,7 +22,7 @@ const PK_TXT={
  noYieldBike:["有自行车过来时没有停车让行","倒车、打方向时车头会摆到车道上。发现后面有自行车过来，要停车让它先过去，再继续。"],
  noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（360° 观察、左镜）。倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P（再熄火、拉手刹）。"]};
-const SCENE={creepMode:true,g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike','notDone'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车不再要求按住回头看：倒车前做 360° 观察（里面包括看正后面） */
+const SCENE={dyn:()=>tpDyn(R),creepMode:true,g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike','notDone'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车不再要求按住回头看：倒车前做 360° 观察（里面包括看正后面） */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  // 考试模式：从后面 140 米开过来（听到指令后有 10 秒左右看镜子、打灯，系统才开始减速），一开始考官就发指令；离参考车约 14 米时系统已经减到很慢，你点“停车”停在参考车旁边；开过参考车 8 米还没停就算错过
  exam:{laneX:PX-2*LW.HW-1,startZ:PA-140,crawlZ:PA-14,missZ:PA+8,side:'R',insText:'考官：用前面那辆白车做参考，在它后面平行停车'},
@@ -72,6 +72,6 @@ function bikeStep(R,dt){const B=R.bk;if(!B)return;
  if(!B.done&&B.z>zMin-12&&B.z<zMax+1){B.phase=1;if(Math.abs(R.v)>.1)ev('noYieldBike')}
  if(!B.done&&B.phase===1&&B.z>zMax+1){B.done=true;const seen=B.seen||Math.max(R.oT.A||-9,R.mT||-9,R.oT.L||-9)>B.t0+.5;
   if(!R.ev.some(e=>e.key==='noYieldBike')){if(seen)banner('看到自行车，停车让它先过去：正确','#7ee787');else ev('noSeeBike')}}
- if(!B.hit&&obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[B.x,B.z,0,.9,.35])){B.hit=1;ev('crash');crashSnd();B.done=true}
+ if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[B.x,B.z,0,.9,.35])){B.z-=B.v*dt;B.v=0;if(!B.hit){B.hit=1;ev('crash');crashSnd();B.done=true}}      /* 撞上了：自行车停住，不穿过你的车 */
  if(B.z>R.z+150){B.c.visible=false;R.bk.gone=1}}      // 一直骑远，走远了才消失
 LS.start(SCENE);

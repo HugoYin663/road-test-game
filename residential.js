@@ -46,6 +46,7 @@ const RS_TXT=Object.assign({},pre('hp',{
  noSigL3:["最后往前开之前没有打左转灯","最后一步往前开之前，看后视镜、打左转灯、看盲点，再开走。"],
  touchCurb:["车轮碰到了路缘","往前、倒车都要在碰到路缘之前停住。"],
  tooMany:["超过三步才调过来","三点调头要在三步（前、后、前）内完成。每一步方向盘要打得够快、够多，到路中间开始回方向盘，停在路缘前。"],
+ tpBike:["有自行车过来时没有停车让行","最后一步往前开之前车横在路上，主路上骑过来的自行车有先行权。看到自行车要停住，让它从旁边先过去，再往前开。"],
  unsafe:["有车开过来还在调头","调头之前和调头过程中要一直观察两边：有车开过来，要停下来让它先过。"],
  wrongLane:["调头后没有开在正确的车道","调过头以后要开在新方向的右边车道（原来的对面车道）。"]}),pre('pk',{
  noSigR:["停车前没有打右转灯","平行停车之前：看后视镜、打右转灯（告诉后面的车你要停车）、看右边盲点。"],
@@ -63,7 +64,7 @@ const RS_TXT=Object.assign({},pre('hp',{
  noYieldBike:["有自行车过来时没有停车让行","倒车、打方向时车头会摆到车道上。发现后面有自行车过来，要停车让它先过去，再继续。"],
  noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（360° 观察、左镜）。倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P（再熄火、拉手刹）。"]}));
-const RS_SER=[];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway','noFinish']:p==='tp'?['unsafe']:['notIn','noYieldBike','notDone']).forEach(k=>RS_SER.push(p+'_'+k)));
+const RS_SER=[];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway','noFinish']:p==='tp'?['unsafe','tpBike']:['notIn','noYieldBike','notDone']).forEach(k=>RS_SER.push(p+'_'+k)));
 const E=k=>ev(R.task+'_'+k);      // 记错误（带前缀）
 // 这一小项做完：通用的错误（碰路缘、换挡等）也加上这一小项的前缀，下一小项还能再记
 function tagEv(){R.ev.forEach(e=>{if(!/^(hp|tp|pk)_/.test(e.key))e.key=R.task+'_'+e.key})}
@@ -80,7 +81,7 @@ function setBtns(t){const B=BTN[t];if(!BG1){BG1={};['bsigL','bsigR'].forEach(id=
  mk()}
 const EX_TPD={laneX:2.1,startZ:PZA-40,missZ:999,noMiss:true,side:'R',noAutoSlow:true,vcr:32/3.6,insText:''};      // tppk：从路口转进来，直接开过来
 const EX_HP={laneX:2.1,startZ:-170,missZ:-30,noMiss:true,side:'R',noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:HP_INSTXT};
-const SCENE={creepMode:R=>R.task!=='hp',tpObs:R=>R.task==='tp'&&tpCross(R),Y:YF,TXT:RS_TXT,SER:RS_SER,vmax:2.2,noSplit:true,alwaysExam:true,keepIns:true,noBackCheck:true,
+const SCENE={creepMode:R=>R.task!=='hp',tpObs:R=>R.task==='tp'&&tpCross(R),Y:YF,TXT:RS_TXT,SER:RS_SER,vmax:2.2,noSplit:true,alwaysExam:true,keepIns:true,noBackCheck:true,dyn:()=>tpDyn(R),
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  obst:[[-PX,PZA,Math.PI],[-PX,PZB,Math.PI]],
  exam:EX_HP,stpLabel:'刹车<small>点一下<br>减速靠边</small>',
@@ -139,7 +140,8 @@ function tpStep(R,dt){const t=R.t;
  if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;tip('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始')}}
  // 往前、方向盘往左打：这时才算开始调头。停的位置（挡没挡车道口、离路缘多远）也在这时候判——停下后还可以往前后调整
  if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)E('farCurb')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});tip('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前')}
- if(!R.tr&&t>R.trT&&R.ph<5)trSpawn(R);
+ if(!R.tr&&t>R.trT&&R.ph<3)trSpawn(R);
+ if(HARD)tpBike(R,dt,()=>E('tpBike'),R.tr);
  if(R.tr)trafficStep(R,dt);
  if(!R.autoGo&&!R.cruise&&Math.cos(R.h)<-.94&&R.revDist>.5){if(R.v>.1&&R.gear==='D'){R.autoGo=true;R.wl=R.wr=false;SCN.onGo(R);gasMode('go');mk()}else if(!R.goShown&&R.gear==='D'){R.goShown=1;R.gas=false;gasMode('go');tip('车头调过来了：按右下角“行驶”，系统开走')}}
  if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.5*dt);const hd=Math.atan2(-2.1-R.x,-6);let e=hd-R.h;while(e>Math.PI)e-=2*Math.PI;while(e<-Math.PI)e+=2*Math.PI;
@@ -160,14 +162,14 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  const xs=near.map(p=>p[0]),mn=Math.min(...xs),mx=Math.max(...xs),occ=near.length>0;
  const clear=x=>!occ||x+1.25<mn-.3||x-1.25>mx+.3;
  let tx=c.lx;if(!clear(c.lx)){const L=[[-HRW+.15,mn-.3],[mx+.3,HRW-.15]].filter(q=>q[1]-q[0]>=2.4).sort((p,q)=>Math.abs((p[0]+p[1])/2-c.lx)-Math.abs((q[0]+q[1])/2-c.lx));
-  if(L.length&&Math.abs(R.v)<.1&&(c.wait>.6||c.det)){tx=(L[0][0]+L[0][1])/2;c.det=1}else{tx=null;c.det=0}}else c.det=0      /* 你停着、空当够：慢慢绕过去；你在动：远远就减速，停在你前面约 10 米等 */
+  if(L.length&&Math.abs(R.v)<.1&&R.ph<2&&(c.wait>.6||c.det)){tx=(L[0][0]+L[0][1])/2;c.det=1}else{tx=null;c.det=0}}else c.det=0      /* 你停在路边（还没开始调头）、空当够：慢慢绕过去；你已经在调头：它一直等你调完；你在动：远远就减速，停在你前面约 10 米等 */
  let gap=99;near.forEach(p=>{if(Math.abs(p[0]-c.x)<1.25){const d=(p[1]-c.z)*c.dir-2.3;if(d>-1)gap=Math.min(gap,d)}});
  const sw=tx!=null&&Math.abs(tx-c.x)>.25;let vt=sw||c.det?3:11;if(!c.det&&gap<70)vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,gap-10)));if(gap<3)vt=0;      /* 看到前面路上有你的车：提前慢慢减速（不冲到跟前才急刹） */
  c.wait=c.v<.3?c.wait+dt:0;
  c.v=c.v>vt?Math.max(vt,c.v-(gap<6?7:2.5)*dt):Math.min(vt,c.v+1.8*dt);
  // 方向：像真车一样前轮转向，车头慢慢转过去再转回来（转弯半径不小于 6 米），不横着平移
  c.hl=c.hl||0;{const hd=tx==null?0:Math.max(-.4,Math.min(.4,Math.atan((tx-c.x)/Math.max(5,c.v*1.6)))),r=Math.max(.05,c.v)/6*dt;c.hl+=Math.max(-r,Math.min(r,hd-c.hl))}
- c.x+=Math.sin(c.hl)*c.v*dt;c.z+=c.dir*Math.cos(c.hl)*c.v*dt;
+ {const ox=c.x,oz=c.z;c.x+=Math.sin(c.hl)*c.v*dt;c.z+=c.dir*Math.cos(c.hl)*c.v*dt;if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,LW.HL,LW.HW])){c.x=ox;c.z=oz;c.v=0}}      /* 不会穿过你的车 */
  place(R.trc,c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,YF(c.z));
  const ahead=(R.z-c.z)*c.dir;if(R.ph>=1&&R.ph<5&&Math.abs(R.v)>.1&&ahead>-2&&ahead<30&&c.v>2&&!R.autoGo)E('unsafe');
  if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=t+15+Math.random()*25}}
@@ -216,6 +218,6 @@ function bikeStep(R,dt){const B=R.bk;if(!B)return;
  if(!B.done&&B.z<zMax+12&&B.z>zMin-1){B.phase=1;if(Math.abs(R.v)>.1)E('noYieldBike')}
  if(!B.done&&B.phase===1&&B.z<zMin-1){B.done=true;const seen=B.seen||Math.max(R.oT.A||-9,R.mT||-9,R.oT.L||-9)>B.t0+.5;
   if(!R.ev.some(e=>e.key==='pk_noYieldBike')){if(seen)tip('看到自行车，停车让它先过去：正确');else E('noSeeBike')}}
- if(!B.hit&&obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[B.x,B.z,Math.PI,.9,.35])){B.hit=1;ev('crash');crashSnd();B.done=true}
+ if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[B.x,B.z,Math.PI,.9,.35])){B.z+=B.v*dt;B.v=0;if(!B.hit){B.hit=1;ev('crash');crashSnd();B.done=true}}      /* 撞上了：自行车停住，不穿过你的车 */
  if(B.z<R.z-150){B.c.visible=false;R.bk.gone=1}}
 LS.start(SCENE);
