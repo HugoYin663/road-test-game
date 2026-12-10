@@ -43,6 +43,16 @@ const ASD=M(0x5f6168,{side:T.DoubleSide}),CRD=M(0xc9cbcf,{side:T.DoubleSide}),SW
   for(let i=0;i<N;i++){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,SWD);m.receiveShadow=true;scene.add(m)});
 });
+// 草地和人行道一样高（真实小区里路缘、草地隔离带、人行道、前院草坪基本是平的，没有台阶）：每个路角一块抬高的草地（顶 .115，比人行道低 5 毫米），
+// 让开人行道、路口缓坡和路缘圆角；车道、树、房子照样在上面
+{const E=236,c=RW+RC,r=RC-.25,ax=z=>c-Math.sqrt(Math.max(0,r*r-(c-z)**2)),N=24,GM=M(0xffffff,{map:noise('#79a95a',50,40)});
+ const arcPts=(z0,z1)=>Array.from({length:N+1},(_,i)=>{const z=z0+(z1-z0)*i/N;return[ax(z),z]});      // 圆角上 z 从 z0 到 z1 的点（x 在圆的左下边）
+ const P=[ [[SW0,E],[RW+.25,E],[RW+.25,c],...arcPts(c,SW1),[SW0,SW1]],      // 你这条路的草地隔离带（路缘到人行道）
+   [[SW1,SW1],[E,SW1],[E,E],[SW1,E]],      // 路角的院子（两条人行道外面）
+   [[6.5,6.5],...arcPts(6.5,ax(6.5)<6.5?6.5:6.5).slice(0,1),...Array.from({length:N+1},(_,i)=>{const z=6.5-(6.5-ax(6.5))*i/N;return[ax(z),z]}).slice(1)] ];
+ const tr=q=>q.map(p=>[p[1],p[0]]);P.push(tr(P[0]));      // 横路的草地隔离带：对角翻过来
+ [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz])=>P.forEach(pts=>{const sh=new T.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+  const g=new T.ExtrudeGeometry(sh,{depth:.115,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,.115,0);const m=new T.Mesh(g,GM);m.material.side=T.DoubleSide;m.scale.set(sx,1,sz);m.receiveShadow=true;scene.add(m)}))}
 // 人行横道（你这条路，以及对面那条路）：小区里只画两条细白线（不是大路口那种斑马线）
 const WLm=BM(WH);
 if(!NOSTOP)[[CW0,CW1],[-CW1,-CW0]].forEach(([a,b])=>{box(2*RW,.03,.18,WLm,0,.045,a+.09);box(2*RW,.03,.18,WLm,0,.045,b-.09)});      /* 没有停牌的左转：你这条路上没有人行横道（横路上有） */
