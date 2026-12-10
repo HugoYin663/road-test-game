@@ -90,7 +90,7 @@ const SCENE={creepMode:R=>R.task!=='hp',tpObs:R=>R.task==='tp'&&tpCross(R),Y:YF,
   if(!R.trc){const c=car(C[1+Math.random()*8|0]);live.push(c);c.visible=false;R.trc=c}R.tr=null;R.trT=1e9;
   },
  onStopReq(R){if(R.task==='hp'){sigLate('R','hp_noSigR');if(!sawMir(12))E('noMirror');if(!sawSh('R',13))E('noShoulderR')}else if(R.task==='tp'&&!R.c0){R.c0=1;msb('R',{sig:'tp_noSigR',mir:'tp_noMirror',sh:'tp_noShoulderR'})}},      /* 系统开始减速靠边时：应该已经打了右转灯、看了镜子和右盲点 */
- onHandover(R){if(R.task==='tp')R.trT=HARD?R.t+4+Math.random()*8:1e9}      /* 简单模式没有来车 */,
+ onHandover(R){if(R.task==='tp')R.trT=1e9}      /* 简单模式没有来车 */,
  onGear(g){if(R.task==='hp')hpGear(g);else if(R.task==='pk')pkGear(g)},
  onTouch(){if(R.task==='tp'&&R.ph>=1)E('touchCurb')},
  onSeg(dir,n){if(R.task==='tp')tpSeg(dir,n);else if(R.task==='pk')pkSeg(dir,n)},
@@ -137,7 +137,7 @@ function tpSeg(dir,n){if(R.ph<1)return;if(dir<0&&R.ph>=2&&(R.oT.A==null||R.t-R.o
  else if(R.ph>=4&&dir<0)E('tooMany')}
 function tpStep(R,dt){const t=R.t;
  if(R.ph===0&&!R.cruise&&R.x>2.45&&!R.c0){R.c0=1;msb('R',{sig:'tp_noSigR',mir:'tp_noMirror',sh:'tp_noShoulderR'})}
- if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;tip('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始')}}
+ if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD)R.trT=R.t+.3;tip('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始')}}
  // 往前、方向盘往左打：这时才算开始调头。停的位置（挡没挡车道口、离路缘多远）也在这时候判——停下后还可以往前后调整
  if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)E('farCurb')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});tip('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前')}
  if(!R.tr&&t>R.trT&&R.ph<3)trSpawn(R);
@@ -147,11 +147,8 @@ function tpStep(R,dt){const t=R.t;
  if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.5*dt);const hd=Math.atan2(-2.1-R.x,-6);let e=hd-R.h;while(e>Math.PI)e-=2*Math.PI;while(e<-Math.PI)e+=2*Math.PI;
   R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3)startPK()}}
 // 路上开过来的车（和“三点调头”一样）
-// 来车（只在困难模式）：一半从远处（约 230 米外，雾里慢慢开过来），一半从 30～90 米外某户的车道倒出来再开走——不会突然冒出来
-function trSpawn(R){const drv=HOOD.drives.map(d=>({d,zc:(d.z0+d.z1)/2})).filter(o=>Math.abs(o.zc-R.z)>30&&Math.abs(o.zc-R.z)<90);
- if(drv.length&&Math.random()<.5){const o=drv[Math.random()*drv.length|0],s=o.d.side,dir=Math.random()<.5?1:-1,x0=s*(HRW+5.5);R.tr={x:x0,lx:dir<0?-2.1:2.1,z:o.zc,dir,v:0,wait:0,out:{t:0,s,x0}}}
- else{const fromAhead=Math.random()<.5;R.tr={x:fromAhead?-2.1:2.1,lx:fromAhead?-2.1:2.1,z:fromAhead?R.z+230:R.z-230,dir:fromAhead?-1:1,v:11,wait:0}}
- R.trc.visible=true}
+// 来车（只在困难模式）：你一靠边停好，就从对面 150 米外开过来，靠中线右侧行驶
+function trSpawn(R){R.tr={x:-1.4,lx:-1.4,z:R.z+150,dir:-1,v:13,wait:0};R.trc.visible=true}      /* 来车只从对面开过来（约 47 km/h，靠中线右侧行驶，远看不会像路边停着的车）；你一靠边停好就出现，有足够时间看到 */
 function trOut(R,c,dt){const o=c.out,T1=5;o.t+=dt;if(!o.sg){o.sg=1;const h0=o.s>0?Math.PI/2:-Math.PI/2;carSig(R.trc,-Math.sin(h0)*c.dir>0?'L':'R');c.sgOff=R.t+T1+1.5}      /* 倒出车道：打要去那一侧的灯，开起来以后关掉 */
 const k0=Math.min(1,o.t/T1),k=k0*k0*(3-2*k0),h0=o.s>0?Math.PI/2:-Math.PI/2,hf=c.dir>0?0:Math.PI;let dh=hf-h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
  c.x=o.x0+(c.lx-o.x0)*k;c.z=o.z0==null?(o.z0=c.z):o.z0;c.z=o.z0-c.dir*1.6*Math.sin(k*Math.PI/2);place(R.trc,c.x,c.z,h0+dh*k,typeof YF!=='undefined'?YF(c.z):0);      /* 车头朝房子停着：倒出来，边倒边转，转正后往前开 */
@@ -164,7 +161,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  let tx=c.lx;if(!clear(c.lx)){const L=[[-HRW+.15,mn-.3],[mx+.3,HRW-.15]].filter(q=>q[1]-q[0]>=2.4).sort((p,q)=>Math.abs((p[0]+p[1])/2-c.lx)-Math.abs((q[0]+q[1])/2-c.lx));
   if(L.length&&(c.det||Math.abs(R.v)<.1&&c.wait>.6)){tx=(L[0][0]+L[0][1])/2;c.det=1}else{tx=null;c.det=0}}else c.det=0      /* 你停着、旁边空当够（2.4 米以上）：它慢慢从空当绕过去（开始绕了就绕完）；你在动：远远就减速，停在你前面约 10 米等 */
  let gap=99;near.forEach(p=>{if(Math.abs(p[0]-c.x)<1.25){const d=(p[1]-c.z)*c.dir-2.3;if(d>-1)gap=Math.min(gap,d)}});
- const sw=tx!=null&&Math.abs(tx-c.x)>.25;let vt=sw||c.det?3:11;if(!c.det&&gap<70)vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,gap-10)));if(gap<3)vt=0;      /* 看到前面路上有你的车：提前慢慢减速（不冲到跟前才急刹） */
+ const sw=tx!=null&&Math.abs(tx-c.x)>.25;let vt=sw||c.det?3:13;if(!c.det&&gap<70)vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,gap-10)));if(gap<3)vt=0;      /* 看到前面路上有你的车：提前慢慢减速（不冲到跟前才急刹） */
  c.wait=c.v<.3?c.wait+dt:0;
  c.v=c.v>vt?Math.max(vt,c.v-(gap<6?7:2.5)*dt):Math.min(vt,c.v+1.8*dt);
  // 方向：像真车一样前轮转向，车头慢慢转过去再转回来（转弯半径不小于 6 米），不横着平移
@@ -172,7 +169,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  {const ox=c.x,oz=c.z;c.x+=Math.sin(c.hl)*c.v*dt;c.z+=c.dir*Math.cos(c.hl)*c.v*dt;if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,LW.HL,LW.HW])){c.x=ox;c.z=oz;c.v=0}}      /* 不会穿过你的车 */
  place(R.trc,c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,YF(c.z));
  tpUnsafe(R,c,()=>E('unsafe'));
- if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=t+15+Math.random()*25}}
+ if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=1e9}}
 // ---------------- 3. 平行停车（往南开，停在路西边；和“平行停车”一样，用“往南看”的坐标来算） ----------------
 // 本地坐标：lx＝-x、lz＝-z（往南开就像往北开，右边是路缘）
 const PAl=-PZA,PBl=-PZB,LANEW=-(PX-2*LW.HW-1);

@@ -21,12 +21,12 @@ const TP_TXT={
 const SCENE={creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe','tpBike'],dyn:()=>tpDyn(R),vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  exam:{laneX:2.1,startZ:-130,crawlZ:-25,missZ:60,noMiss:true,side:'R',noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:'考官：在右边靠边停车，然后用三点调头往回开'},
- onHandover(R){R.trT=(HARD||EXAM)?R.t+4+Math.random()*8:1e9}      /* 分步练习没有来车；考试模式有车开过来 */,
+ onHandover(R){R.trT=1e9}      /* 来车在你靠边停好时才出现（只在考试／困难模式） */,
  onStopReq(R){if(!R.c0){R.c0=1;msb('R')}},
  stpLabel:'刹车<small>点一下<br>减速靠边</small>',      // 考试模式：慢下来以后路上才开始有车
  okText:'靠边停在 30 厘米内，每一步之前都做了 M.S.B.，倒车回头看，没有原地打方向、没有碰路缘，三步完成调头，做得很好。',
  onGo(R){banner('调头完成：系统回正方向盘，开到右边车道加速开走','#7ee787')},
- setup(R){SCN.vmax=2.0;Object.assign(R,{x:2.1,z:-20,h:0,gear:'D',ph:0,tr:null,trT:(HARD||EXAM)?3+Math.random()*12:1e9});banner('考官：在右边靠边停车，然后用三点调头往回开','#ffe27a',1);
+ setup(R){SCN.vmax=2.0;Object.assign(R,{x:2.1,z:-20,h:0,gear:'D',ph:0,tr:null,trT:1e9});banner('考官：在右边靠边停车，然后用三点调头往回开','#ffe27a',1);
   // 路上偶尔有车开过：从前面开过来（对面车道）或者从后面开过来
   const c=car(C[1+Math.random()*8|0]);live.push(c);c.visible=false;R.trc=c},
  onTouch(){if(R.ph>=1)ev('touchCurb')},
@@ -37,7 +37,7 @@ const SCENE={creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['uns
   else if(R.ph>=4&&dir<0)ev('tooMany')},
  step(R,dt){const t=R.t;
   if(R.ph===0&&R.x>2.45&&!R.c0){R.c0=1;msb('R')}
-  if(R.ph===0&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;banner('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始','#ffe27a')}}
+  if(R.ph===0&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD||EXAM)R.trT=R.t+.3;banner('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始','#ffe27a')}}
   // 往前、方向盘往左打：这时才算开始调头，停车位置也在这时候判（停下后还可以前后调整）
   if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)ev('farCurb','（后轮离路缘 '+g.rear.toFixed(2)+' 米）')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L');banner('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前','')}
   // 路上开过的车：到时间出现，开过去就没了；你在路中间挡着它的车道时它停下来等
@@ -55,11 +55,8 @@ const SCENE={creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['uns
   if(t>300)finish()},
  topCam(R){return R.ph>=1?[-3,(R.z+(R.z0||R.z))/2,28]:[R.x-3,R.z+2,22]}};
 // 路上开过来的车：不会穿过你的车。前面被你的车挡住就停下来等；你停着、旁边空间够（2.4 米以上），它就慢慢从旁边绕过去；空间不够就一直等
-// 来车（只在困难模式）：一半从远处（约 230 米外，雾里慢慢开过来），一半从 30～90 米外某户的车道倒出来再开走——不会突然冒出来
-function trSpawn(R){const drv=HOOD.drives.map(d=>({d,zc:(d.z0+d.z1)/2})).filter(o=>Math.abs(o.zc-R.z)>30&&Math.abs(o.zc-R.z)<90);
- if(drv.length&&Math.random()<.5){const o=drv[Math.random()*drv.length|0],s=o.d.side,dir=Math.random()<.5?1:-1,x0=s*(HRW+5.5);R.tr={x:x0,lx:dir<0?-2.1:2.1,z:o.zc,dir,v:0,wait:0,out:{t:0,s,x0}}}
- else{const fromAhead=Math.random()<.5;R.tr={x:fromAhead?-2.1:2.1,lx:fromAhead?-2.1:2.1,z:fromAhead?R.z+230:R.z-230,dir:fromAhead?-1:1,v:11,wait:0}}
- R.trc.visible=true}
+// 来车（只在考试／困难模式）：你一靠边停好，就从对面 150 米外开过来，靠中线右侧行驶
+function trSpawn(R){R.tr={x:-1.4,lx:-1.4,z:R.z+150,dir:-1,v:13,wait:0};R.trc.visible=true}      /* 来车只从对面开过来（约 47 km/h，靠中线右侧行驶，远看不会像路边停着的车）；你一靠边停好就出现，有足够时间看到 */
 function trOut(R,c,dt){const o=c.out,T1=5;o.t+=dt;if(!o.sg){o.sg=1;const h0=o.s>0?Math.PI/2:-Math.PI/2;carSig(R.trc,-Math.sin(h0)*c.dir>0?'L':'R');c.sgOff=R.t+T1+1.5}      /* 倒出车道：打要去那一侧的灯，开起来以后关掉 */
 const k0=Math.min(1,o.t/T1),k=k0*k0*(3-2*k0),h0=o.s>0?Math.PI/2:-Math.PI/2,hf=c.dir>0?0:Math.PI;let dh=hf-h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
  c.x=o.x0+(c.lx-o.x0)*k;c.z=o.z0==null?(o.z0=c.z):o.z0;c.z=o.z0-c.dir*1.6*Math.sin(k*Math.PI/2);place(R.trc,c.x,c.z,h0+dh*k,typeof YF!=='undefined'?YF(c.z):0);      /* 车头朝房子停着：倒出来，边倒边转，转正后往前开 */
@@ -74,7 +71,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  let tx=c.lx;if(!clear(c.lx)){const L=[[-HRW+.15,mn-.3],[mx+.3,HRW-.15]].filter(q=>q[1]-q[0]>=2.4).sort((p,q)=>Math.abs((p[0]+p[1])/2-c.lx)-Math.abs((q[0]+q[1])/2-c.lx));
   if(L.length&&(c.det||Math.abs(R.v)<.1&&c.wait>.6)){tx=(L[0][0]+L[0][1])/2;c.det=1}else{tx=null;c.det=0}}else c.det=0      /* 你停着、旁边空当够（2.4 米以上）：它慢慢从空当绕过去（开始绕了就绕完）；你在动：远远就减速，停在你前面约 10 米等 */
  let gap=99;near.forEach(p=>{if(Math.abs(p[0]-c.x)<1.25){const d=(p[1]-c.z)*c.dir-2.3;if(d>-1)gap=Math.min(gap,d)}});
- const sw=tx!=null&&Math.abs(tx-c.x)>.25;let vt=sw||c.det?3:11;if(!c.det&&gap<70)vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,gap-10)));if(gap<3)vt=0;      /* 看到前面路上有你的车：提前慢慢减速（不冲到跟前才急刹） */
+ const sw=tx!=null&&Math.abs(tx-c.x)>.25;let vt=sw||c.det?3:13;if(!c.det&&gap<70)vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,gap-10)));if(gap<3)vt=0;      /* 看到前面路上有你的车：提前慢慢减速（不冲到跟前才急刹） */
  c.wait=c.v<.3?c.wait+dt:0;
  c.v=c.v>vt?Math.max(vt,c.v-(gap<6?7:2.5)*dt):Math.min(vt,c.v+1.8*dt);
  // 方向：像真车一样前轮转向，车头慢慢转过去再转回来（转弯半径不小于 6 米），不横着平移
@@ -83,5 +80,5 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  place(R.trc,c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,0);
  // 有车过来时动车：它本来过得去、你一动就挡住了才算错（见 tpUnsafe）
  tpUnsafe(R,c,()=>ev('unsafe'));
- if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=t+15+Math.random()*25}}
+ if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=1e9}}
 LS.start(SCENE);
