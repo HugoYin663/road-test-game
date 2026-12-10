@@ -117,7 +117,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.p
   Object.assign(R,{EV:ev0,haz:[],tf:{q:trafPlan(HARD),cars:[]},AC:null,EC:null,PE:null,moves:0,segD:0});
   if(park){Object.assign(R,{x:LXA,z:ZT-9,h:0,gear:'D',ph:3,auto:null,cruise:false});keys(true);
    banner('考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1);
-   tip('打左转灯，点“缓慢移动”往前开到合适的位置，再点一下停住；转头看左边，方向盘往左打到底，慢慢开进去')}
+   tip('打左转灯，按住“缓慢移动”往前开到合适的位置，松手就停；转头看左边，方向盘往左打到底，慢慢开进去')}
   else{const p=PATH.P[0];Object.assign(R,{x:p[0],z:p[1]+LW.TX,h:0,v:30/3.6,gear:'D',ph:0,auto:{pts:PATH.P,i:0},stopReq:false});keys(false);
    banner(TURNIN?'考官：前面右转，回考场（turn right into the test centre）':'考官：前面右转，进停车场（turn right into the plaza）','#ffe27a',1);if(TURNIN&&!TINP)ltSpawn()}},
  onGear(g){R.gT=R.t;if(R.ph===4&&g==='P'){R.ph=5;R.pT=R.t}else if(R.ph===5&&g!=='P')R.ph=4},      /* 挂 P 又马上换回 R/D：当作误操作，继续 */
@@ -131,7 +131,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.p
   return v},
  onAutoBtn(R,m){},
  onHandover(R){R.ph=3;keys(true);if(R.EV.ac&&!R.AC)acSpawn(40);      /* 停下准备停车时，车道远处对面有车开过来 */
-  tip('转头看左边（按住“左侧观察”），点“缓慢移动”，车动起来后方向盘往左打到底，慢慢开进车位；和车位线平行时回正')},
+  tip('转头看左边（按住“左侧观察”），按住“缓慢移动”，方向盘往左打到底，慢慢开进车位；和车位线平行时回正')},
  on360Start(R){},
  onSeg(dir,n){if(dir<0&&R.ph>=3&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
   if(R.ph>=4){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}},

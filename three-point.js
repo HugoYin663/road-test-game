@@ -16,7 +16,7 @@ const TP_TXT={
  touchCurb:["车轮碰到了路缘","往前、倒车都要在碰到路缘之前停住。"],
  tooMany:["超过三步才调过来","三点调头要在三步（前、后、前）内完成。每一步方向盘要打得够快、够多，到路中间开始回方向盘，停在路缘前。"],
  tpBike:["有自行车过来时没有停车让行","最后一步往前开之前车横在路上，主路上骑过来的自行车有先行权。看到自行车要停住，让它从旁边先过去，再往前开。"],
- unsafe:["有车开过来还在调头","调头之前和调头过程中要一直观察两边：有车开过来，要停下来让它先过。"],
+ unsafe:["来车本来过得去，你一动把它的路挡住了","车停在路的一边时，来车本来能从旁边过去；这时你再动、把空当挤没了，就是抢路权，也很危险。看到来车要停住让它先过。如果你横在路中间、前后都挡着它，可以先挪开给它腾出地方，这不算错。"],
  wrongLane:["调头后没有开在正确的车道","调过头以后要开在新方向的右边车道（原来的对面车道）。"]};
 const SCENE={creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe','tpBike'],dyn:()=>tpDyn(R),vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
@@ -81,7 +81,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  c.hl=c.hl||0;{const hd=tx==null?0:Math.max(-.4,Math.min(.4,Math.atan((tx-c.x)/Math.max(5,c.v*1.6)))),r=Math.max(.05,c.v)/6*dt;c.hl+=Math.max(-r,Math.min(r,hd-c.hl))}
  {const ox=c.x,oz=c.z;c.x+=Math.sin(c.hl)*c.v*dt;c.z+=c.dir*Math.cos(c.hl)*c.v*dt;if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,LW.HL,LW.HW])){c.x=ox;c.z=oz;c.v=0}}      /* 不会穿过你的车 */
  place(R.trc,c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,0);
- // 它开过来（30 米以内、还在开）的时候你在动：没让车
- const ahead=(R.z-c.z)*c.dir;if(R.ph>=1&&R.ph<5&&Math.abs(R.v)>.1&&ahead>-2&&ahead<30&&c.v>2&&!R.autoGo)ev('unsafe');
+ // 有车过来时动车：它本来过得去、你一动就挡住了才算错（见 tpUnsafe）
+ tpUnsafe(R,c,()=>ev('unsafe'));
  if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=t+15+Math.random()*25}}
 LS.start(SCENE);

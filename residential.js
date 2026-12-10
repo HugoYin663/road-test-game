@@ -47,7 +47,7 @@ const RS_TXT=Object.assign({},pre('hp',{
  touchCurb:["车轮碰到了路缘","往前、倒车都要在碰到路缘之前停住。"],
  tooMany:["超过三步才调过来","三点调头要在三步（前、后、前）内完成。每一步方向盘要打得够快、够多，到路中间开始回方向盘，停在路缘前。"],
  tpBike:["有自行车过来时没有停车让行","最后一步往前开之前车横在路上，主路上骑过来的自行车有先行权。看到自行车要停住，让它从旁边先过去，再往前开。"],
- unsafe:["有车开过来还在调头","调头之前和调头过程中要一直观察两边：有车开过来，要停下来让它先过。"],
+ unsafe:["来车本来过得去，你一动把它的路挡住了","车停在路的一边时，来车本来能从旁边过去；这时你再动、把空当挤没了，就是抢路权，也很危险。看到来车要停住让它先过。如果你横在路中间、前后都挡着它，可以先挪开给它腾出地方，这不算错。"],
  wrongLane:["调头后没有开在正确的车道","调过头以后要开在新方向的右边车道（原来的对面车道）。"]}),pre('pk',{
  noSigR:["停车前没有打右转灯","平行停车之前：看后视镜、打右转灯（告诉后面的车你要停车）、看右边盲点。"],
  noMirror:["没有看后视镜","开到参考车旁边停车之前，要先看后视镜，确认后面没有车紧跟着。"],
@@ -171,7 +171,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  c.hl=c.hl||0;{const hd=tx==null?0:Math.max(-.4,Math.min(.4,Math.atan((tx-c.x)/Math.max(5,c.v*1.6)))),r=Math.max(.05,c.v)/6*dt;c.hl+=Math.max(-r,Math.min(r,hd-c.hl))}
  {const ox=c.x,oz=c.z;c.x+=Math.sin(c.hl)*c.v*dt;c.z+=c.dir*Math.cos(c.hl)*c.v*dt;if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,LW.HL,LW.HW])){c.x=ox;c.z=oz;c.v=0}}      /* 不会穿过你的车 */
  place(R.trc,c.x,c.z,c.dir>0?c.hl:Math.PI-c.hl,YF(c.z));
- const ahead=(R.z-c.z)*c.dir;if(R.ph>=1&&R.ph<5&&Math.abs(R.v)>.1&&ahead>-2&&ahead<30&&c.v>2&&!R.autoGo)E('unsafe');
+ tpUnsafe(R,c,()=>E('unsafe'));
  if(Math.abs(c.z-R.z)>260){R.tr=null;R.trc.visible=false;carSig(R.trc,null);R.trT=t+15+Math.random()*25}}
 // ---------------- 3. 平行停车（往南开，停在路西边；和“平行停车”一样，用“往南看”的坐标来算） ----------------
 // 本地坐标：lx＝-x、lz＝-z（往南开就像往北开，右边是路缘）
@@ -189,7 +189,7 @@ function pkSeg(dir,n){if(HARD&&!R.bk&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))bik
 function pkFar(){const g=pkGap(),a=Math.abs(Math.sin(R.h));return Math.max(g.front,g.rear)>1.1||a>.26||-R.x<HRW-3}
 function pkStep(R,dt){const t=R.t;
  // 系统沿车道往南开；你点“停车”停在参考车旁边，然后自己倒车
- if(R.auto&&R.stopReq&&R.v===0){R.auto=null;R.w=0;cruiseUI(false);R.gas=false;mk();tip('停住了，现在自己开：点“缓慢移动”慢慢走（再点一下停），车动起来再用 ⟲ ⟳ 打方向，P R D 换挡')}
+ if(R.auto&&R.stopReq&&R.v===0){R.auto=null;R.w=0;cruiseUI(false);R.gas=false;mk();tip('停住了，现在自己开：按住“缓慢移动”慢慢走（松手就停），按 ⟲ ⟳ 打方向时车也会自己微微挪动，P R D 换挡')}
  if(R.auto&&R.ph===0&&R.z<PZA-8){ev('missed');finish();return}
  if(R.ph===0&&!R.auto&&R.v===0&&R.z>PZA-4&&R.z<PZA+6){R.ph=1;R.n360b=R.n360||0;R.bkK=1;obsLbl(1);tip('挂 R，做 360° 观察，慢慢倒进车位（倒车时一直观察）')}
  if(R.ph===1&&R.v<-.05){R.ph=2;R.moves=0;R.segD=0}
