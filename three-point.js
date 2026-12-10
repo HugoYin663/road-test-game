@@ -28,7 +28,7 @@ const SCENE={creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['uns
  onGo(R){banner('调头完成：系统回正方向盘，开到右边车道加速开走','#7ee787')},
  setup(R){SCN.vmax=2.0;Object.assign(R,{x:2.1,z:-20,h:0,gear:'D',ph:0,tr:null,trT:1e9});banner('考官：在右边靠边停车，然后用三点调头往回开','#ffe27a',1);
   // 路上偶尔有车开过：从前面开过来（对面车道）或者从后面开过来
-  const c=car(C[1+Math.random()*8|0]);live.push(c);c.visible=false;R.trc=c},
+  const c=car(0xa3161c,'keep');live.push(c);c.visible=false;R.trc=c},      /* 对面来车：红色（后面跟车是蓝色，分得清） */
  onTouch(){if(R.ph>=1)ev('touchCurb')},
  onSeg(dir,n){if(R.ph<1)return;if(dir<0&&R.ph>=2&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
   if(R.ph===1&&dir>0)return;      /* 停好后往前（不打方向）：只是在调整位置 */
@@ -41,8 +41,8 @@ const SCENE={creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['uns
   // 往前、方向盘往左打：这时才算开始调头，停车位置也在这时候判（停下后还可以前后调整）
   if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)ev('farCurb','（后轮离路缘 '+g.rear.toFixed(2)+' 米）')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L');banner('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前','')}
   // 路上开过的车：到时间出现，开过去就没了；你在路中间挡着它的车道时它停下来等
-  if(!R.tr&&t>R.trT&&R.ph<3)trSpawn(R);      /* 来车只在调头前半段出现；最后一步前换成自行车（见 tpBike） */
-  if(HARD||EXAM)tpBike(R,dt,()=>ev('tpBike'),R.tr);
+  if(!R.tr&&t>R.trT&&R.ph<3&&(!R.fo||R.fo.back||R.fo.gone))trSpawn(R);      /* 后面跟的车超过去以后，对面才来车（不会和它迎面撞上） */      /* 来车只在调头前半段出现；最后一步前换成自行车（见 tpBike） */
+  if(HARD||EXAM){tpFollow(R,dt,()=>ev('unsafe'));tpBike(R,dt,()=>ev('tpBike'),R.tr)}
   if(R.tr)trafficStep(R,dt);
   // 调过来了：车头朝南、往前开了一段
   // 车头调过来了（和原来方向差不到 20°）：油门键变成“行驶”；按了以后系统回正方向盘、开进车道、加速走，项目结束
