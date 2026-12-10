@@ -72,7 +72,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  const clear=x=>!occ||x+1.25<mn-.3||x-1.25>mx+.3;      // 车宽 1.9，两边各留 0.3 米
  // 可以走的空当：路左边到你的车、你的车到路右边
  let tx=c.lx;if(!clear(c.lx)){const L=[[-HRW+.15,mn-.3],[mx+.3,HRW-.15]].filter(q=>q[1]-q[0]>=2.4).sort((p,q)=>Math.abs((p[0]+p[1])/2-c.lx)-Math.abs((q[0]+q[1])/2-c.lx));
-  if(L.length&&Math.abs(R.v)<.1&&R.ph<2&&(c.wait>.6||c.det)){tx=(L[0][0]+L[0][1])/2;c.det=1}else{tx=null;c.det=0}}else c.det=0      /* 你停在路边（还没开始调头）、空当够：慢慢绕过去；你已经在调头：它一直等你调完；你在动：远远就减速，停在你前面约 10 米等 */
+  if(L.length&&(c.det||Math.abs(R.v)<.1&&c.wait>.6)){tx=(L[0][0]+L[0][1])/2;c.det=1}else{tx=null;c.det=0}}else c.det=0      /* 你停着、旁边空当够（2.4 米以上）：它慢慢从空当绕过去（开始绕了就绕完）；你在动：远远就减速，停在你前面约 10 米等 */
  let gap=99;near.forEach(p=>{if(Math.abs(p[0]-c.x)<1.25){const d=(p[1]-c.z)*c.dir-2.3;if(d>-1)gap=Math.min(gap,d)}});
  const sw=tx!=null&&Math.abs(tx-c.x)>.25;let vt=sw||c.det?3:11;if(!c.det&&gap<70)vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,gap-10)));if(gap<3)vt=0;      /* 看到前面路上有你的车：提前慢慢减速（不冲到跟前才急刹） */
  c.wait=c.v<.3?c.wait+dt:0;
