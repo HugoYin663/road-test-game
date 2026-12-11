@@ -331,7 +331,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=t
  pedSigTick(ts);
  R.polsOld.forEach(P=>{const q=P.pp(P.u),b=Math.sin(ts/1000*14)>0;place(P.car,q[0],q[1],q[2]);P.car.visible=q[0]<400;P.rd.visible=b;P.bu.visible=!b});
  if(R.pol){const P=R.pol,pq=P.pp(P.u),b=Math.sin(ts/1000*14)>0;place(P.car,pq[0],pq[1],pq[2]);P.car.visible=pq[0]<400;P.rd.visible=b;P.bu.visible=!b;{const tq=P.pp(Math.max(0,P.u-P.gap)),T2=P.tail;place(T2.car,tq[0],tq[1],tq[2]);T2.car.visible=tq[0]<400&&P.u>P.gap;T2.rd.visible=!b;T2.bu.visible=b}
-  if(playing&&!R.over&&(P.sirT!=null||polToX(P)<110)){if(P.sirT==null)P.sirT=ts;if(!SIR)sirenOn();if(SIR){const a=myPath(R.u),d=Math.hypot(a[0]-pq[0],a[1]-pq[1]);SIR.o.frequency.value=950+380*Math.sin(ts/1000*2*Math.PI/3.2);SIR.g.gain.value=Math.min(.16,5/(d+25))*Math.min(1,(ts-P.sirT)/1500)}}else sirenOff()}      /* 远处不鸣笛，离路口约 110 米才开警笛（1.5 秒渐响） */
+  if(playing&&!R.over&&(P.sirT!=null||polToX(P)<170)){if(P.sirT==null)P.sirT=ts;if(!SIR)sirenOn();if(SIR){const a=myPath(R.u),d=Math.hypot(a[0]-pq[0],a[1]-pq[1]),k=Math.min(1,(ts-P.sirT)/4000),fade=k*k*(3-2*k);SIR.o.frequency.value=950+380*Math.sin(ts/1000*2*Math.PI/3.2);SIR.g.gain.setTargetAtTime(Math.min(.16,3.2/(d+12))*fade,SIR.g.context.currentTime,.12);if(SIR.f)SIR.f.frequency.setTargetAtTime(500+1500*Math.max(0,1-d/150),SIR.g.context.currentTime,.2)}      /* 远处声音发闷，越近越清楚 */}else sirenOff()}      /* 离路口约 170 米开警笛：先在 4 秒里从无声慢慢升起，远处很小声，越近越响（音量平滑过渡，不跳） */
  if(R.fol){const fq=myPath(R.fol.u);place(R.fol.car,fq[0],fq[1],fq[2])}
  if(R.sig&&playing&&!R.over){const on=Math.sin(ts/1000*9.4)>0;$('sg').style.opacity=on?1:.15;if(on!==loop.sgOn){loop.sgOn=on;tick(on)}}
  const q=myPath(R.u);place(mine,q[0],q[1],q[2]);

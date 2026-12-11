@@ -200,7 +200,7 @@ function ocStep(dt){const O=R.OC;if(!O||O.gone)return;const t=R.t;
  if(p[1]<-160){O.gone=true;O.c.visible=false}}
 function ocBusy(){const O=R.OC;return O&&!O.gone&&!O.sgOff}      // 对面右转车还没转完（车身还没摆正、没关灯）；已经转完往前开走了就不算你没让
 function ecStep(dt){const E=R.EC;if(!E||E.gone)return;let vt=E.st==='go'?(E.road?VR:6):E.st==='hold'?0:6;
- if(!E.sgOff&&E.s>ECP.sH-25)carSig(E.c,'R');if(E.road&&!E.sgOff&&E.z>ZC+12){E.sgOff=1;carSig(E.c,null)}      /* 快到大路边就打右灯，转上大路以后关灯 */
+ if(!E.sgOff&&E.x<LANE-6)carSig(E.c,'R');if(E.road&&!E.sgOff&&E.z>ZC+12){E.sgOff=1;carSig(E.c,null)}      /* 开过你那条车道口（你右转要跟进的地方）以后才打右灯，不然看起来像要右转进停车场；转上大路以后关灯 */
  if(E.st==='drive'){vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,ECP.sH-E.s)));if(E.s>=ECP.sH-.05&&E.v<.1)E.st='wait'}
  if(E.st==='wait'){vt=0;const ok=R.tf.cars.every(o=>{if(o.gone||o.L!=='N')return true;if(o.z-LW.HL>ZA+.5)return true;return((ZB-.5)-(o.z+LW.HL))/o.v>5.5});if(ok)E.st='go'}      /* 近处车道（从左边来的车）有 5.5 秒以上的空档再右转 */
  const cl=npcClear(E.x,E.z,E.h,1,'EC');if(cl<2.5)vt=0;else vt=Math.min(vt,(cl-2.5)*1.2+.1);      // 让行人、让你的车

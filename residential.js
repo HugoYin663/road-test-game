@@ -156,13 +156,22 @@ const k0=Math.min(1,o.t/T1),k=k0*k0*(3-2*k0),h0=o.s>0?Math.PI/2:-Math.PI/2,hf=c.
  if(o.t>=T1)delete c.out}
 function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(c.sgOff&&t>c.sgOff){c.sgOff=0;carSig(R.trc,null)}
  const cs=corners(),pts=[];for(let i=0;i<4;i++){const a=cs[[0,1,3,2][i]],b=cs[[1,3,2,0][i]];for(let k=0;k<4;k++)pts.push([a[0]+(b[0]-a[0])*k/4,a[1]+(b[1]-a[1])*k/4])}
- const near=pts.filter(p=>{const d=(p[1]-c.z)*c.dir;return d>-6&&d<45});
+ const near=pts.filter(p=>{const d=(p[1]-c.z)*c.dir;return d>-6&&d<90});
  const xs=near.map(p=>p[0]),mn=Math.min(...xs),mx=Math.max(...xs),occ=near.length>0;
  const clear=x=>!occ||x+1.25<mn-.3||x-1.25>mx+.3;
- let tx=c.lx;if(!clear(c.lx)){const L=[[-HRW+.15,mn-.3],[mx+.3,HRW-.15]].filter(q=>q[1]-q[0]>=2.4).sort((p,q)=>Math.abs((p[0]+p[1])/2-c.lx)-Math.abs((q[0]+q[1])/2-c.lx));
-  if(L.length&&(c.det||Math.abs(R.v)<.1&&c.wait>.6)){tx=(L[0][0]+L[0][1])/2;c.det=1}else{tx=null;c.det=0}}else c.det=0      /* 你停着、旁边空当够（2.4 米以上）：它慢慢从空当绕过去（开始绕了就绕完）；你在动：远远就减速，停在你前面约 10 米等 */
+ if(c.sty==null)c.sty=Math.random()<.5?'wait':'pass';      /* 两种司机：远远停下等你调完；或者提前开到能超车的那一边，空当够了就过去 */
+ c.rs=Math.abs(R.v)<.1?(c.rs||0)+dt:0;
+ const blk=!clear(c.lx),L=[[-HRW+.15,mn-.3],[mx+.3,HRW-.15]].filter(q=>q[1]-q[0]>=2.4).sort((p,q)=>Math.abs((p[0]+p[1])/2-c.x)-Math.abs((q[0]+q[1])/2-c.x));
  let gap=99;near.forEach(p=>{if(Math.abs(p[0]-c.x)<1.25){const d=(p[1]-c.z)*c.dir-2.3;if(d>-1)gap=Math.min(gap,d)}});
- const sw=tx!=null&&Math.abs(tx-c.x)>.25;let vt=sw||c.det?3:13;if(!c.det&&gap<70)vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,gap-10)));if(gap<3)vt=0;      /* 看到前面路上有你的车：提前慢慢减速（不冲到跟前才急刹） */
+ let tx=c.lx,vt=13;
+ if(!blk)c.det=0;
+ else{const go=c.det||L.length&&(c.rs>.3||L[0][1]-L[0][0]>=2.8);      /* 空当够了（你停住，或者你往前挪、让出了很宽的空当）：它就过去 */
+  if(go&&L.length){tx=(L[0][0]+L[0][1])/2;c.det=1;vt=3}
+  else if(go){tx=c.x;c.det=1;vt=3}
+  else if(c.sty==='pass'&&gap<70){tx=c.ptx!=null?c.ptx:(c.ptx=(mn+mx)/2>0?-HRW+1.5:HRW-1.5);vt=Math.min(6,Math.sqrt(2*1.5*Math.max(0,gap-12)))}      /* 提前开到超车的那一边，慢慢靠近，最近停在 12 米外 */
+  else vt=Math.min(13,Math.sqrt(2*1.5*Math.max(0,gap-25)))}      /* 远远停下（约 25 米外），等你调完 */
+ if(gap<3)vt=0;
+ const sw=tx!=null&&Math.abs(tx-c.x)>.25;
  c.wait=c.v<.3?c.wait+dt:0;
  c.v=c.v>vt?Math.max(vt,c.v-(gap<6?7:2.5)*dt):Math.min(vt,c.v+1.8*dt);
  // 方向：像真车一样前轮转向，车头慢慢转过去再转回来（转弯半径不小于 6 米），不横着平移

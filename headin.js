@@ -185,7 +185,7 @@ function inBox(b,px,pz){const s=Math.sin(b[2]),c=Math.cos(b[2]),dx=px-b[0],dz=pz
 function ecSpawn(){const c=car([0xb9bec4,0x3a7d44,0x4a4f57][Math.random()*3|0]);live.push(c);const s0=(XC+40)-24,p=at(ECP,s0);R.EC={c,s:s0,v:3.4,x:p[0],z:p[1],h:p[2],st:'drive'};
  R.haz.push(()=>{const E=R.EC;return!E||E.gone?null:boxHaz([E.x,E.z,E.h])})}
 function ecStep(dt){const E=R.EC;if(!E||E.gone)return;let vt=E.st==='go'?(E.road?VR:6):3.5;
- if(!E.sgOff&&E.s>ECP.sH-25)carSig(E.c,'R');if(E.road&&!E.sgOff&&E.z>ZC+12){E.sgOff=1;carSig(E.c,null)}      /* 快到大路边就打右灯，转上大路以后关灯 */
+ if(!E.sgOff&&E.x<LANE-6)carSig(E.c,'R');if(E.road&&!E.sgOff&&E.z>ZC+12){E.sgOff=1;carSig(E.c,null)}      /* 快到大路边就打右灯，转上大路以后关灯 */
  if(E.st==='drive'){vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,ECP.sH-E.s)));if(E.s>=ECP.sH-.05&&E.v<.1)E.st='wait'}
  if(E.st==='wait'){vt=0;const ok=R.tf.cars.every(o=>{if(o.gone||o.L!=='N')return true;if(o.z-LW.HL>ZA+.5)return true;return((ZB-.5)-(o.z+LW.HL))/o.v>5.5});if(ok)E.st='go'}      /* 近处车道有 5.5 秒以上的空档再右转 */
  const cl=npcClear(E.x,E.z,E.h,'EC');if(cl<2.5)vt=0;else vt=Math.min(vt,(cl-2.5)*1.2+.1);      // 让行人、让你的车
