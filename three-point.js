@@ -10,7 +10,7 @@ const TP_TXT={
  noSigL:["往前左转前没有打左转灯","第一步往前左转之前，要打左转灯、看后视镜、回头看左边盲点。"],
  noShoulderL:["往前左转前没有看左边盲点","第一步往前左转之前，车身和路平行，按换线的方式做左侧观察：中镜、左镜、回头看左边盲点，后面可能有车正开过来。车横在路上以后（夹角超过约 35°），左侧、右侧观察就像路口一样：看侧镜、再看路的左边、右边有没有车和人。"],
  noScan:["开始调头前没有做 360° 观察","三点调头之前要做 360° 观察：路上两个方向的车、自行车、行人都要确认没有。"],
- no360:["倒车前没有做 360° 观察","倒车之前要做 360° 观察（四周看一遍，包括正后面），确认没有车、自行车、行人再倒。"],
+ no360:["倒车前没有看后面","倒车之前要先看一眼后视镜，再转头从后窗看正后方（按“看后面”），左右两边也要看（左侧／右侧观察），确认没有车、自行车、行人再倒。"],
  noSigR2:["倒车前没有打右转灯","第二步倒车之前，按 M.S.B.：看后视镜、打右转灯、回头看。"],
  noSigL3:["最后往前开之前没有打左转灯","最后一步往前开之前，看后视镜、打左转灯、看盲点，再开走。"],
  touchCurb:["车轮碰到了路缘","往前、倒车都要在碰到路缘之前停住。"],
@@ -18,7 +18,7 @@ const TP_TXT={
  tpBike:["有自行车过来时没有停车让行","最后一步往前开之前车横在路上，主路上骑过来的自行车有先行权。看到自行车要停住，让它从旁边先过去，再往前开。"],
  unsafe:["来车本来过得去，你一动把它的路挡住了","车停在路的一边时，来车本来能从旁边过去；这时你再动、把空当挤没了，就是抢路权，也很危险。看到来车要停住让它先过。如果你横在路中间、前后都挡着它，可以先挪开给它腾出地方，这不算错。"],
  wrongLane:["调头后没有开在正确的车道","调过头以后要开在新方向的右边车道（原来的对面车道）。"]};
-const SCENE={creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe','tpBike'],dyn:()=>tpDyn(R),vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
+const SCENE={tpLook:true,backLook:true,creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe','tpBike'],dyn:()=>tpDyn(R),vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  exam:{laneX:2.1,startZ:-130,crawlZ:-25,missZ:60,noMiss:true,side:'R',noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:'考官：在右边靠边停车，然后用三点调头往回开'},
  onHandover(R){R.trT=1e9}      /* 来车在你靠边停好时才出现（只在考试／困难模式） */,
