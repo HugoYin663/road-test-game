@@ -302,7 +302,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if($('bm')&&$('bm').dataset.af!==(u>=ce-6?'1':'0'))gUI();
  if(GSTD()&&u>ce&&!R.mcJ&&!R.po&&(R.v>=15||u>=UEND)){R.mcJ=true;if(R.lastMirC==null)ev('gMirC')}      // G 牌：转完弯后、加速到车流速度（约 55 km/h）之前要看一眼中镜
  if(u>=UEND||R.t>80+LEADG)finish()}
-function cardsHtml(list){return'<div class="cards">'+list.map(e=>`<div class="card"><img src="${e.img}"><b>${e.n?'第 '+e.n+' 个路口 · ':''}${e.title}${EX||e.n?(SER.includes(e.tk)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'):''}</b><span>${e.text}</span></div>`).join('')+'</div>'}
+function cardsHtml(list){return'<div class="cards">'+list.map(e=>`<div class="card"><img src="${e.img}"><b>${e.n?'第 '+e.n+' 个路口 · ':''}${e.title}${SER.includes(e.tk)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>'}
 function finish(){R.over=true;sirenOff();R.sig=false;$('sg').style.display='none';mk();const o=$('ov');let h,btn='<button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button>';
  if(EX){R.ev.forEach(e=>EX.ev.push(Object.assign({n:EX.i+1},e)));EX.i++;
   if(EX.i<EX.n){h=`<h2>第 ${EX.i} 个路口完成</h2><p>考试中不提示对错，全部结束后统一给出结果。</p>`;btn='<button id="next">下一个路口</button>'}
