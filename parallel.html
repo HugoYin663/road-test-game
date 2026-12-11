@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>平行停车 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1208g"></script>
+<script src="lib/mockfx.js?v=1208h"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -72,7 +72,9 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <button id="vb">俯视</button><button id="hm">首页</button><button id="fs">全屏</button>
 <button class="b pos" id="bsigL" data-m="sigR">右转灯<small>Signal</small></button>
 <button class="b pos" id="bsigR" data-m="obsR" style="background:#7b5bd6">右侧观察<small>两面镜＋右盲点</small></button>
-<button class="b pos" id="bmir" data-m="obs360" style="background:#d98a1f;font-size:17px;white-space:nowrap">360°观察<small>四周看一遍</small></button>
+<!-- 平行停车按键 1.0 版（要改回来：删掉下面两个 2.0 按键，把这一行恢复）：<button class="b pos" id="bmir" data-m="obs360" style="background:#d98a1f;font-size:17px;white-space:nowrap">360°观察<small>四周看一遍</small></button> -->
+<button class="b pos" id="bmir" data-m="obsL" data-v2="1" style="background:#7b5bd6">左侧观察<small>按住看左后方</small></button>
+<button class="b pos" id="bback" data-m="obs360" data-v2="1" style="background:#d98a1f">后方观察<small>按住看后窗</small></button>
 <button class="b pos" id="bshL" data-m="mL" style="background:#3a7d8c">左镜<small>按住看左外后视镜</small></button>
 <button class="b pos" id="bshR" data-m="mR" style="background:#3a7d8c">右镜<small>按住看右外后视镜</small></button>
 <div id="gears"><button class="b" id="gPB" data-m="pb" title="Parking Brake" style="color:#2fd1b3;font-size:20px;letter-spacing:-1px">(<span style="display:inline-block;width:22px;height:22px;line-height:20px;border:2.5px solid currentColor;border-radius:50%;font-size:15px;font-weight:800;margin:0 1px">P</span>)</button><button class="b" id="gP" data-m="gP">P</button><button class="b" id="gR" data-m="gR">R</button><button class="b" id="gD" data-m="gD">D</button></div>
@@ -85,22 +87,22 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <h2>平行停车 · 3D</h2>
 <p>小区路边停着两辆车，前面那辆白车是参考车（车顶上方有蓝色箭头），两车之间有一个约 8.5 米长的空位。你要<b>倒车平行停进去</b>。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>分步练习</b><span>从参考车旁边静止开始，车位约 8.5 米</span></button><button class="md" data-diff="exam"><b>考试模式</b><span>行驶中听考官指令，停到白车旁边，再倒进去</span></button><button class="md" data-diff="hard"><b>困难模式</b><span>考试模式＋倒车时后面有自行车骑过来</span></button></div>
-<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b>、<b>右侧观察</b>、<b>360° 观察</b>、<b>左镜</b>、<b>右镜</b></li><li>考试模式在路上：选好位置点<b>停车</b></li><li>停下以后自己开：<b>油门</b>（按住慢慢走）、方向盘 <b>⟲ ⟳</b>、档位 <b>P R D</b></li><li>停好后挂 <b>P</b>、拉<b>手刹</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>考试模式路上的方向和车速，快到参考车时自动降到很慢</li></ul></div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>右转灯</b>、<b>右侧观察</b>、<b>左侧观察</b>、<b>后方观察</b>（按住一直看）、<b>左镜</b>、<b>右镜</b></li><li>考试模式在路上：选好位置点<b>停车</b></li><li>停下以后自己开：<b>油门</b>（按住慢慢走）、方向盘 <b>⟲ ⟳</b>、档位 <b>P R D</b></li><li>停好后挂 <b>P</b>、拉<b>手刹</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>考试模式路上的方向和车速，快到参考车时自动降到很慢</li></ul></div></details>
 <p class="mu">参考 Canadian Pro Drivers 教材的步骤。仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1208g"></script>
-<script src="lib/en.js?v=1208g"></script>
-<script src="lib/actors.js?v=1208g"></script>
-<script src="lib/mirgeo.js?v=1208g"></script>
-<script src="lib/cockpit.js?v=1208g"></script>
-<script src="lib/hq.js?v=1208g"></script>
-<script src="lib/ui.js?v=1208g"></script>
-<script src="lib/houses.js?v=1208g"></script>
-<script src="lib/hood.js?v=1208g"></script>
-<script src="lib/lowspeed.js?v=1208g"></script>
-<script src="parallel.js?v=1208g"></script>
-<script src="lib/voice.js?v=1208g"></script>
-<script src="lib/mock.js?v=1208g"></script>
-<script src="lib/sit.js?v=1208g"></script>
+<script src="lib/core.js?v=1208h"></script>
+<script src="lib/en.js?v=1208h"></script>
+<script src="lib/actors.js?v=1208h"></script>
+<script src="lib/mirgeo.js?v=1208h"></script>
+<script src="lib/cockpit.js?v=1208h"></script>
+<script src="lib/hq.js?v=1208h"></script>
+<script src="lib/ui.js?v=1208h"></script>
+<script src="lib/houses.js?v=1208h"></script>
+<script src="lib/hood.js?v=1208h"></script>
+<script src="lib/lowspeed.js?v=1208h"></script>
+<script src="parallel.js?v=1208h"></script>
+<script src="lib/voice.js?v=1208h"></script>
+<script src="lib/mock.js?v=1208h"></script>
+<script src="lib/sit.js?v=1208h"></script>
 </body></html>

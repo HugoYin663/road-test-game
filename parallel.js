@@ -22,11 +22,16 @@ const PK_TXT={
  noYieldBike:["有自行车过来时没有停车让行","倒车、打方向时车头会摆到车道上。发现后面有自行车过来，要停车让它先过去，再继续。"],
  noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（360° 观察、左镜）。倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P（再熄火、拉手刹）。"]};
-const SCENE={dyn:()=>tpDyn(R),creepMode:true,g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike','notDone'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车不再要求按住回头看：倒车前做 360° 观察（里面包括看正后面） */
+// 按键 2.0 版（parallel.html 里按键带 data-v2）：360° 观察拆成“左侧观察”和“后方观察”，都是按住一直看；左镜、右镜照旧
+const PK_V2=!!document.querySelector('[data-v2]');
+if(PK_V2)Object.assign(PK_TXT,{no360:["倒车前没有做后方观察","每次开始倒车之前，都要先看一眼中镜、再转头从后窗看正后方（按住“后方观察”），左边路上也要看（左侧观察、左镜），确认没有车、自行车、行人再倒。"],
+ few360:["倒车过程中后方观察不够","平行停车要一直观察：倒车前做一次后方观察，车身斜着回正时再做一次，往左打方向前再做一次（至少 3 次），中间也要看左镜、左边。"],
+ noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（后方观察、左侧观察、左镜）。倒车时要一直观察四周。"]});
+const SCENE={backLook:PK_V2,pkLook:PK_V2,dyn:()=>tpDyn(R),creepMode:true,g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike','notDone'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车不再要求按住回头看：倒车前做 360° 观察（里面包括看正后面） */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  // 考试模式：从后面 140 米开过来（听到指令后有 10 秒左右看镜子、打灯，系统才开始减速），一开始考官就发指令；离参考车约 14 米时系统已经减到很慢，你点“停车”停在参考车旁边；开过参考车 8 米还没停就算错过
  exam:{laneX:PX-2*LW.HW-1,startZ:PA-140,crawlZ:PA-14,missZ:PA+8,side:'R',insText:'考官：用前面那辆白车做参考，在它后面平行停车'},
- okText:'停在参考车旁边的位置准确，倒车时一直做 360° 观察，打方向的时机准确，没有碰车、没有碰路缘，停在车位中间、离路缘 30 厘米内，做得很好。',
+ okText:'停在参考车旁边的位置准确，倒车时一直'+(PK_V2?'观察后方和左边':'做 360° 观察')+'，打方向的时机准确，没有碰车、没有碰路缘，停在车位中间、离路缘 30 厘米内，做得很好。',
  setup(R){Object.assign(R,{x:.35,z:PB-26,h:0,gear:'D',ph:0});R.obst=[];
   PARKS.forEach((p,i)=>{const c=car(i===0?0xf4f6f8:[0x7b8794,0x1f2328,0x4a4f57,0x8e2b2b][Math.random()*4|0]);live.push(c);place(c,p[0],p[1],0,0)});      // 参考车固定是白车
   SCN.obst=PARKS.map(p=>[p[0],p[1],0]);obsLbl(0);R.bk=null;banner('考官：用前面那辆白车（车顶上方有蓝色箭头）做参考，在它后面平行停车','#ffe27a',1)},
