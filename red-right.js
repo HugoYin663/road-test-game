@@ -13,9 +13,11 @@ const AB=5,U0=60,U0N=-18,UEND0=ce+44,UENDG=ce+88;let UEND=UEND0;      // G 牌�
 const uAt=zz=>{for(let u=0;u<myLen;u+=.05)if(myPath(u)[1]>=zz)return u;return myLen};
 const uS=uAt(-19.3)-1.7,      // 停车线后的停车位置（车头离停车线约 0.6 米）
       uC=uAt(-17.7);          // 慢慢前移的最远位置：车头到人行横道边
-const vDrive=u=>u<uS-45?11:u<uS-18?7+4*(uS-18-u)/27:Math.max(2.4,7-4.6*(u-(uS-18))/18);      // 远处约 40 km/h，离停车线 45 米开始慢下来
+const vDrive=u=>u<uS-45?11:u<uS-18?5.5+5.5*(uS-18-u)/27:Math.max(1.6,5.5-3.9*(u-(uS-18))/18);      // 远处约 40 km/h，离停车线 45 米开始慢下来；到停车线时约 6 km/h（按晚了也只再滑十几厘米）
 // 从新起点开到原来起点（U0）要多花的时间：原来从 U0 以 7 m/s 开到 uS-18
-const LEADR=(()=>{let u=U0N,v=11,t=0;while(u<uS-18&&t<40){const vt=vDrive(u);v=v>vt?Math.max(vt,v-4*.02):Math.min(vt,v+2*.02);u+=v*.02;t+=.02}return Math.max(0,t-(uS-18-U0)/7)})();
+const LEADR=(()=>{const vOld=u=>u<uS-18?7:Math.max(2.4,7-4.6*(u-(uS-18))/18);      // 原来的速度：从 U0 以 7 m/s 开过来，到停车线 2.4 m/s
+ const run=(u,v,f)=>{let t=0;while(u<uS-.5&&t<60){const vt=f(u);v=v>vt?Math.max(vt,v-4*.02):Math.min(vt,v+2*.02);u+=v*.02;t+=.02}return t};
+ return Math.max(0,run(U0N,11,vDrive)-run(U0,7,vOld))})();      /* 到停车线要多花的时间：行人、车流、变灯都按这个往后推，保证你到停车线时的情况和原来一样 */
 const front=u=>{const a=myPath(u);return[a[0]+2.35*Math.sin(a[2]),a[1]+2.35*Math.cos(a[2])]};
 const mine=car(C[0]);
 let DIFF='easy',R=null,round=0,playing=false,gt=0,view=1,yawD=0,az=2.4,el=.85,drag=false,lx=0,ly=0,STD='g2';
@@ -199,7 +201,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   R.TR.list.forEach(s=>{const tArr=(a[0]-s.x)/Math.max(1,s.cv);if(s.x<a[0]+1&&(s.x>-14||tArr<3.2))ev('yieldX')});      // 横向车还没开过你的位置，并且已经在路口里或 3 秒内就到
   R.peds.forEach(p=>{if(p.hit)return;const c=pedPos(p,R.t);if(p.bike){if(Math.abs(c[1]+8.75)<.5&&c[0]>a[0]-14&&c[0]<a[0]+1.5)ev('yieldK')}})}
  // 行人：在你车头前的人行横道上、离你的路线很近时你还在动
- if(v>.3&&f[1]>-15.6)R.peds.forEach(p=>{if(p.bike||p.hit||p.k==='A')return;const c=pedPos(p,R.t);if(c[1]>-15&&c[1]<-11.5&&Math.abs(c[0])<10.5&&Math.abs(c[0]-f[0])<3.2)ev('yieldP')});
+ if(v>.3&&f[1]>-15.05)R.peds.forEach(p=>{if(p.bike||p.hit||p.k==='A')return;const c=pedPos(p,R.t);if(c[1]>-15&&c[1]<-11.5&&Math.abs(c[0])<10.5&&Math.abs(c[0]-f[0])<3.2)ev('yieldP')});
  // 本方绿灯后：和绿灯右转同一套判定——车身压到右侧人行横道时，人行横道上有行人就是没有让行；停在人行横道后面等不算
  if(GR.inBand(a))R.peds.forEach(p=>{if(p.k!=='A'||p.hit||!(p.dd!=null||pedSeg(p,R.t).v>0))return;if(GR.zone(pedPos(p,R.t)[1],p.side)===2)ev(p.side==='far'?'pedA':'pedB')});
  if(m==='stop'&&v<.05&&R.hitT==null&&!R.crash&&!R.crept&&GR.onE(a))ev('xwalk');      /* 红灯时自己前移出来观察、停在人行横道上不扣 */      // 停车时车身压在右侧人行横道上

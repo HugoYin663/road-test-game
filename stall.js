@@ -110,9 +110,9 @@ function parkDone(){const cs=corners(),zs=cs.map(q=>q[1]),xs=cs.map(q=>q[0]),zl=
 function acSpawn(R,d,seen){const c=car([0x8e2b2b,0x5a3e36,0xb9bec4][Math.random()*3|0]);live.push(c);const zMin=Math.min(...corners().map(q=>q[1]));R.ac={c,x:-1.9,z:zMin-d,v:0,t0:R.t,seen,phase:0}}
 function acStep(R,dt){const A=R.ac;if(!A||A.gone)return;const cs=corners(),xL=Math.min(...cs.map(q=>q[0])),zMax=Math.max(...cs.map(q=>q[1])),zMin=Math.min(...cs.map(q=>q[1]));
  const need=Math.min(-1.9,xL-.5-LW.HW),room=need>=-(AW-.35-LW.HW);      // 它要从你左边过去，左边那排车的车尾（车道边）是界
- const front=A.z+LW.HL,blocked=!room&&front>zMin-3&&A.z<zMax+LW.HL;      // 过不去：在你车后面 3 米停住等
- const vt=blocked||(!room&&front>zMin-4)?0:4.2;A.v+=Math.max(-5*dt,Math.min(2*dt,vt-A.v));if(!room&&front>zMin-3.2)A.v=Math.min(A.v,0);
- if(A.v===0&&!room&&!A.honk&&front>zMin-5){A.honk=1;honk()}
+ const front=A.z+LW.HL,behind=!A.done&&A.z-LW.HL<zMin,blocked=behind&&!room&&front>zMin-3;      // 过不去：在你车后面 3 米停住等（已经从你旁边过去了就不管）
+ const vt=blocked||(behind&&!room&&front>zMin-4)?0:4.2;A.v+=Math.max(-5*dt,Math.min(2*dt,vt-A.v));if(behind&&!room&&front>zMin-3.2)A.v=Math.min(A.v,0);
+ if(behind&&A.v===0&&!room&&!A.honk&&front>zMin-5&&R.t-A.t0>1){A.honk=1;honk()}      /* 只有它在你后面被你挡住时才按喇叭 */
  if(room)A.x+=Math.max(-1.2*dt,Math.min(1.2*dt,need-A.x));A.z+=A.v*dt;place(A.c,A.x,A.z,0,0);
  if(!A.done&&front>zMin-12&&A.z-LW.HL<zMax){A.phase=1;if(Math.abs(R.v)>.1)ev('noYieldCar')}
  if(!A.done&&A.phase===1&&A.z-LW.HL>zMax){A.done=true;const seen=A.seen||Math.max(R.oT.A||-9,R.mT||-9,R.oT.L||-9)>A.t0+.5;

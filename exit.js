@@ -198,7 +198,7 @@ function ocStep(dt){const O=R.OC;if(!O||O.gone)return;const t=R.t;
  O.v=vt<O.v?Math.max(vt,O.v-6*dt):Math.min(vt,O.v+3*dt);O.s+=O.v*dt;const p=ocAt(O.s);O.x=p[0];O.z=p[1];place(O.c,p[0],p[1],p[2],0);O.road=p[0]>XW-.5;
  if(!O.sgOff&&p[2]>=Math.PI-.01&&O.s>14){O.sgOff=1;carSig(O.c,null)}      /* 转完关灯 */
  if(p[1]<-160){O.gone=true;O.c.visible=false}}
-function ocBusy(){const O=R.OC;return O&&!O.gone&&O.z>ZC-14}      // 对面右转车还没转完、还在路口附近
+function ocBusy(){const O=R.OC;return O&&!O.gone&&!O.sgOff}      // 对面右转车还没转完（车身还没摆正、没关灯）；已经转完往前开走了就不算你没让
 function ecStep(dt){const E=R.EC;if(!E||E.gone)return;let vt=E.st==='go'?(E.road?VR:6):E.st==='hold'?0:6;
  if(!E.sgOff&&E.s>ECP.sH-25)carSig(E.c,'R');if(E.road&&!E.sgOff&&E.z>ZC+12){E.sgOff=1;carSig(E.c,null)}      /* 快到大路边就打右灯，转上大路以后关灯 */
  if(E.st==='drive'){vt=Math.min(vt,Math.sqrt(2*1.5*Math.max(0,ECP.sH-E.s)));if(E.s>=ECP.sH-.05&&E.v<.1)E.st='wait'}
