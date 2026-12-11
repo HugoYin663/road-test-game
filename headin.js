@@ -27,7 +27,7 @@ const HI_TXT={
  notDeep:["车尾留在车道上","要开到底一点：车尾不要伸在车道上（车尾在车位线以内），车头也不要碰到前面的路缘。"],
  wheelNotStr:["停好后方向盘没有回正","和车位线平行时就要回正方向盘，停好时车轮是正的。"],
  manyMoves:["调整超过两次","开进去以后，往后倒、再往前算一次调整，最多两次。调整太多次，说明开始转的位置或打方向的时机不对。"],
- no360:["倒车前没有做 360° 观察","每次开始倒车之前，都要把四周看一遍（360° 观察），确认没有车、行人再倒。"],
+ no360:["倒车前没有做后方观察","每次开始倒车之前，都要先看一眼中镜、再转头从后窗看正后方（按住“后方观察”），两边也要看，确认没有车、行人再倒。"],
  noYieldCar:["车道上有车开过来时没有停下让它","车道上对面开过来的车离你很近时，不要把车头摆进它的车道：先停住让它过去，再转进车位。"],
  noP:["没有挂 P 停好","停车的最后一步要挂 P，再拉手刹。"],
  hitCone:["碰到了锥桶","放了锥桶的车位不能停。开进车位时看着两边的车和锥桶，慢慢开，随时准备停车。"],
@@ -99,7 +99,7 @@ function trafStep(dt){const TF=R.tf;['N','S'].forEach(L=>{const dir=L==='N'?1:-1
   if(o.L==='N'&&R.EC&&R.EC.road&&!R.EC.gone){const g=R.EC.z-o.z;if(g>-.01&&g<5.6){o.z=R.EC.z-5.6;o.v=Math.min(o.v,R.EC.v)}}
   if(inL){const zs=cs.map(q=>q[1]),z0=Math.min(...zs),z1=Math.max(...zs);if(o.dir>0&&o.z+LW.HL>z0-.4&&o.z<z1){o.z=Math.min(o.z,z0-.4-LW.HL);o.v=0}if(o.dir<0&&o.z-LW.HL<z1+.4&&o.z>z0){o.z=Math.max(o.z,z1+.4+LW.HL);o.v=0}}      /* 无论如何不会开进你的车里 */
   place(o.c,o.x,o.z,o.dir>0?0:Math.PI,0);if(Math.abs(o.z-ZC)>230){o.c.visible=false;o.gone=1}})}
-// ---------------- 按键：大路和通道里（系统开）用右转灯；自己停车时换成看左边、360° 观察 ----------------
+// ---------------- 按键：大路和通道里（系统开）用右转灯；自己停车时换成看左边、后方观察 ----------------
 function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};{const ti=TURNIN&&(!TINP||!R||R.ph===0)&&!manual;document.body.classList.toggle('ti',ti);const c=$('bcm'),b=$('bshRR');if(c){c.dataset.m=ti?'mir':'mirC';c.innerHTML=ti?TT('中、侧镜')+'<small>Mirrors</small>':TT('中镜')+'<small>Centre mirror</small>'}if(b)b.innerHTML=ti?TT('盲点')+'<small>Shoulder check</small>':TT('右后观察')+'<small>Look back</small>'}      /* 右转回考场：按键和“绿灯右转”一样 */
  sh('bsigRR',!manual);sh('bsigR',manual);sh('bmir',manual);
  sh('blr',TURNIN&&(!TINP||!R||R.ph===0)&&!manual);      /* 右转回考场：过人行横道前做左右观察 */

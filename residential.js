@@ -40,8 +40,8 @@ const RS_TXT=Object.assign({},pre('hp',{
  farCurb:["开始调头前离路缘太远","三点调头要先停在离右边路缘 30 厘米以内，路面才够用。"],
  noSigL:["往前左转前没有打左转灯","第一步往前左转之前，要打左转灯、看后视镜、回头看左边盲点。"],
  noShoulderL:["往前左转前没有看左边盲点","第一步往前左转之前，车身和路平行，按换线的方式做左侧观察：中镜、左镜、回头看左边盲点，后面可能有车正开过来。车横在路上以后（夹角超过约 35°），左侧、右侧观察就像路口一样：看侧镜、再看路的左边、右边有没有车和人。"],
- noScan:["开始调头前没有做 360° 观察","三点调头之前要做 360° 观察：路上两个方向的车、自行车、行人都要确认没有。"],
- no360:["倒车前没有做 360° 观察","倒车之前要做 360° 观察（四周看一遍，包括正后面），确认没有车、自行车、行人再倒。"],
+ noScan:["开始调头前没有做后方观察","三点调头之前要做后方观察：路上两个方向的车、自行车、行人都要确认没有。"],
+ no360:["倒车前没有做后方观察","倒车之前要先看一眼中镜、再转头从后窗看正后方（按住“后方观察”），左右两边也要看，确认没有车、自行车、行人再倒。"],
  noSigR2:["倒车前没有打右转灯","第二步倒车之前，按 M.S.B.：看后视镜、打右转灯、回头看。"],
  noSigL3:["最后往前开之前没有打左转灯","最后一步往前开之前，看后视镜、打左转灯、看盲点，再开走。"],
  touchCurb:["车轮碰到了路缘","往前、倒车都要在碰到路缘之前停住。"],
@@ -59,10 +59,10 @@ const RS_TXT=Object.assign({},pre('hp',{
  notPar:["不平行于路缘","停好后车身要和路缘平行：前轮、后轮离路缘差不多远。差得多，就再往前或往后调整一下。"],
  notCentre:["没有停在车位中间","停好后前后都要留出空间：挂 D 往前一点，停在两辆车中间（能看到前车的后轮落地处）。"],
  manyMoves:["调整超过两次","倒进去以后，往前、再往后算一次调整，最多两次（最后往前停到中间不另算）。调整太多次，说明打方向的时机不对。"],
- no360:["倒车前没有做 360° 观察","每次开始倒车之前，都要把四周看一遍（360° 观察：左后盲点、左镜、中镜、右镜、右后盲点、正后面），确认没有车、自行车、行人再倒。"],
- few360:["倒车过程中 360° 观察不够","平行停车要一直观察四周：倒车前做一次 360° 观察，车身斜着回正时再做一次，往左打方向前再做一次（至少 3 次）。"],
+ no360:["倒车前没有做后方观察","每次开始倒车之前，都要先看一眼中镜、再转头从后窗看正后方（按住“后方观察”），两边也要看，确认没有车、自行车、行人再倒。"],
+ few360:["倒车过程中 后方观察不够","平行停车要一直观察：倒车前做一次 后方观察，车身斜着回正时再做一次，往左打方向前再做一次（至少 3 次）。"],
  noYieldBike:["有自行车过来时没有停车让行","倒车、打方向时车头会摆到车道上。发现后面有自行车过来，要停车让它先过去，再继续。"],
- noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（360° 观察、左镜）。倒车时要一直观察四周。"],
+ noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（后方观察、左镜）。倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P（再熄火、拉手刹）。"]}));
 const RS_SER=[];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway','noFinish']:p==='tp'?['unsafe','tpBike']:['notIn','noYieldBike','notDone']).forEach(k=>RS_SER.push(p+'_'+k)));
 const E=k=>ev(R.task+'_'+k);      // 记错误（带前缀）
@@ -71,10 +71,10 @@ function tagEv(){R.ev.forEach(e=>{if(!/^(hp|tp|pk)_/.test(e.key))e.key=R.task+'_
 // 按键：每个小项用和单项练习一样的按键
 const BTN={
  hp:{bsigL:['sigL','左转灯<small>Signal</small>',''],bsigR:['sigR','右转灯<small>Signal</small>',''],bshL:['obsL','左侧观察<small>中镜＋左镜＋左盲点</small>','#7b5bd6'],bshR:['obsR','右侧观察<small>中镜＋右镜＋右盲点</small>','#7b5bd6'],bback:null,bmir:null,gN:1,gPB:1},
- tp:{bsigL:['sigL','左转灯<small>Signal</small>',''],bsigR:['sigR','右转灯<small>Signal</small>',''],bshL:['obsL','左侧观察<small>左镜＋看左边</small>','#7b5bd6'],bshR:['obsR','右侧观察<small>右镜＋看右边</small>','#7b5bd6'],bback:['obs360','360°观察<small>四周看一遍</small>','#d98a1f'],bmir:null,gN:0,gPB:0},
- pk:{bsigL:['sigR','右转灯<small>Signal</small>',''],bsigR:['obsR','右侧观察<small>两面镜＋右盲点</small>','#7b5bd6'],bshL:['mL','左镜<small>按住看左外后视镜</small>','#3a7d8c'],bshR:['mR','右镜<small>按住看右外后视镜</small>','#3a7d8c'],bback:null,bmir:['obs360','360°观察<small>四周看一遍</small>','#d98a1f'],gN:0,gPB:1}};
+ tp:{bsigL:['sigL','左转灯<small>Signal</small>',''],bsigR:['sigR','右转灯<small>Signal</small>',''],bshL:['obsL','左侧观察<small>左镜＋看左边</small>','#7b5bd6'],bshR:['obsR','右侧观察<small>右镜＋看右边</small>','#7b5bd6'],bback:['obs360','后方观察<small>按住看后窗</small>','#d98a1f'],bmir:null,gN:0,gPB:0},
+ pk:{bsigL:['sigR','右转灯<small>Signal</small>',''],bsigR:['obsR','右侧观察<small>两面镜＋右盲点</small>','#7b5bd6'],bshL:['mL','左镜<small>按住看左外后视镜</small>','#3a7d8c'],bshR:['mR','右镜<small>按住看右外后视镜</small>','#3a7d8c'],bback:['obs360','后方观察<small>按住看后窗</small>','#d98a1f'],bmir:['obsL','左侧观察<small>按住看左后方</small>','#7b5bd6'],gN:0,gPB:1}};      /* 平行停车按键 2.0：左侧观察＋后方观察，左镜、右镜照旧（1.0 是 bback:null,bmir:360°观察） */
 let BG1=null;
-function setBtns(t){const B=BTN[t];if(!BG1){BG1={};['bsigL','bsigR'].forEach(id=>{const e=$(id);if(e)BG1[id]=e.style.background})}
+function setBtns(t){const B=BTN[t];SCN.tpLook=t==='tp';SCN.pkLook=t==='pk';      /* 三点调头横在路上：路口式观察（左边探头）；平行停车：左侧观察直接回头看左后方 */if(!BG1){BG1={};['bsigL','bsigR'].forEach(id=>{const e=$(id);if(e)BG1[id]=e.style.background})}
  ['bsigL','bsigR','bshL','bshR','bback','bmir'].forEach(id=>{const e=$(id);if(!e)return;const c=B[id];if(!c){e.style.display='none';return}e.style.display='';e.dataset.m=c[0];e.innerHTML=c[1];e.style.background=c[2]||BG1[id]||''});
  document.body.classList.toggle('lo2',!B.bback&&!B.bmir);      /* 最下面一排没有键：四个键整体往下挪，不留空 */
  {const n=$('gN');if(n)n.style.display=B.gN?'':'none';const p=$('gPB');if(p)p.style.display=B.gPB?'':'none'}
@@ -188,7 +188,7 @@ function pkStep(R,dt){const t=R.t;
  // 系统沿车道往南开；你点“停车”停在参考车旁边，然后自己倒车
  if(R.auto&&R.stopReq&&R.v===0){R.auto=null;R.w=0;cruiseUI(false);R.gas=false;mk();tip('停住了，现在自己开：按住“缓慢移动”慢慢走（松手就停），按 ⟲ ⟳ 打方向时车也会自己微微挪动，P R D 换挡')}
  if(R.auto&&R.ph===0&&R.z<PZA-8){ev('missed');finish();return}
- if(R.ph===0&&!R.auto&&R.v===0&&R.z>PZA-4&&R.z<PZA+6){R.ph=1;R.n360b=R.n360||0;R.bkK=1;obsLbl(1);tip('挂 R，做 360° 观察，慢慢倒进车位（倒车时一直观察）')}
+ if(R.ph===0&&!R.auto&&R.v===0&&R.z>PZA-4&&R.z<PZA+6){R.ph=1;R.n360b=R.n360||0;R.bkK=1;obsLbl(1);tip('挂 R，做后方观察，慢慢倒进车位（倒车时一直观察）')}
  if(R.ph===1&&R.v<-.05){R.ph=2;R.moves=0;R.segD=0}
  if(HARD)bikeStep(R,dt);
  if(R.ph===2)R.segD=(R.segD||0)+Math.abs(R.v)*dt;

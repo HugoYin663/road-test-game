@@ -2,7 +2,7 @@
 // stall.js — 项目：停车场倒车入位（尾进，90° 车位）
 // 步骤（教材 PROCEDURE FOR 90 DEGREE PARKING – BACKING IN）：
 //  1 Safety Scan 看清要停的车位安全、空着、可以停  2 M.S.B. 看镜、打右转灯、看右边盲点
-//  3 Position 停在离参考车至少 2 米，司机对着参考车的第 4 个角（远端的车头角）  4 Gear 挂 R，360° 观察
+//  3 Position 停在离参考车至少 2 米，司机对着参考车的第 4 个角（远端的车头角）  4 Gear 挂 R，后方观察
 //  5 Aim 往后看着要走的路线  6 Roll 慢慢倒（走路的速度）  7 Steering 方向盘往右打到底  8 Straighten 和旁边的车平行时回正
 //  9 Shut-down 挂 P、拉手刹
 // ============================================================
@@ -21,9 +21,9 @@ notAlign:["没有和两边的车对齐","后面离路缘多远不好看，要用
  notDeep:["车头伸出了车位","要倒到底一点：车头不要伸到车道上（车头在车位线以内），车尾也不要碰到后面的路缘。"],
  wheelNotStr:["停好后方向盘没有回正","和旁边的车平行时就要回正方向盘（Straighten），停好时车轮是正的。"],
  manyMoves:["调整超过两次","倒进去以后，往前、再往后算一次调整，最多两次。调整太多次，说明起始位置或打方向的时机不对。"],
- no360:["倒车前没有做 360° 观察","每次开始倒车之前，都要把四周看一遍（360° 观察：左后盲点、左镜、中镜、右镜、右后盲点、正后面），确认没有车、行人再倒。"],
+ no360:["倒车前没有做后方观察","每次开始倒车之前，都要先看一眼中镜、再转头从后窗看正后方（按住“后方观察”），两边也要看，确认没有车、行人再倒。"],
  noYieldCar:["车道上有车过来时没有停下让它先过","停车场的车道上有车开过来时，先停住让它过去，再倒车。你一动，车头就会摆到车道上挡住它。"],
- noSeeCar:["没有发现车道上过来的车","这次你正好停着，那辆车过去了，但它过来之前你没有观察（360° 观察、左镜）。倒车前和倒车时要一直观察四周。"],
+ noSeeCar:["没有发现车道上过来的车","这次你正好停着，那辆车过去了，但它过来之前你没有观察（后方观察、左镜）。倒车前和倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P，再拉手刹。"],
  hitCone:["碰到了锥桶","放了锥桶的车位不能停。倒车时看着两边的车和锥桶，慢慢倒，随时准备停车。"]};
 // ---------------- 场景 ----------------
@@ -51,7 +51,7 @@ for(let k=-30;k<=30;k++)[-1,1].forEach(s=>{const p=mesh(SLINE,LOT.YEL,-(s*(AW+SD
 // 停着的车：右边一排、左边一排；空车位是第 0 个；参考车（白车）在第 1 个
 const PCOLS=[0xf4f6f8,0x1f2328,0x1f2328,0xb9bec4,0x7b8794,0x5a3e36,0x4a4f57,0x5c6b7a,0xeceff1];
 const PARKS=[],CONES=[],LX=PCX-LW.HL-2.2-LW.HW;      // 开过来时离参考车的车头（车道边）约 2.2 米
-// 只有空车位两边各一辆车（尾进，绿色）；再往外右边 2 个车位放红白锥桶（不能停），其他车位零星几辆车：画得少，转头、360° 观察不卡
+// 只有空车位两边各一辆车（尾进，绿色）；再往外右边 2 个车位放红白锥桶（不能停），其他车位零星几辆车：画得少，转头、后方观察不卡
 for(let k=-22;k<=22;k++)[1,-1].forEach(s=>{
  if(s>0&&k===0)return;      // 空车位
  if(s>0&&Math.abs(k)>=2&&Math.abs(k)<=3){CONES.push([s*PCX,ZS(k)]);return}
@@ -70,15 +70,15 @@ const SCENE={creepMode:true,g:0,Y:()=>0,TXT:ST_TXT,tpObs:()=>true,      /* 左�
  curbs:[{side:1,x:XC},{side:-1,x:-XC}],
  // 考试模式：在停车场的车道里约 15 km/h 开过来，一开始考官就发指令；开过空车位时系统减到很慢，你在合适的地方点“停车”
  exam:{laneX:LX,startZ:-32,crawlZ:-13,crawlV:1.2,missZ:11,side:'R',vcr:15/3.6,insText:'考官：右边那个空车位（上方有蓝色箭头），倒车停进去（back into the parking spot on your right）'},
- okText:'起始位置准确，倒车前做了 360° 观察，往右打到底、和旁边的车平行时回正，车停在车位正中间、车身摆正，挂 P、拉手刹，做得很好。',
+ okText:'起始位置准确，倒车前做了 后方观察，往右打到底、和旁边的车平行时回正，车停在车位正中间、车身摆正，挂 P、拉手刹，做得很好。',
  setup(R){Object.assign(R,{x:LX,z:5.3,h:0,gear:'D',ph:EXAM?0:1});R.ac=null;R.n360b=0;
   {const L=PARKS.map(p=>{const c=car(p[3]);place(c,p[0],p[1],p[2],0);return c});live.push(typeof freezeCars==='function'?freezeCars(L):(L.forEach(c=>live.push(c)),L[0]))}      /* 停着的车合并成几块，转头看时不卡 */
   SCN.obst=PARKS.map(p=>[p[0],p[1],p[2]]);
-  if(!EXAM)banner('挂 R，做 360° 观察，慢慢往后倒，方向盘往右打到底','#ffe27a',1)},
+  if(!EXAM)banner('挂 R，做后方观察，慢慢往后倒，方向盘往右打到底','#ffe27a',1)},
  onGear(g){R.gT=R.t;if(R.ph===2&&g==='P'){R.ph=3;R.pT=R.t}else if(R.ph===3&&g!=='P')R.ph=2},      /* 挂 P 又马上换回 R/D：当作误操作，继续 */
  onHandover(R){R.ph=1;R.n360b=R.n360||0;      // 停下的位置不算对错：停早了、停晚了，下一步还可以往前或往后调位置
-  tip('挂 R，做 360° 观察，慢慢往后倒，方向盘往右打到底')},
- // 困难模式：停下以后第一次 360° 观察时，车道上有一辆车从后面开过来
+  tip('挂 R，做后方观察，慢慢往后倒，方向盘往右打到底')},
+ // 困难模式：停下以后第一次 后方观察时，车道上有一辆车从后面开过来
  on360Start(R){if(HARD&&!R.ac&&R.ph>=1)acSpawn(R,30,true)},
  onSeg(dir,n){if(HARD&&!R.ac&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))acSpawn(R,16,false);
   if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
@@ -105,7 +105,7 @@ function parkDone(){const cs=corners(),zs=cs.map(q=>q[1]),xs=cs.map(q=>q[0]),zl=
 // 指定车位上方的蓝色箭头
 {const a=new T.Mesh(new T.ConeGeometry(.6,1.4,4),BM(0x1f6feb));a.rotation.x=Math.PI;a.position.set(-PCX,3.2,ZS(0));scene.add(a)}
 // 困难模式：车道上一辆车从后面开过来，从你的左边过去
-//  · 停下以后第一次 360° 观察时它出现：你会看到它，等它过去再倒就对了
+//  · 停下以后第一次 后方观察时它出现：你会看到它，等它过去再倒就对了
 //  · 没做观察就开始动车：它马上过来，你在动 → 没让行；你的车头已经摆到车道上，它就停下来等你（按喇叭）
 function acSpawn(R,d,seen){const c=car([0x8e2b2b,0x5a3e36,0xb9bec4][Math.random()*3|0]);live.push(c);const zMin=Math.min(...corners().map(q=>q[1]));R.ac={c,x:-1.9,z:zMin-d,v:0,t0:R.t,seen,phase:0}}
 function acStep(R,dt){const A=R.ac;if(!A||A.gone)return;const cs=corners(),xL=Math.min(...cs.map(q=>q[0])),zMax=Math.max(...cs.map(q=>q[1])),zMin=Math.min(...cs.map(q=>q[1]));

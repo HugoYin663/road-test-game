@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>停车场头进 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1208h"></script>
+<script src="lib/mockfx.js?v=1208i"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -81,7 +81,7 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <button class="b pos" id="bsigL" data-m="sigL">左转灯<small>Signal</small></button>
 <button class="b pos" id="bsigRR" data-m="sigR">右转灯<small>Signal</small></button>
 <button class="b pos" id="bsigR" data-m="lookL" style="background:#7b5bd6">左侧观察<small>按住一直看</small></button>
-<button class="b pos" id="bmir" data-m="obs360" style="background:#d98a1f;font-size:17px;white-space:nowrap">360°观察<small>四周看一遍</small></button>
+<button class="b pos" id="bmir" data-m="obs360" style="background:#d98a1f;font-size:17px;white-space:nowrap">后方观察<small>按住看后窗</small></button>
 <button class="b pos" id="bshL" data-m="mL" style="background:#3a7d8c">左镜<small>按住看左外后视镜</small></button>
 <button class="b pos" id="bshR" data-m="mR" style="background:#3a7d8c">右镜<small>按住看右外后视镜</small></button>
 <button class="b pos" id="bcm" data-m="mirC" style="background:#d98a1f;left:calc(114px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))">中镜<small>Centre mirror</small></button>
@@ -96,23 +96,23 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <h2>停车场头进（车头朝里停车）· 3D</h2>
 <p>你在大路上往北开。考官：<b>前面右转进停车场</b>；进了通道：<b>前面左转进车道</b>；进了车道：<b>左边那个空车位（上方有蓝色箭头），车头朝里停进去</b>。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>练习</b><span>从大路开始：进口没有行人，对面没有车开过来，路上车很少</span></button><button class="md" data-diff="park"><b>只练停进车位</b><span>直接从车道里开始，专门练开进车位</span></button><button class="md" data-diff="hard"><b>困难模式</b><span>进口有行人，对面有车，停车时车道上还有车开过来</span></button></div>
-<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>左、右转灯</b></li><li>系统驾驶时：<b>停车</b>／<b>行驶</b>，到车位前选好位置点停车</li><li>停下以后自己开：<b>油门</b>（按住慢慢走）、方向盘 <b>⟲ ⟳</b>、档位 <b>P R D</b>、<b>看左边</b>、<b>360° 观察</b></li><li>停好后挂 <b>P</b>、拉<b>手刹</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>路上、停车场通道里的方向和车速</li><li>快到车位时自动降到很慢</li></ul></div></details>
+<details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>左、右转灯</b></li><li>系统驾驶时：<b>停车</b>／<b>行驶</b>，到车位前选好位置点停车</li><li>停下以后自己开：<b>油门</b>（按住慢慢走）、方向盘 <b>⟲ ⟳</b>、档位 <b>P R D</b>、<b>看左边</b>、<b>后方观察</b>（按住一直看）</li><li>停好后挂 <b>P</b>、拉<b>手刹</b></li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>路上、停车场通道里的方向和车速</li><li>快到车位时自动降到很慢</li></ul></div></details>
 <p class="mu">参考 90 DEGREE PARKING (FORWARD) 的步骤。仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1208h"></script>
-<script src="lib/en.js?v=1208h"></script>
-<script src="lib/actors.js?v=1208h"></script>
-<script src="lib/mirgeo.js?v=1208h"></script>
-<script src="lib/cockpit.js?v=1208h"></script>
-<script src="lib/ui.js?v=1208h"></script>
-<script src="lib/houses.js?v=1208h"></script>
-<script src="lib/hood.js?v=1208h"></script>
-<script src="lib/lowspeed.js?v=1208h"></script>
-<script src="lib/hq.js?v=1208h"></script>
-<script src="lib/plaza.js?v=1208h"></script>
-<script src="headin.js?v=1208h"></script>
-<script src="lib/voice.js?v=1208h"></script>
-<script src="lib/mock.js?v=1208h"></script>
-<script src="lib/sit.js?v=1208h"></script>
+<script src="lib/core.js?v=1208i"></script>
+<script src="lib/en.js?v=1208i"></script>
+<script src="lib/actors.js?v=1208i"></script>
+<script src="lib/mirgeo.js?v=1208i"></script>
+<script src="lib/cockpit.js?v=1208i"></script>
+<script src="lib/ui.js?v=1208i"></script>
+<script src="lib/houses.js?v=1208i"></script>
+<script src="lib/hood.js?v=1208i"></script>
+<script src="lib/lowspeed.js?v=1208i"></script>
+<script src="lib/hq.js?v=1208i"></script>
+<script src="lib/plaza.js?v=1208i"></script>
+<script src="headin.js?v=1208i"></script>
+<script src="lib/voice.js?v=1208i"></script>
+<script src="lib/mock.js?v=1208i"></script>
+<script src="lib/sit.js?v=1208i"></script>
 </body></html>
