@@ -154,7 +154,7 @@ function tpSeg(dir,n){if(R.ph<1)return;if(dir<0&&R.ph>=2&&(R.oT.A==null||R.t-R.o
  else if(R.ph>=4&&dir<0)E('tooMany')}
 function tpStep(R,dt){const t=R.t;
  if(R.ph===0&&!R.cruise&&R.x>2.45&&!R.c0){R.c0=1;msb('R',{sig:'tp_noSigR',mir:'tp_noMirror',sh:'tp_noShoulderR'})}
- if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD)R.trT=R.t+.3;tip('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始')}}
+ if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD&&Math.random()<.5)R.trT=R.t+.3;      /* 对面来车：一半的概率出现 */tip('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始')}}
  // 往前、方向盘往左打：这时才算开始调头。停的位置（挡没挡车道口、离路缘多远）也在这时候判——停下后还可以往前后调整
  if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)E('farCurb')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});tip('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前')}
  if(!R.tr&&t>R.trT&&R.ph<3&&(!R.fo||R.fo.gone||R.fo.back&&t-(R.fo.backT||0)>5))trSpawn(R);      /* 后面跟的车超过去 5 秒以后，对面才来车（不会和它迎面撞上，也不会一辆刚过去马上又来一辆） */
@@ -175,7 +175,6 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  const near=pts.filter(p=>{const d=(p[1]-c.z)*c.dir;return d>-6&&d<90});
  const xs=near.map(p=>p[0]),mn=Math.min(...xs),mx=Math.max(...xs),occ=near.length>0;
  const clear=x=>!occ||x+1.25<mn-.3||x-1.25>mx+.3;
- if(c.sty==null)c.sty=Math.random()<.5?'wait':'pass';      /* 两种司机：远远停下等你调完；或者提前开到能超车的那一边，空当够了就过去 */
  c.rs=Math.abs(R.v)<.1?(c.rs||0)+dt:0;
  const blk=!clear(c.lx),L=[[-HRW+.15,mn-.3],[mx+.3,HRW-.15]].filter(q=>q[1]-q[0]>=2.4).sort((p,q)=>Math.abs((p[0]+p[1])/2-c.x)-Math.abs((q[0]+q[1])/2-c.x));
  let gap=99;near.forEach(p=>{if(Math.abs(p[0]-c.x)<1.25){const d=(p[1]-c.z)*c.dir-2.3;if(d>-1)gap=Math.min(gap,d)}});
@@ -184,8 +183,7 @@ function trafficStep(R,dt){const c=R.tr,t=R.t;if(c.out){trOut(R,c,dt);return}if(
  else{const go=c.det||L.length&&(c.rs>.3||L[0][1]-L[0][0]>=2.8);      /* 空当够了（你停住，或者你往前挪、让出了很宽的空当）：它就过去 */
   if(go&&L.length){tx=(L[0][0]+L[0][1])/2;c.det=1;vt=3}
   else if(go){tx=c.x;c.det=1;vt=3}
-  else if(c.sty==='pass'&&gap<70){tx=c.ptx!=null?c.ptx:(c.ptx=(mn+mx)/2>0?-HRW+1.5:HRW-1.5);vt=Math.min(6,Math.sqrt(2*1.5*Math.max(0,gap-12)))}      /* 提前开到超车的那一边，慢慢靠近，最近停在 12 米外 */
-  else vt=Math.min(13,Math.sqrt(2*1.5*Math.max(0,gap-25)))}      /* 远远停下（约 25 米外），等你调完 */
+  else vt=Math.min(13,Math.sqrt(2*1.5*Math.max(0,gap-30)))}      /* 保持靠中线的行驶位置，远远停下（约 30 米外）等你；有空当了再稍微绕一下慢慢过去 */
  if(gap<3)vt=0;
  const sw=tx!=null&&Math.abs(tx-c.x)>.25;
  c.wait=c.v<.3?c.wait+dt:0;
