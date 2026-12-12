@@ -109,7 +109,7 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
    if(R.insR===1){R.insR=2;const b=$('bsig');b.dataset.m='sigR';b.innerHTML='右转灯<small>Signal</small>'}      /* 车道尽头右转：自己打右转灯、看左右，有车就停下让，没车就慢慢转过去 */
    if(R.EV.ec&&!R.EC&&R.z<-5)ecSpawn();
    if(R.EV.pe&&!R.PE&&R.z<ZA+25)peSpawn(ZB-13);      /* 困难：你在车道里往南开、离尽头约 25 米时，出口人行道南边有人走过来 */
-   if(HARD&&!R.OC&&R.z<-5)ocSpawn();
+   if(!R.OC&&R.z<-5)ocSpawn();      /* 简单：它在你右转的时候就转完了；困难：等到两边都空、它晚一秒起步，看你让不让 */
    if(R.EC&&R.EC.st==='hold'&&R.z-LW.HL<ZA+8&&R.v>.3)R.EC.st='drive';      /* 困难：快到车道尽头时，左边（商铺那头）开过来一辆车，正好在你要右转时经过：要停下让它 */
    if(!R.endChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.endChk=1;if(R.sig!=='R')ev('noSigR');if(!sawScan(12))ev('noScanEnd')}
    if(R.EC&&!R.ecChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.ecChk=1;const E=R.EC,xs=corners().map(q=>q[0]);if(!E.gone&&E.x+LW.HL>Math.min(...xs)-1&&E.x-LW.HL<Math.max(...xs)+12)ev('noYieldEC')}      /* 你转进通道时，左边开过来的车还没过去、离你又不远 */
@@ -118,7 +118,8 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
   // ---------- 往出口、上大路 ----------
   if(R.ph===3){const fx=frontX();
    if(R.EV.pe&&!R.PE)peSpawn(ZB-4);      /* 万一还没出来：就在近处出来 */
-   if(HARD&&!R.injT&&fx<XR+9){R.injT=1;const q=R.tf.q,add=(L,ta)=>{if(!q[L].some(x=>Math.abs(x-ta)<2)&&!R.tf.cars.some(o=>!o.gone&&o.L===L&&Math.abs((ZC-o.z)*o.dir/VR-(ta-R.t))<2)){q[L].push(ta);q[L].sort((a,b)=>a-b)}};add('N',R.t+4);add('S',R.t+6.5);add('N',R.t+9)}      /* 困难：快到大路边时，左右两边都有直行车过来：要等它们过去再左转 */
+   if(HARD&&!R.injT&&fx<XR+9){R.injT=1;const q=R.tf.q,add=(L,ta)=>{if(!q[L].some(x=>Math.abs(x-ta)<2)&&!R.tf.cars.some(o=>!o.gone&&o.L===L&&Math.abs((ZC-o.z)*o.dir/VR-(ta-R.t))<2)){q[L].push(ta);q[L].sort((a,b)=>a-b)}};add('N',R.t+4);add('S',R.t+6.5);add('N',R.t+9);['N','S'].forEach(L=>{q[L]=q[L].filter(x=>x<R.t+10.5||x>R.t+26)})}      /* 这几辆过去以后，两边留出一段很长的空档（你左转、对面右转都安全） */
+   if(!HARD&&!R.injT&&fx<XR+9){R.injT=1;const q=R.tf.q,add=(L,ta)=>{if(!q[L].some(x=>Math.abs(x-ta)<3)&&!R.tf.cars.some(o=>!o.gone&&o.L===L&&Math.abs((ZC-o.z)*o.dir/VR-(ta-R.t))<3)){q[L].push(ta);q[L].sort((a,b)=>a-b)}};add('N',R.t+3.5);add('S',R.t+6)}      /* 简单：左右各来一辆（车少，但不是没有） */      /* 困难：快到大路边时，左右两边都有直行车过来：要等它们过去再左转 */
    if(!R.sigLchk&&fx<XR+1.5){R.sigLchk=1;if(R.sig!=='L')ev('noSigL2')}      /* 右转完到大路边只有十几米：车头到了大路边上还没打左转灯才算错（留出关右转灯、打左转灯的时间） */
    if(R.v===0&&R.stopReq){const d=fx-XR;if(R.minStop==null||d<R.minStop)R.minStop=d}
    if(fx<XR-.3){R.ph=4;      // 车头进了大路：这时判断
@@ -193,11 +194,16 @@ function ecSpawn(){const c=car([0xb9bec4,0x3a7d44,0x4a4f57][Math.random()*3|0]);
 function ocAt(s){const x0=XW-4.2,z0=ZC-1.75,r=SX-(XW-1),L1=XW-1-x0,LA=r*Math.PI/2;if(s<L1)return[x0+s,z0,Math.PI/2];if(s<L1+LA){const a=(s-L1)/r;return[XW-1+r*Math.sin(a),z0-r+r*Math.cos(a),Math.PI/2+a]}return[SX,z0-r-(s-L1-LA),Math.PI]}
 function ocSpawn(){const c=car(0x7b8794);live.push(c);R.OC={c,s:0,v:0,st:'hold'};const q=ocAt(0);place(c,q[0],q[1],q[2],0);carSig(c,'R')}      /* 等着右转：打右灯 */
 function ocStep(dt){const O=R.OC;if(!O||O.gone)return;const t=R.t;
- if(O.st==='hold'&&R.ph>=3&&frontX()<XR+6){const sb=R.tf.cars.some(o=>!o.gone&&o.L==='S'&&o.z>ZC-6&&(o.z-ZC)/Math.max(o.v,1)<6);if(!sb){O.st='go';O.t0=t}}      /* 你快到大路边时它开始转（看好往南的车流有空档） */
+ if(O.st==='hold'){const sb=R.tf.cars.some(o=>!o.gone&&o.L==='S'&&o.z>ZC-6&&(o.z-ZC)/Math.max(o.v,1)<6);
+  if(!HARD){if(R.auto&&R.auto.i>=PATH.i1-12&&!sb){O.st='go';O.t0=t}}      /* 简单：你快到车道尽头右转时它就转，你到大路边时它已经转完开走 */
+  else if(R.ph>=3&&frontX()<XR+6){if(exClear(10)){O.clr=O.clr||t;if(t-O.clr>=1){O.st='go';O.t0=t}}else O.clr=0}}      /* 困难：你到了大路边，两边都空出来（你左转也安全）以后，它晚 1 秒起步：看你会不会让它 */
  let vt=O.st==='go'?(O.s<12?5:VR):0;const q=ocAt(O.s);{const cs=corners();const blk=cs.some(p=>Math.abs(p[0]-SX)<3&&p[1]<q[1]+2&&p[1]>q[1]-12)&&O.s>4;if(blk)vt=0}      /* 你已经开进了它要去的车道：它停下 */
+ if(R.ev.some(e=>e.key==='noYieldOC')&&!O.sgOff){if(O.st==='go'&&!O.hk){O.hk=1;honk()}if(R.z>ZC-18)vt=0}      /* 你抢在它前面开上了大路：它刹住、按喇叭，等你开远了再转 */
  O.v=vt<O.v?Math.max(vt,O.v-6*dt):Math.min(vt,O.v+3*dt);O.s+=O.v*dt;const p=ocAt(O.s);O.x=p[0];O.z=p[1];place(O.c,p[0],p[1],p[2],0);O.road=p[0]>XW-.5;
  if(!O.sgOff&&p[2]>=Math.PI-.01&&O.s>14){O.sgOff=1;carSig(O.c,null)}      /* 转完关灯 */
  if(p[1]<-160){O.gone=true;O.c.visible=false}}
+function exClear(T){const q=R.tf.q;if((q.N[0]??1e9)-R.t<T||(q.S[0]??1e9)-R.t<T+1)return false;      /* 大路两边都空：左边来的车 T 秒内到不了，右边来的 T+1 秒内到不了 */
+ return R.tf.cars.every(o=>{if(o.gone)return true;if(o.dir>0){if(o.z-LW.HL>ZA+.5)return true;return((ZB-.5)-(o.z+LW.HL))/Math.max(o.v,1)>T}if(o.z+LW.HL<ZB-.5)return true;return((o.z-LW.HL)-(ZA+.5))/Math.max(o.v,1)>T+1})}
 function ocBusy(){const O=R.OC;return O&&!O.gone&&!O.sgOff}      // 对面右转车还没转完（车身还没摆正、没关灯）；已经转完往前开走了就不算你没让
 function ecStep(dt){const E=R.EC;if(!E||E.gone)return;let vt=E.st==='go'?(E.road?VR:6):E.st==='hold'?0:6;
  if(!E.sgOff&&E.x<LANE-6)carSig(E.c,'R');if(E.road&&!E.sgOff&&E.z>ZC+12){E.sgOff=1;carSig(E.c,null)}      /* 开过你那条车道口（你右转要跟进的地方）以后才打右灯，不然看起来像要右转进停车场；转上大路以后关灯 */
