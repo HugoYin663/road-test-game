@@ -22,8 +22,8 @@ notAlign:["没有和两边的车对齐","后面离路缘多远不好看，要用
  wheelNotStr:["停好后方向盘没有回正","和旁边的车平行时就要回正方向盘（Straighten），停好时车轮是正的。"],
  manyMoves:["调整超过两次","倒进去以后，往前、再往后算一次调整，最多两次。调整太多次，说明起始位置或打方向的时机不对。"],
  no360:["倒车前没有做后方观察","每次开始倒车之前，都要先看一眼中镜、再转头从后窗看正后方（按住“后方观察”），两边也要看，确认没有车、行人再倒。"],
- noYieldCar:["车道上有车过来时没有停下让它先过","停车场的车道上有车开过来时，先停住让它过去，再倒车。你一动，车头就会摆到车道上挡住它。"],
- noSeeCar:["没有发现车道上过来的车","这次你正好停着，那辆车过去了，但它过来之前你没有观察（后方观察、左镜）。倒车前和倒车时要一直观察四周。"],
+ noYieldCar:["车道上有车过来时没有停下让它先过","车道上的车本来过得去，你一动，车头往车道上摆，把它要过的空当挤小了。看到车过来，空当够它过就先停住让它过去，再倒车。如果你的车已经斜在车道上、它过不去，继续倒进车位让出空间是可以的。"],
+ noSeeCar:["没有发现车道上过来的车","那辆车过去了，但它过来之前你没有观察（后方观察、左镜）。倒车前和倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P，再拉手刹。"],
  hitCone:["碰到了锥桶","放了锥桶的车位不能停。倒车时看着两边的车和锥桶，慢慢倒，随时准备停车。"]};
 // ---------------- 场景 ----------------
@@ -106,17 +106,25 @@ function parkDone(){const cs=corners(),zs=cs.map(q=>q[1]),xs=cs.map(q=>q[0]),zl=
 {const a=new T.Mesh(new T.ConeGeometry(.6,1.4,4),BM(0x1f6feb));a.rotation.x=Math.PI;a.position.set(-PCX,3.2,ZS(0));scene.add(a)}
 // 困难模式：车道上一辆车从后面开过来，从你的左边过去
 //  · 停下以后第一次 后方观察时它出现：你会看到它，等它过去再倒就对了
-//  · 没做观察就开始动车：它马上过来，你在动 → 没让行；你的车头已经摆到车道上，它就停下来等你（按喇叭）
+//  · 它过得去时你一动、把空当挤小 → 没让行；你的车已经斜在车道上、它过不去：它在 8 米外停下等，你继续倒进去（让出空间）不算没让
 function acSpawn(R,d,seen){const c=car([0x8e2b2b,0x5a3e36,0xb9bec4][Math.random()*3|0]);live.push(c);const zMin=Math.min(...corners().map(q=>q[1]));R.ac={c,x:-1.9,z:zMin-d,v:0,t0:R.t,seen,phase:0}}
 function acStep(R,dt){const A=R.ac;if(!A||A.gone)return;const cs=corners(),xL=Math.min(...cs.map(q=>q[0])),zMax=Math.max(...cs.map(q=>q[1])),zMin=Math.min(...cs.map(q=>q[1]));
  const need=Math.min(-1.9,xL-.5-LW.HW),room=need>=-(AW-.35-LW.HW);      // 它要从你左边过去，左边那排车的车尾（车道边）是界
- const front=A.z+LW.HL,behind=!A.done&&A.z-LW.HL<zMin,blocked=behind&&!room&&front>zMin-3;      // 过不去：在你车后面 3 米停住等（已经从你旁边过去了就不管）
- const vt=blocked||(behind&&!room&&front>zMin-4)?0:4.2;A.v+=Math.max(-5*dt,Math.min(2*dt,vt-A.v));if(behind&&!room&&front>zMin-3.2)A.v=Math.min(A.v,0);
- if(behind&&A.v===0&&!room&&!A.honk&&front>zMin-5&&R.t-A.t0>1){A.honk=1;honk()}      /* 只有它在你后面被你挡住时才按喇叭 */
- if(room)A.x+=Math.max(-1.2*dt,Math.min(1.2*dt,need-A.x));A.z+=A.v*dt;place(A.c,A.x,A.z,0,0);
- if(!A.done&&front>zMin-12&&A.z-LW.HL<zMax){A.phase=1;if(Math.abs(R.v)>.1)ev('noYieldCar')}
+ const front=A.z+LW.HL,behind=!A.done&&A.z-LW.HL<zMin,beside=!A.done&&A.z-LW.HL<zMax&&front>zMin-1;
+ // 空当不够（你的车已经斜到车道上）：它在你车后面约 8 米慢慢停下等，不逼近；空当够：慢一点从你旁边过去
+ let vt=4.2;if(behind&&!room)vt=Math.min(vt,Math.sqrt(2*2*Math.max(0,zMin-8-front)));else if(beside||(behind&&front>zMin-10))vt=Math.min(vt,2.5);
+ A.v+=Math.max(-4*dt,Math.min(2*dt,vt-A.v));if(A.v<0)A.v=0;
+ if(behind&&!room)A.blk=1;
+ if(behind&&!room&&A.v===0){A.wt=(A.wt||0)+dt;if(Math.abs(R.v)>.05)A.wt=0;if(A.wt>8&&!A.honk){A.honk=1;honk()}}      /* 你在继续倒车（在让出空间）它就耐心等；你停着不动又挡着它很久才按喇叭 */
+ if(room)A.x+=Math.max(-1.2*dt,Math.min(1.2*dt,need-A.x));
+ {const oz=A.z;A.z+=A.v*dt;if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[A.x,A.z,0,LW.HL,LW.HW])){A.z=oz;A.v=0}}      /* 不会穿过你的车 */
+ place(A.c,A.x,A.z,0,0);
+ // 让不让行：它过得去（空当够）、正开过来或正从你旁边过，你一动、车往车道里摆（把它的空当挤小）才算没让；空当本来就不够时，你继续倒进去是在让出空间，不算
+ const near=!A.done&&front>zMin-12&&A.z-LW.HL<zMax;if(near)A.phase=1;
+ if(near&&A.room0&&A.xL0!=null&&xL<A.xL0)A.sq=(A.sq||0)+(A.xL0-xL);else if(!near)A.sq=0;if((A.sq||0)>.15)ev('noYieldCar');      /* 车头往车道里挤了 15 厘米以上 */
+ A.room0=room;A.xL0=xL;
  if(!A.done&&A.phase===1&&A.z-LW.HL>zMax){A.done=true;const seen=A.seen||Math.max(R.oT.A||-9,R.mT||-9,R.oT.L||-9)>A.t0+.5;
-  if(!R.ev.some(e=>e.key==='noYieldCar')){if(seen)banner('看到车道上的车，停下让它先过去：正确','#7ee787');else ev('noSeeCar')}}
+  if(!R.ev.some(e=>e.key==='noYieldCar')){if(seen)banner(A.blk?'车道被挡住时它停下等，你倒进车位让出空间、它再过去：处理正确':'看到车道上的车，停下让它先过去：正确','#7ee787');else ev('noSeeCar')}}
  if(A.z>R.z+120){A.c.visible=false;A.gone=1}}
 window.FREEZE_STATIC=1;      // 停车场：不会动的东西合并（转头看时不卡）
 LS.start(SCENE);
