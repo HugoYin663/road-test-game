@@ -43,7 +43,7 @@ const SCENE={tpLook:true,backLook:true,creepMode:true,tpObs:R=>tpCross(R),g:0,Y:
   // 往前、方向盘往左打：这时才算开始调头，停车位置也在这时候判（停下后还可以前后调整）
   if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)ev('farCurb','（后轮离路缘 '+g.rear.toFixed(2)+' 米）')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L');banner('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前','')}
   // 路上开过的车：到时间出现，开过去就没了；你在路中间挡着它的车道时它停下来等
-  if(!R.tr&&t>R.trT&&R.ph<3&&(!R.fo||R.fo.back||R.fo.gone))trSpawn(R);      /* 后面跟的车超过去以后，对面才来车（不会和它迎面撞上） */      /* 来车只在调头前半段出现；最后一步前换成自行车（见 tpBike） */
+  if(!R.tr&&t>R.trT&&R.ph<3&&(!R.fo||R.fo.gone||R.fo.back&&t-(R.fo.backT||0)>5))trSpawn(R);      /* 后面跟的车超过去 5 秒以后，对面才来车（不会和它迎面撞上，也不会一辆刚过去马上又来一辆） */      /* 来车只在调头前半段出现；最后一步前换成自行车（见 tpBike） */
   if(HARD||EXAM){tpFollow(R,dt,()=>ev('unsafe'));tpBike(R,dt,()=>ev('tpBike'),R.tr)}
   if(R.tr)trafficStep(R,dt);
   // 调过来了：车头朝南、往前开了一段

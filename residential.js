@@ -124,7 +124,7 @@ function hpStep(R,dt){const t=R.t;
   if(R.rollD>1.2&&!R.away){R.away=1;E('rollAway');R.hb=true;gasMode('hb')}else if(R.rollD>2.4){R.hb=true;gasMode('hb')}}      /* 又松开刹车一直溜：再帮你踩住 */
  if(R.ph===2.5){const lo=Math.max(R.pT,R.pbT||0,R.gT||0);if(R.pb&&t-lo>1.5){hpDone();hpNext()}else if(!R.pb&&t-R.pT>5&&t-lo>1.5){hpDone();ev('noPB');hpNext()}}
  if(R.ph===3&&R.gas&&!R.autoGo){if(R.pb){R.gas=false;tip('先放下手刹（再点一下手刹键）');mk()}else if(R.gear!=='D'){R.gas=false;tip('先挂 D 档');mk()}
-  else{R.autoGo=true;sigLate('L',R.task+'_noSigL');if(!sawMir(12))E('noMirror');if(!sawSh('L',10))E('noShoulderL');tip('开走了')}}
+  else{R.autoGo=true;sigLate('L',R.task+'_noSigL');if(!sawMir(12))E('noMirror');if(!sawSh('L',10))E('noShoulderL')}}
  if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.2*dt);const hd=Math.atan2(2.1-R.x,6),e=hd-R.h;
   R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3){if(RVAR==='hill'){tagEv();finish()}else startTP()}}}
 function hpDone(){const wantLeft=HP.k==='upC',ok=wantLeft?R.w<-.05:R.w>.05;if(!ok)E('wrongWheels');else if(Math.abs(R.w)<.6)E('weakWheels');if(!R.rested&&!R.away)E('noRest')}
@@ -157,7 +157,7 @@ function tpStep(R,dt){const t=R.t;
  if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD)R.trT=R.t+.3;tip('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始')}}
  // 往前、方向盘往左打：这时才算开始调头。停的位置（挡没挡车道口、离路缘多远）也在这时候判——停下后还可以往前后调整
  if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)E('farCurb')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});tip('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前')}
- if(!R.tr&&t>R.trT&&R.ph<3&&(!R.fo||R.fo.back||R.fo.gone))trSpawn(R);      /* 后面跟的车超过去以后，对面才来车（不会和它迎面撞上） */
+ if(!R.tr&&t>R.trT&&R.ph<3&&(!R.fo||R.fo.gone||R.fo.back&&t-(R.fo.backT||0)>5))trSpawn(R);      /* 后面跟的车超过去 5 秒以后，对面才来车（不会和它迎面撞上，也不会一辆刚过去马上又来一辆） */
  if(HARD){tpFollow(R,dt,()=>E('unsafe'));tpBike(R,dt,()=>E('tpBike'),R.tr)}
  if(R.tr)trafficStep(R,dt);
  if(!R.autoGo&&!R.cruise&&Math.cos(R.h)<-.94&&R.revDist>.5){if(R.v>.1&&R.gear==='D'){R.autoGo=true;R.wl=R.wr=false;SCN.onGo(R);gasMode('go');mk()}else if(!R.goShown&&R.gear==='D'){R.goShown=1;R.gas=false;gasMode('go');tip('车头调过来了：按右下角“行驶”，系统开走')}}

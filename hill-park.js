@@ -52,7 +52,7 @@ const SCENE={Y:HYF,TXT:HP_TXT,SER:['wrongWheels','rollAway'],vmax:2.2,noSplit:tr
   if(R.ph===2.5){const lo=Math.max(R.pT,R.pbT||0,R.gT||0);if(R.pb&&t-lo>1.5){parkDone();nextIns()}else if(!R.pb&&t-R.pT>5&&t-lo>1.5){parkDone();ev('noPB');nextIns()}}      /* 挂 P、拉手刹以后停 1.5 秒没有别的操作才算做完 */
   // 3：考官说继续行驶：挂 D、打左灯、左侧观察，点油门，系统开走
   if(R.ph===3&&R.gas&&!R.autoGo){if(R.pb){R.gas=false;tip('先放下手刹（再点一下手刹键）');mk()}else if(R.gear!=='D'){R.gas=false;tip('先挂 D 档');mk()}
-   else{R.autoGo=true;if(R.sig!=='L')ev('noSigL');if(!sawMir(12))ev('noMirror');if(!sawSh('L',10))ev('noShoulderL');tip('开走了')}}
+   else{R.autoGo=true;if(R.sig!=='L')ev('noSigL');if(!sawMir(12))ev('noMirror');if(!sawSh('L',10))ev('noShoulderL')}}
   if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.2*dt);const hd=Math.atan2(2.1-R.x,6);let e=hd-R.h;
    R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3.5){finish();return}}
   if(t>180&&!R.over){if(R.ph<3)ev('noP');finish()}},

@@ -190,7 +190,8 @@ function mkA(k,off){const Rr=8.3;let pts;
  else if(k==='L')pts=[[-140,ZE],[140,ZE]];else pts=[[140,ZWB],[-140,ZWB]];
  const P=path(pts),stopAt=k==='O'?(()=>{for(let u=0;u<P.len;u+=.05)if(P(u)[1]<=-SL+.3+FR)return u})():(()=>{for(let u=0;u<P.len;u+=.05)if(Math.abs(P(u)[0])<=-SZ0)return u})();
  const c=car(C[[2,4,6,8][Math.random()*4|0]]);live.push(c);
- return{k,c,P,u:Math.max(0,stopAt-(k==='Rt'?58:off>0?40:k==='O'?34:22)),v:off>0?11:10,st:'app',off,stopAt,tStop:null}}      // 先到的车从更远处出发，才来得及明显比你早停下
+ let d0=k==='Rt'?58:off>0?40:k==='O'?34:22;if(off>0){let tp=12;try{tp=tPlayer()}catch(e){}d0=Math.max(d0,Math.min(stopAt-2,11*(tp+off)+12))}      /* 比你晚到的车：从远处开过来（按你大概几秒后停稳来定起点），不在路口前先停住再起步 */
+ return{k,c,P,u:Math.max(0,stopAt-d0),v:off>0?11:10,st:'app',off,stopAt,tStop:null}}      // 先到的车从更远处出发，才来得及明显比你早停下
 // 你的车头还要多久开到 F（按平常的开法：离人行横道 25 米以外 40 km/h，以内 20 km/h）
 function tTo(F){const fz=front();if(F<=fz||R.everStop)return 0;let t=0;const k=SL-25;if(fz<k){t+=(Math.min(F,k)-fz)/11.1}if(F>k)t+=(F-Math.max(fz,k))/5.6;return t}
 // 你还要多久停下（按平常的开法估计）
@@ -209,8 +210,8 @@ const bef=(bt,bk,at,ak)=>bt<at-.05||(Math.abs(bt-at)<=.05&&RANK[bk]<RANK[ak]);
 function myTurn(){const tm=R.stop1;if(tm==null)return false;return R.A.every(a=>a.tStop==null||!bef(a.tStop,a.k,tm,'P')||cleared(a)||halfDone(a))}
 function aStep(dt){const t=R.t,p=me();
  R.A.forEach(a=>{if(a.st==='gone')return;let vt=a.v;
-  if(a.st==='app'){const dA=a.stopAt-a.u,tA=tPlayer()+a.off;      /* 按你大概什么时候停下来安排：对面左转车比你早约 2 秒停稳；左边的车更早；右边的车比你晚到约 2 秒 */vt=Math.max(2,Math.min(16,dA/Math.max(.6,tA)));vt=Math.min(vt,Math.sqrt(2*3.2*Math.max(0,dA)));
-   if(a.off>0&&R.stop1==null)vt=Math.min(vt,Math.sqrt(2*3.2*Math.max(0,dA-(a.k==='Rt'?10:6))));      /* 右边的车：你还没停稳，它就在 10 米外慢下来；你停稳以后约 3 秒它才停到停车线，先后很明显 */
+  if(a.st==='app'){const dA=a.stopAt-a.u,tA=R.stop1!=null?Math.max(.6,R.stop1+a.off-t):tPlayer()+a.off;      /* 你停稳以后：按固定的到达时刻（你停稳后 off 秒）开过来，正常开、正常刹停，不会越近越慢、慢慢挪 */      /* 按你大概什么时候停下来安排：对面左转车比你早约 2 秒停稳；左边的车更早；右边的车比你晚到约 2 秒 */vt=Math.max(2,Math.min(a.off>0?12:16,dA/Math.max(.6,tA)));vt=Math.min(vt,Math.sqrt(2*3.2*Math.max(0,dA)));
+   if(a.off>0&&R.stop1==null)vt=Math.min(vt,Math.sqrt(2*3.2*Math.max(0,dA-3)));      /* 右边的车：你还没停稳，它就在 10 米外慢下来；你停稳以后约 3 秒它才停到停车线，先后很明显 */
    if(dA<.05){a.u=a.stopAt;vt=0;if(a.v<.15){a.st='stop';a.tStop=t;a.v=0}}}
   else if(a.st==='stop'){vt=0;
    const earlier=R.A.filter(b=>b!==a&&b.tStop!=null&&bef(b.tStop,b.k,a.tStop,a.k)&&!cleared(b)).length===0,meDone=R.mode==='turn'&&(AW4?me()[0]>RW+3:me()[1]>RW+3),meFirst=R.stop1!=null&&bef(R.stop1,'P',a.tStop,a.k)&&!meDone,busy=R.A.some(b=>b!==a&&b.st==='go'&&!cleared(b))||meIn();
