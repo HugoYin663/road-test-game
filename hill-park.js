@@ -11,8 +11,9 @@ const HP=HP_MODES.find(m=>m.k===HP_Q)||hpRand();
 // 考官的指令（英文原话＋中文）
 const HP_INS={upC:['上坡、有路缘','uphill, with curb'],downC:['下坡、有路缘','downhill, with curb'],upN:['上坡、没有路缘','uphill, no curb'],downN:['下坡、没有路缘','downhill, no curb']}[HP.k];
 const HP_INSTXT='考官：安全的时候靠右停车（pull over），做'+HP_INS[0]+'的坡道停车（'+HP_INS[1]+'）';      // 先用中文，关键词标英文
-const HPG=HP.up?.06:-.06;      // 坡：每 100 米升（降）6 米（缓一些）
-const HOOD=buildHood({g:HPG,curbR:!!HP.curb,curbL:!!HP.curb});      // 没有路缘的路：两边都没有路缘、没有人行道，路面直接接草地      // 每栋房子都有车道：停车时不能挡住车道口
+const HPG=HP.up?.06:-.06,HZ0=60,HZ1=90;      // 坡：每 100 米升（降）6 米（缓一些）。z<60 是坡，60～90 慢慢变平，90 以北是平路（一直不停车的人开到平路上，不会从下坡溜到上坡）
+const HYF=z=>z<=HZ0?HPG*z:z<=HZ1?HPG*HZ0+HPG*(z-HZ0)-HPG*(z-HZ0)*(z-HZ0)/(2*(HZ1-HZ0)):HPG*(HZ0+HZ1)/2,HGF=z=>z<=HZ0?HPG:z<=HZ1?HPG*(HZ1-z)/(HZ1-HZ0):0;
+const HOOD=buildHood({g:HYF,curbR:!!HP.curb,curbL:!!HP.curb});      // 没有路缘的路：两边都没有路缘、没有人行道，路面直接接草地      // 每栋房子都有车道：停车时不能挡住车道口
 const HP_TXT={
  noSigR:["靠边前没有打右转灯","听到指令后，先打右转灯、做右侧观察，再踩刹车靠边。"],
  noMirror:["没有看后视镜","靠边、离开之前都要先看后视镜（左侧观察、右侧观察里都有）。"],
@@ -26,7 +27,7 @@ const HP_TXT={
  noRest:["车轮没有抵住路缘","有路缘：方向打好以后，让车轻轻溜到车轮抵住路缘，停稳后再挂 P。可以挂 N 点一下松刹车让车溜过去；也可以下坡挂 D 往前溜一点、上坡挂 R 往后倒一点。"],
  rollAway:["车往路中间溜了","车轮方向不对，松开刹车后车往路中间溜。坡道停车要先把车轮转对方向，再松刹车。"],
  noP:["没有挂 P 停好","停车的最后一步要挂 P（再熄火、拉手刹）。"]};
-const SCENE={g:HPG,Y:z=>HPG*z,TXT:HP_TXT,SER:['wrongWheels','rollAway'],vmax:2.2,noSplit:true,
+const SCENE={Y:HYF,TXT:HP_TXT,SER:['wrongWheels','rollAway'],vmax:2.2,noSplit:true,
  curbs:[{side:1,x:HRW,soft:!HP.curb,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,soft:!HP.curb,gaps:HOOD.drives.filter(d=>d.side<0)}],
  alwaysExam:true,keepIns:true,noBackCheck:true,      // 总是从行驶中开始，考官的指令一直留在上方
  stpLabel:'刹车<small>点一下<br>减速靠边</small>',
@@ -59,6 +60,7 @@ const SCENE={g:HPG,Y:z=>HPG*z,TXT:HP_TXT,SER:['wrongWheels','rollAway'],vmax:2.2
  // 选了另一种坡（或“再来一次”换一种）：重新加载页面（坡度在建场景时就定了）
  pick(d){if(d==='rand'||d===HP.k)return false;const k=d;location.search='?mode='+k+'&go=1';return true},
  again(){let k=hpRand().k;if(k===HP.k)k=hpRand().k;location.search='?mode='+k+'&go=1';return true}};
+Object.defineProperty(SCENE,'g',{get(){return HGF(typeof R!=='undefined'&&R?R.z:0)}});      // 坡度随位置变（坡道后面接平路）
 // 靠边停好了：检查离路缘、平行、车道口；有路缘：刹车踩着，打方向、挂 N、松刹车让车溜到位，再挂 P；没有路缘：打方向、挂 P
 function parked(g){if(HP.curb&&R.curbT!=null&&R.t-R.curbT<15)R.rested=true;      /* 下坡挂 D 往前溜、上坡挂 R 往后倒，车轮已经抵住路缘：也算 */R.ph=2;R.rollD=0;R.gas=false;if(Math.min(g.front,g.rear)>1)ev('farCurb','（离路边 '+Math.round(Math.min(g.front,g.rear)*100)+' 厘米）');else 
  if(Math.max(g.front,g.rear)>.45)ev('farCurb','（前轮离路边 '+Math.round(g.front*100)+' 厘米、后轮 '+Math.round(g.rear*100)+' 厘米）');if(Math.abs(R.h)>.1)ev('notPar');      /* 挂 N／P 的时候才检查 */{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}

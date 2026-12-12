@@ -64,7 +64,11 @@ const RS_TXT=Object.assign({},pre('hp',{
  noYieldBike:["有自行车过来时没有停车让行","倒车、打方向时车头会摆到车道上。发现后面有自行车过来，要停车让它先过去，再继续。"],
  noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（后方观察、左镜）。倒车时要一直观察四周。"],
  noP:["没有挂 P 停好","停好车的最后一步要挂 P（再熄火、拉手刹）。"]}));
-const RS_SER=[];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway','noFinish']:p==='tp'?['unsafe','tpBike']:['notIn','noYieldBike','notDone']).forEach(k=>RS_SER.push(p+'_'+k)));
+const OFFT=["危险动作：车开到了路外面很远","车开过了人行道，开进别人家的车道或草地很深。做项目时不小心碰一下路缘是另一回事，开到路外面这么远就是危险动作，这一项中断。"];
+Object.assign(RS_TXT,{hp_offRoad:OFFT,tp_offRoad:OFFT,pk_offRoad:OFFT,
+ tp_noFinish:["三点调头没有完成","考官让你在这里调头，你却往前（或往后）开出去很远，没有按要求做，这一项中断，考官会让你接着做下一项。"],
+ pk_gone:["平行停车没有完成","考官让你停在两辆车中间，你却开出去很远，没有按要求停车，这一项中断。"]});
+const RS_SER=['hp_offRoad','tp_offRoad','pk_offRoad','tp_noFinish','pk_gone'];['hp','tp','pk'].forEach(p=>LSSER.concat(p==='hp'?['wrongWheels','rollAway','noFinish']:p==='tp'?['unsafe','tpBike']:['notIn','noYieldBike','notDone']).forEach(k=>RS_SER.push(p+'_'+k)));
 const E=k=>ev(R.task+'_'+k);      // 记错误（带前缀）
 // 这一小项做完：通用的错误（碰路缘、换挡等）也加上这一小项的前缀，下一小项还能再记
 function tagEv(){R.ev.forEach(e=>{if(!/^(hp|tp|pk)_/.test(e.key))e.key=R.task+'_'+e.key})}
@@ -103,6 +107,7 @@ const SCENE={creepMode:R=>R.task!=='hp',tpObs:R=>R.task==='tp'&&tpCross(R),Y:YF,
    if(R.t-R.hpT0>90||R.hpOff>4||Math.abs(R.z-R.hpZ0)>40)hpAbort()}      /* 坡道停车乱开（调头了、开走了、太久没停好）：判“没有完成”，跳到下一项 */
   if(R.tpWait&&R.z>PZB+6){R.tpWait=0;R.insAt=R.t;$('bgas').style.visibility=''}
   if(R.insAt!=null&&R.t>=R.insAt){banner(R.insTxt,'#ffe27a',1);R.insAt=null;R.insT=R.t;if(R.task==='pk')PKARW.visible=true}
+  if(rsBound(R))return;
   if(R.task==='hp')hpStep(R,dt);else if(R.task==='tp')tpStep(R,dt);else if(R.task==='pk')pkStep(R,dt);
   if(R.task!=='tp'){if(R.tb&&!R.tb.gone)tpBike(R,dt,()=>{},null,true);if(R.fo&&!R.fo.gone)tpFollow(R,dt,()=>{},true)}      /* 三点调头做完、换到下一项：那辆自行车（和跟车）继续骑／开走，不会停在原地 */
   if(R.t>720&&!R.over)finish()},
@@ -123,6 +128,17 @@ function hpStep(R,dt){const t=R.t;
  if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.2*dt);const hd=Math.atan2(2.1-R.x,6),e=hd-R.h;
   R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3){if(RVAR==='hill'){tagEv();finish()}else startTP()}}}
 function hpDone(){const wantLeft=HP.k==='upC',ok=wantLeft?R.w<-.05:R.w>.05;if(!ok)E('wrongWheels');else if(Math.abs(R.w)<.6)E('weakWheels');if(!R.rested&&!R.away)E('noRest')}
+// 边界：自己开的时候（系统开、开走的时候不算）。开过人行道、进别人家车道或草地很深（超过人行道外沿 1 米）＝危险动作；做项目的地方开出去很远＝没有完成。都中断这一项
+function rsBound(R){if(R.over||R.cruise||R.auto||R.autoGo||R.crawl)return false;
+ const deep=Math.max(...corners().map(q=>Math.abs(q[0])))>HRW+3.75+1;
+ let far=false;if(R.task==='tp'&&R.ph>=1&&R.z0!=null)far=Math.abs(R.z-R.z0)>30;else if(R.task==='tp'&&R.ph===0&&!R.tpWait&&SCN.exam&&SCN.exam.missZ!=null)far=R.z>SCN.exam.missZ;else if(R.task==='pk'&&R.ph>=1)far=R.z<PZA-30||R.z>PZB+30;
+ if(R.task==='hp'&&deep){E('offRoad');hpAbort();return true}
+ if(!deep&&!far)return false;
+ if(deep)E('offRoad');
+ if(R.task==='tp'){if(far)E('noFinish');tpAbort();return true}
+ if(R.task==='pk'){if(far)E('gone');tagEv();finish();return true}
+ return false}
+function tpAbort(){if(R.tr){R.tr=null;R.trc.visible=false}Object.assign(R,{x:LANEW,z:Math.min(Math.max(R.z,PZB+40),PZB+90),h:Math.PI,w:0,v:0,gear:'D',pb:false,hb:false,gas:false,look:null,autoGo:false,ph:0});banner('考官：这一项没有完成，我们继续（this one is not complete, let’s move on）','#ffe27a',1);startPK()}      /* 三点调头没做：把车摆到调过头的方向（往南、在停着的两辆车北边），接着做平行停车 */
 function hpAbort(){E('noFinish');R.x=2.1;R.h=0;R.w=0;R.v=0;R.gear='D';R.pb=false;R.hb=false;R.gas=false;R.look=null;banner('考官：这一项没有完成，我们继续（this one is not complete, let’s move on）','#ffe27a',1);startTP()}
 function hpNext(){R.ph=3;gasMode('gas');$('bgas').style.visibility='';mk();banner('考官：好。安全的话，请继续行驶（when safe, drive on）','#ffe27a',1)}
 // 起步开走以后：系统接着往北开（约 35 km/h），2 秒后考官发三点调头的指令；到了平路才开始慢下来

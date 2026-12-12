@@ -18,7 +18,8 @@ const TP_TXT={
  tpBike:["有自行车过来时没有停车让行","最后一步往前开之前车横在路上，主路上骑过来的自行车有先行权。看到自行车要停住，让它从旁边先过去，再往前开。"],
  unsafe:["来车本来过得去，你一动把它的路挡住了","车停在路的一边时，来车本来能从旁边过去；这时你再动、把空当挤没了，就是抢路权，也很危险。看到来车要停住让它先过。如果你横在路中间、前后都挡着它，可以先挪开给它腾出地方，这不算错。"],
  wrongLane:["调头后没有开在正确的车道","调过头以后要开在新方向的右边车道（原来的对面车道）。"]};
-const SCENE={tpLook:true,backLook:true,creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['unsafe','tpBike'],dyn:()=>tpDyn(R),vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
+Object.assign(TP_TXT,{offRoad:["危险动作：车开到了路外面很远","车开过了人行道，开进别人家的车道或草地很深。做项目时不小心碰一下路缘是另一回事，开到路外面这么远就是危险动作，这一项中断。"],tpFar:["三点调头没有完成","考官让你在这里调头，你却往前（或往后）开出去很远，没有按要求做。"]});
+const SCENE={tpLook:true,backLook:true,creepMode:true,tpObs:R=>tpCross(R),g:0,Y:()=>0,TXT:TP_TXT,SER:['offRoad','tpFar','unsafe','tpBike'],dyn:()=>tpDyn(R),vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车前做 360° 观察（里面包括看正后面），不用按住回头看 */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  exam:{laneX:2.1,startZ:-130,crawlZ:-25,missZ:60,noMiss:true,side:'R',noAutoSlow:true,twoStage:true,crawlV:1.2,autoCrawl:8,pullX:HRW-.2-LW.TY-LW.TR,insText:'考官：在右边靠边停车，然后用三点调头往回开'},
  onHandover(R){R.trT=1e9}      /* 来车在你靠边停好时才出现（只在考试／困难模式） */,
@@ -36,6 +37,7 @@ const SCENE={tpLook:true,backLook:true,creepMode:true,tpObs:R=>tpCross(R),g:0,Y:
   else if(R.ph===3&&dir>0){R.ph=4;sigLate('L','noSigL3');banner('第三步：往前开，回到右边车道','')}
   else if(R.ph>=4&&dir<0)ev('tooMany')},
  step(R,dt){const t=R.t;
+  if(!R.over&&!R.cruise&&!R.auto&&!R.autoGo){const deep=Math.max(...corners().map(q=>Math.abs(q[0])))>HRW+3.75+1,far=R.ph>=1&&R.z0!=null&&Math.abs(R.z-R.z0)>30;if(deep||far){if(deep)ev('offRoad');if(far)ev('tpFar');finish();return}}      /* 边界：开过人行道进别人家车道、草地很深＝危险动作；离开项目的地方很远＝没有完成：结束 */
   if(R.ph===0&&R.x>2.45&&!R.c0){R.c0=1;msb('R')}
   if(R.ph===0&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD||EXAM)R.trT=R.t+.3;banner('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始','#ffe27a')}}
   // 往前、方向盘往左打：这时才算开始调头，停车位置也在这时候判（停下后还可以前后调整）

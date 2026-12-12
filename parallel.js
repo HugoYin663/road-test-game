@@ -27,7 +27,8 @@ const PK_V2=!!document.querySelector('[data-v2]');
 if(PK_V2)Object.assign(PK_TXT,{no360:["倒车前没有做后方观察","每次开始倒车之前，都要先看一眼中镜、再转头从后窗看正后方（按住“后方观察”），左边路上也要看（左侧观察、左镜），确认没有车、自行车、行人再倒。"],
  few360:["倒车过程中后方观察不够","平行停车要一直观察：倒车前做一次后方观察，车身斜着回正时再做一次，往左打方向前再做一次（至少 3 次），中间也要看左镜、左边。"],
  noSeeBike:["没有发现后面过来的自行车","这次你的车正好停着，自行车过去了，但它过来之前你没有观察（后方观察、左侧观察、左镜）。倒车时要一直观察四周。"]});
-const SCENE={backLook:PK_V2,pkLook:PK_V2,dyn:()=>tpDyn(R),creepMode:true,g:0,Y:()=>0,TXT:PK_TXT,SER:['notIn','noYieldBike','notDone'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车不再要求按住回头看：倒车前做 360° 观察（里面包括看正后面） */
+Object.assign(PK_TXT,{offRoad:["危险动作：车开到了路外面很远","车开过了人行道，开进别人家的车道或草地很深。做项目时不小心碰一下路缘是另一回事，开到路外面这么远就是危险动作，这一项中断。"],pkFar:["平行停车没有完成","考官让你停在两辆车中间，你却开出去很远，没有按要求停车。"]});
+const SCENE={backLook:PK_V2,pkLook:PK_V2,dyn:()=>tpDyn(R),creepMode:true,g:0,Y:()=>0,TXT:PK_TXT,SER:['offRoad','pkFar','notIn','noYieldBike','notDone'],vmax:2.0,noSplit:true,noBackCheck:true,      /* 倒车不再要求按住回头看：倒车前做 360° 观察（里面包括看正后面） */
  curbs:[{side:1,x:HRW,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,gaps:HOOD.drives.filter(d=>d.side<0)}],
  // 考试模式：从后面 140 米开过来（听到指令后有 10 秒左右看镜子、打灯，系统才开始减速），一开始考官就发指令；离参考车约 14 米时系统已经减到很慢，你点“停车”停在参考车旁边；开过参考车 8 米还没停就算错过
  exam:{laneX:PX-2*LW.HW-1,startZ:PA-140,crawlZ:PA-14,missZ:PA+8,side:'R',insText:'考官：用前面那辆白车做参考，在它后面平行停车'},
@@ -43,6 +44,7 @@ const SCENE={backLook:PK_V2,pkLook:PK_V2,dyn:()=>tpDyn(R),creepMode:true,g:0,Y:(
  if(dir<0&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');      /* 每次开始倒车前 30 秒内做过 360° 观察（看到正后方就算做过） */
   if(R.ph>=2){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0;if(R.ph<3&&R.moves>=5&&!R.over&&(R.moves>=7||ppFar())){ev('notDone');finish()}}},      /* 每换一次方向，结算上一段：走了 30 厘米以上才算一次。要开始第 3 次调整时还差得很远（很歪、离路缘很远），或者第 3 次调整完还没停好：算没完成，结束 */
  step(R,dt){const t=R.t;
+  if(!R.over&&!R.cruise&&!R.auto&&!R.autoGo){const deep=Math.max(...corners().map(q=>Math.abs(q[0])))>HRW+3.75+1,far=R.ph>=1&&(R.z>PA+30||R.z<PB-30);if(deep||far){if(deep)ev('offRoad');if(far)ev('pkFar');finish();return}}      /* 边界：开过人行道进别人家车道、草地很深＝危险动作；离开项目的地方很远＝没有完成：结束 */
   // 0：开到参考车旁边停下（第一次停在参考车附近）：检查 M.S.B. 和起始位置
   if(R.ph===0&&R.v===0&&R.z>PA-6&&R.z<PA+4){R.ph=1;R.n360b=R.n360||0;R.bkK=1;      /* 停下以后第一次 360° 观察时自行车就出现（原来随机第 1 或第 2 次，第 2 次才出现太突然） */obsLbl(1);if(!EXAM)msb('R',{sh:'noShoulderR'});      /* 考试模式里减速前已经检查过镜子和转向灯 */const gap=(PX-LW.HW)-(R.x+LW.HW),al=(R.z-LW.HL)-(PA-LW.HL);banner('挂 R，做 360° 观察，慢慢倒进车位（倒车时一直观察）','#ffe27a')}
   if(R.ph===1&&R.v<-.05){R.ph=2;R.moves=0;R.segD=0}

@@ -489,13 +489,15 @@ function lookStep(dt,t){
    else{R.yaw+=(0-R.yaw)*Math.min(1,dt*12);R.pit+=(0-R.pit)*k9;if(L.t>1.3){R.oT2[L.side]=t;R.look=null;R.yaw=0;R.pit=0;mk();krNext()}}}}}
 // 后车：停在停车线后面等下一次绿灯（简单模式：转完弯后后面没有车）。
 // 困难模式：你转完弯开出约 14 米时，后面路口出来一辆车，在左车道快速追上来，打右转灯换到右车道，从右边超过你——你要等它过去再换
-function folStep(dt,u){if(DIFF==='hard'&&!R.psOn&&u>=ce+6&&!R.crash){const x0=myPath(u)[0]+14,ok=wCars().every(c=>Math.abs(c.x-x0)>14);if(ok){R.psOn=true;const c=car(C[[1,3,5,7][Math.random()*4|0]]);live.push(c);R.fol={car:c,free:true,go:true,x:x0,z:TZR,h:-Math.PI/2,lane:'R',v:19.4}}}      /* 困难：你刚转完，右车道后面一辆车以约 70 km/h 开上来，几秒就从右边超过去——等它过去再换 */
- const fo=R.fol;if(fo.gone)return;
- if(!fo.free){if(u>=ce){fo.v=0;return}      /* 你转走了：它停在停车线后面等 */const gap=u-fo.u-4.6;let vt=Math.max(0,Math.min(11,2.2*(gap-2.5)));
+function folStep(dt,u){const fo=R.fol;if(fo.gone)return;
+ if(DIFF==='hard'&&!fo.go&&!fo.free&&R.light==='g'&&u>uS+2&&fo.u<uS-.5&&!R.crash)fo.go=true;      /* 困难：你开进路口等着转弯时，后面那辆车也跟进来（第二辆跟进路口，生活中常见），等在你后面；你转完它也转，直接转进右车道，从右边超过你——你要等它过去再换 */
+ if(!fo.free){if(u>=ce&&!fo.go){fo.v=0;return}      /* 你转走了：它停在停车线后面等 */const gap=u-fo.u-4.6;let vt=Math.max(0,Math.min(11,2.2*(gap-2.5)));
   if(!fo.go)vt=Math.min(vt,Math.sqrt(2*3*Math.max(0,uS-fo.u)));else vt=Math.min(Math.max(vt,0),vGo(fo.u)+(fo.u>ce?3:0));
-  if(fo.go&&R.OC.some(s=>!s.gone&&!s.stop&&s.z>-8&&s.z<14&&myPathRaw(fo.u)[0]<-3))vt=0;      /* 万一：对面有车到了冲突点就停 */
+  if(fo.go&&fo.u<ce-2&&R.OC.some(s=>!s.gone&&!s.stop&&s.z>-8&&s.z<14&&myPathRaw(fo.u)[0]<-3))vt=0;
+  if(fo.go&&fo.u>uS-1&&R.peds.some(p=>{if(p.hit)return false;const q=myPathRaw(fo.u),c=pedPos(p,R.t),dx=c[0]-q[0],dz=c[1]-q[1],fw=dx*Math.sin(q[2])+dz*Math.cos(q[2]),lat=dx*Math.cos(q[2])-dz*Math.sin(q[2]);return fw>0&&fw<10&&Math.abs(lat)<2.2}))vt=0;      /* 行人、自行车在它前面：停下让 */
+  if(fo.go&&fo.u<uW+1&&R.OC.some(s=>!s.gone&&!s.stop&&s.z>-8&&s.z<14+Math.max(s.cv||0,8)*4.5))vt=Math.min(vt,Math.sqrt(2*3*Math.max(0,uW-fo.u)));      /* 对面直行车还近：它在路口里等（停在等候位置），有空档再转 */      /* 万一：对面有车到了冲突点就停 */
   fo.v=fo.v>vt?Math.max(vt,fo.v-6*dt):Math.min(vt,fo.v+3*dt);fo.u=Math.min(fo.u+fo.v*dt,u-4.6);
-  if(fo.go&&fo.u>=ce+2){const q=myPathRaw(fo.u);Object.assign(fo,{free:true,x:q[0],z:TZ,h:-Math.PI/2,lane:'L'})}
+  if(fo.go&&fo.u>=ce+2){const q=myPathRaw(fo.u);Object.assign(fo,{free:true,x:q[0],z:TZ,h:-Math.PI/2,lane:'L'});const a=myPath(u),cl=wCars().every(c=>c.o===fo||Math.abs(c.z-TZR)>1.6||Math.abs(c.x-fo.x)>16);if(cl&&!(Math.abs(a[1]-TZR)<2.4&&Math.abs(a[0]-fo.x)<16))fo.lc={t0:R.t,T:2.2}}      /* 转完弯直接开进右车道（不打灯），然后加速从右边超过你 */
   return}
  if(fo.crash){fo.v=Math.max(0,fo.v-9*dt);fo.x-=fo.v*dt;return}
  const a=myPath(u);let vt=19.4;      /* 右边超你的车开到约 70 km/h，很快超过去，你换右车道的机会来得早一些 */
