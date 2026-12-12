@@ -197,10 +197,10 @@ function ocStep(dt){const O=R.OC;if(!O||O.gone)return;const t=R.t;
  if(O.st==='hold'){const sb=R.tf.cars.some(o=>!o.gone&&o.L==='S'&&o.z>ZC-6&&(o.z-ZC)/Math.max(o.v,1)<6);
   if(!HARD){if(R.auto&&R.auto.i>=PATH.i1-12&&!sb){O.st='go';O.t0=t}}      /* 简单：你快到车道尽头右转时它就转，你到大路边时它已经转完开走 */
   else if(R.ph>=3&&frontX()<XR+6){if(exClear(10)){O.clr=O.clr||t;if(t-O.clr>=1){O.st='go';O.t0=t}}else O.clr=0}}      /* 困难：你到了大路边，两边都空出来（你左转也安全）以后，它晚 1 秒起步：看你会不会让它 */
- let vt=O.st==='go'?(O.s<12?5:VR):0;const q=ocAt(O.s);{const cs=corners();const blk=cs.some(p=>Math.abs(p[0]-SX)<3&&p[1]<q[1]+2&&p[1]>q[1]-12)&&O.s>4;if(blk)vt=0}      /* 你已经开进了它要去的车道：它停下 */
+ let vt=O.st==='go'?(O.s<12?5:VR):0;const q=ocAt(O.s);{const cs=corners();const blk=cs.some(p=>Math.abs(p[0]-SX)<3&&p[1]<q[1]-LW.HL-.3&&p[1]>q[1]-12)&&O.s>4;if(blk)vt=0}      /* 你已经开进了它要去的车道、在它前面：它停下（你跟在它后面就不停） */
  if(R.ev.some(e=>e.key==='noYieldOC')&&!O.sgOff){if(O.st==='go'&&!O.hk){O.hk=1;honk()}if(R.z>ZC-18)vt=0}      /* 你抢在它前面开上了大路：它刹住、按喇叭，等你开远了再转 */
  O.v=vt<O.v?Math.max(vt,O.v-6*dt):Math.min(vt,O.v+3*dt);O.s+=O.v*dt;const p=ocAt(O.s);O.x=p[0];O.z=p[1];place(O.c,p[0],p[1],p[2],0);O.road=p[0]>XW-.5;
- if(!O.sgOff&&p[2]>=Math.PI-.01&&O.s>14){O.sgOff=1;carSig(O.c,null)}      /* 转完关灯 */
+ if(!O.sgOff&&p[2]>=Math.PI-.01){O.sgOff=1;carSig(O.c,null)}      /* 车身摆正（转完）就关灯：这以后你跟着开上大路不算没让 */
  if(p[1]<-160){O.gone=true;O.c.visible=false}}
 function exClear(T){const q=R.tf.q;if((q.N[0]??1e9)-R.t<T||(q.S[0]??1e9)-R.t<T+1)return false;      /* 大路两边都空：左边来的车 T 秒内到不了，右边来的 T+1 秒内到不了 */
  return R.tf.cars.every(o=>{if(o.gone)return true;if(o.dir>0){if(o.z-LW.HL>ZA+.5)return true;return((ZB-.5)-(o.z+LW.HL))/Math.max(o.v,1)>T}if(o.z+LW.HL<ZB-.5)return true;return((o.z-LW.HL)-(ZA+.5))/Math.max(o.v,1)>T+1})}
