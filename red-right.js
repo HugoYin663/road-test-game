@@ -13,7 +13,8 @@ const AB=5,U0=60,U0N=-18,UEND0=ce+44,UENDG=ce+88;let UEND=UEND0;      // G 牌�
 const uAt=zz=>{for(let u=0;u<myLen;u+=.05)if(myPath(u)[1]>=zz)return u;return myLen};
 const uS=uAt(-19.3)-1.7,      // 停车线后的停车位置（车头离停车线约 0.6 米）
       uC=uAt(-17.7);          // 慢慢前移的最远位置：车头到人行横道边
-const vDrive=u=>u<uS-45?11:u<uS-18?5.5+5.5*(uS-18-u)/27:Math.max(1.6,5.5-3.9*(u-(uS-18))/18);      // 远处约 40 km/h，离停车线 45 米开始慢下来；到停车线时约 6 km/h（按晚了也只再滑十几厘米）
+const vDrive=u=>Math.min(11,Math.sqrt(1.8*1.8+2*1.6*Math.max(0,uS-10-u)));      // 和停牌路口一样：离停车线约 48 米开始均匀减速，最后 10 米很慢地滑行（约 6.5 km/h）；按停车就在当时的位置轻轻停住
+const vDriveOld=u=>u<uS-45?11:u<uS-18?5.5+5.5*(uS-18-u)/27:Math.max(1.6,5.5-3.9*(u-(uS-18))/18);      // 远处约 40 km/h，离停车线 45 米开始慢下来；到停车线时约 6 km/h（按晚了也只再滑十几厘米）
 // 从新起点开到原来起点（U0）要多花的时间：原来从 U0 以 7 m/s 开到 uS-18
 const LEADR=(()=>{const vOld=u=>u<uS-18?7:Math.max(2.4,7-4.6*(u-(uS-18))/18);      // 原来的速度：从 U0 以 7 m/s 开过来，到停车线 2.4 m/s
  const run=(u,v,f)=>{let t=0;while(u<uS-.5&&t<60){const vt=f(u);v=v>vt?Math.max(vt,v-4*.02):Math.min(vt,v+2*.02);u+=v*.02;t+=.02}return t};
@@ -161,7 +162,7 @@ function cmd(m){if(!playing||R.over||R.crash||(R.u>=ce+1&&m!=='mir'))return;    
   if(m==='scan'){R.lookT=-1;R.pit=0;R.lkK=null;R.lkQ=null;mk();R.scT=0;R.scRel=null;yawD=0;R.scQ=R.u>=uS-3;R.scHold=true;R.scUp=null;return}      // 随时可以重新看路口（会打断正在做的右后观察）
  if(m===R.mode)return;
  if(m==='creep'){if(R.v>.2||!R.full){flash('先停车，再前移');return}R.mode='creep';mk();return}      /* 前移：按住慢慢往前（最远到人行横道边），松开就停 */
- if(m==='stop'){const dA=uS-R.u;if(R.u<uS-.2&&dA>R.v*R.v/(2*AB)+.2){R.stopT=uS;R.stopA=Math.max(AB,R.v*R.v/(2*Math.max(.1,dA)))}else{R.stopA=7;R.stopT=R.u+R.v*R.v/14}}
+ if(m==='stop'){R.stopA=3;R.stopT=R.u+R.v*R.v/6}
  if(m==='turn'){if(R.v<.05)R.goAt=R.t;if(front(R.u)[1]>=-14.6)R.goN=true}      // 已经挪出来看清了再按行驶：正常起步转弯
  if(m==='turn'&&!R.turnU)R.turnU=R.u;
  if(m==='turn'&&R.tG==null&&R.cyc&&R.cy.ph>=4){R.goConf=R.cy.LT.some(L=>!L.gone&&L.rel!=null&&R.t>=L.rel&&L.u>101.5&&!L.hold&&!L.wait);R.goOK=!R.goConf}      /* 红灯右转：全红、对面左转车还没开过停车线的那一两秒里起步，是可以的（它要让已经在转的你）；它已经开过停车线了你才走，算抢行 */

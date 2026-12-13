@@ -206,7 +206,7 @@ function tTo(F){const fz=front();if(F<=fz||R.everStop)return 0;if(S1){let z=fz,v
 // 你还要多久停下（按平常的开法估计）
 // 停牌路口：程序帮你减速——离停车线 45 米开始慢下来，18 米时约 20 km/h，到停车线约 6 km/h（按停车晚了也只再滑十几厘米）
 // 单面停牌（和小区项目一样）：离人行横道约 48 米开始均匀减速（1.6 m/s²），最后 10 米是很慢的滑行（约 6.5 km/h）；按停车就在当时的位置慢慢停住，停在哪里你自己掌握
-const S1=!AW4&&!NOSTOP,VCR=1.8;
+const S1=!NOSTOP,VCR=1.8;      // 四面停牌也一样
 const vApp=fz=>S1?Math.min(11.1,Math.sqrt(VCR*VCR+2*1.6*Math.max(0,SL-10-fz))):fz<SL-45?11.1:fz<SL-18?5.5+5.6*(SL-18-fz)/27:Math.max(1.6,5.5-3.9*(fz-(SL-18))/18);
 function tPlayer(){if(R.everStop)return 0;if(R.stopReq&&R.stopT!=null)return R.v/(R.stopA||5)+.3;let z=front(),v=R.v,t=0;while(z<SL-.3&&t<40){const vt=vApp(z);v=v>vt?Math.max(vt,v-2.5*.05):Math.min(vt,v+1.5*.05);z+=Math.max(v,.3)*.05;t+=.05}return t+.6}
 const bc4=b=>{const s=Math.sin(b[2]),c=Math.cos(b[2]);return[[1,1],[1,-1],[-1,1],[-1,-1]].map(([f,l])=>[b[0]+s*b[3]*f+c*b[4]*l,b[1]+c*b[3]*f-s*b[4]*l])};
@@ -357,7 +357,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   R.z+=R.v*dt;
   // 停稳
   if(R.v<.05&&!R.stopped&&R.stopReq){R.stopT=null;R.stopped=true;if(R.stop1==null)R.stop1=t;R.everStop=true;R.lastStop=t;R.v=0;
-   if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3)ev('stopOnCross');else if(fz<SL-3)ev('stopFar')}if(NOSTOP){if(!window.MOCK)banner('停住了：看对面的直行车、看左右人行横道上的行人；安全了按“转弯”','#ffe27a')}else banner(AW4?'停稳了：左侧观察、右侧观察，先停下的车先走':'停稳了：左侧观察、右侧观察；看不清就前移','#ffe27a')}}
+   if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3)ev('stopOnCross');}      /* 停得离人行横道（停车线）远不算错：驾驶座上看，车头前面几米的地面被引擎盖挡住，很容易停远；之后可以前移 */if(NOSTOP){if(!window.MOCK)banner('停住了：看对面的直行车、看左右人行横道上的行人；安全了按“转弯”','#ffe27a')}else banner(AW4?'停稳了：左侧观察、右侧观察，先停下的车先走':'停稳了：左侧观察、右侧观察；看不清就前移','#ffe27a')}}
   if(R.creepQ&&R.stopped){R.creepQ=false;if(pedNear())pedEv();R.creep=true;R.stopReq=false;mk()}
   if(R.creep&&R.v>.1)R.stopped=false;
   if(R.sig&&R.sigZ!=null&&!R.ls&&R.sigZ>SL-15){R.ls=1;ev('lateSig')}
@@ -375,7 +375,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  // 横路的车：跟前车；你挡在它车道上就刹车、按喇叭
  // 行人：车头离人行横道 35 米时出现，正好在你停下来前后走到你车前
  if(NOSTOP)ped2Step(dt,fz);
- if(!NOSTOP&&R.pedOn&&!R.ped&&fz>CW0-35){const dir=Math.random()<.5?1:-1,o=ped(PCOL[Math.random()*5|0]);live.push(o);scene.add(o);R.ped={o,dir,x:-dir*(RW+9+Math.random()*4),v:1.25+Math.random()*.3,ph:0}}
+ if(!NOSTOP&&R.pedOn&&!R.ped&&R.stop1!=null&&R.t>R.stop1+(R.pedDl||(R.pedDl=.8+Math.random()*1.2))){const dir=Math.random()<.5?1:-1,o=ped(PCOL[Math.random()*5|0]);live.push(o);scene.add(o);R.ped={o,dir,x:-dir*(RW+6.5+Math.random()),v:1.25+Math.random()*.3,ph:0}}      /* 你停稳以后 1～2 秒，行人才从路角的灌木后面走出来，走上人行横道 */
  if(R.ped){const P=R.ped,blk=fz>CW0+.3&&R.mode!=='turn'&&Math.abs(P.x-XL)<4.5;const zt=blk?(fz<-4.8?fz+.9:fz-2*FR-1.1):(CW0+CW1)/2;      /* 车停在人行横道上：行人只好从车头前面绕过去（你确实挡住了他）；车已经挪到横路边上时，从车后面绕 */P.z=P.z==null?zt:P.z+Math.max(-1.2*dt,Math.min(1.2*dt,zt-P.z));P.x+=P.dir*P.v*dt;      P.ph+=dt*P.v*4.2;const sw=Math.sin(P.ph)*.5;P.o.userData.l.rotation.x=sw;P.o.userData.r.rotation.x=-sw;P.o.userData.al.rotation.x=-sw*.8;P.o.userData.ar.rotation.x=sw*.8;
   place(P.o,P.x,P.z,P.dir>0?Math.PI/2:-Math.PI/2,.12);if(Math.abs(P.x)>60){scene.remove(P.o);R.ped=null;R.pedOn=false}
   if(R.mode!=='turn'&&R.v>.3&&fz>CW0-.2&&Math.abs(P.x-XL)<2.6&&P.z>fz-1.5)pedEv()}      /* 开着车压到正在你车前走的行人前面 */
