@@ -202,10 +202,12 @@ function mkA(k,off){const Rr=8.3;let pts;
  let d0=k==='Rt'?58:off>0?40:k==='O'?34:22;if(off>0){let tp=12;try{tp=tPlayer()}catch(e){}d0=Math.max(d0,Math.min(stopAt-2,11*(tp+off)+12))}      /* 比你晚到的车：从远处开过来（按你大概几秒后停稳来定起点），不在路口前先停住再起步 */
  return{k,c,P,u:Math.max(0,stopAt-d0),v:off>0?11:10,st:'app',off,stopAt,tStop:null}}      // 先到的车从更远处出发，才来得及明显比你早停下
 // 你的车头还要多久开到 F（按平常的开法：离人行横道 25 米以外 40 km/h，以内 20 km/h）
-function tTo(F){const fz=front();if(F<=fz||R.everStop)return 0;let t=0;const k=SL-25;if(fz<k){t+=(Math.min(F,k)-fz)/11.1}if(F>k)t+=(F-Math.max(fz,k))/5.6;return t}
+function tTo(F){const fz=front();if(F<=fz||R.everStop)return 0;if(S1){let z=fz,v=R.v,t=0;while(z<F&&t<60){const vt=vApp(z);v=v>vt?Math.max(vt,v-2.5*.05):Math.min(vt,v+1.5*.05);z+=Math.max(v,.3)*.05;t+=.05}return t}let t=0;const k=SL-25;if(fz<k){t+=(Math.min(F,k)-fz)/11.1}if(F>k)t+=(F-Math.max(fz,k))/5.6;return t}
 // 你还要多久停下（按平常的开法估计）
 // 停牌路口：程序帮你减速——离停车线 45 米开始慢下来，18 米时约 20 km/h，到停车线约 6 km/h（按停车晚了也只再滑十几厘米）
-const vApp=fz=>fz<SL-45?11.1:fz<SL-18?5.5+5.6*(SL-18-fz)/27:Math.max(1.6,5.5-3.9*(fz-(SL-18))/18);
+// 单面停牌（和小区项目一样）：离人行横道约 48 米开始均匀减速（1.6 m/s²），最后 10 米是很慢的滑行（约 6.5 km/h）；按停车就在当时的位置慢慢停住，停在哪里你自己掌握
+const S1=!AW4&&!NOSTOP,VCR=1.8;
+const vApp=fz=>S1?Math.min(11.1,Math.sqrt(VCR*VCR+2*1.6*Math.max(0,SL-10-fz))):fz<SL-45?11.1:fz<SL-18?5.5+5.6*(SL-18-fz)/27:Math.max(1.6,5.5-3.9*(fz-(SL-18))/18);
 function tPlayer(){if(R.everStop)return 0;if(R.stopReq&&R.stopT!=null)return R.v/(R.stopA||5)+.3;let z=front(),v=R.v,t=0;while(z<SL-.3&&t<40){const vt=vApp(z);v=v>vt?Math.max(vt,v-2.5*.05):Math.min(vt,v+1.5*.05);z+=Math.max(v,.3)*.05;t+=.05}return t+.6}
 const bc4=b=>{const s=Math.sin(b[2]),c=Math.cos(b[2]);return[[1,1],[1,-1],[-1,1],[-1,-1]].map(([f,l])=>[b[0]+s*b[3]*f+c*b[4]*l,b[1]+c*b[3]*f-s*b[4]*l])};
 const inBoxP=(x,z)=>Math.abs(x)<RW+.6&&Math.abs(z)<RW+.6;
@@ -315,7 +317,7 @@ function cmd(m){if(!R||R.over||!playing)return;
  if(NOSTOP&&m==='stop'){R.goReq=false;mk();return}      /* 没有停牌：这个键是“取消转弯”——车照样开到路口边停住等 */
  if(NOSTOP&&m==='go'&&front()<LIM()-12){R.goReq=true;R.stopReq=false;R.stopT=null;if(R.stopped)R.stopped=false;mk();return}      /* 离路口还远就按了转弯：开到路口边直接转过去（可以再按“取消转弯”） */
  if(m==='stop'){if(!R.stopReq&&!R.stopped&&!R.creep){const fz=front(),tg=NOSTOP?fz+R.v*R.v/(2*3)+.1:SL-.3,dA=tg-fz;      /* 没有停牌：按了就在原地慢慢停住（不是开到路口才停） */      /* 和红灯停车一样：来得及就正好停在人行横道前，来不及就就地急停 */
-   if(dA>R.v*R.v/(2*5)+.2){R.stopT=tg;R.stopA=NOSTOP?3:5}else{R.stopT=fz+R.v*R.v/14;R.stopA=7}}
+   if(S1){R.stopT=fz+R.v*R.v/(2*3);R.stopA=3}else if(dA>R.v*R.v/(2*5)+.2){R.stopT=tg;R.stopA=NOSTOP?3:5}else{R.stopT=fz+R.v*R.v/14;R.stopA=7}}      /* 单面停牌：不再自动对准人行横道，按下时在哪就在那附近停（滑行时约半米） */
   R.stopReq=true;R.creep=false;mk();return}
  if(m==='creep'){if(R.v<.6&&(R.stopped||R.everStop)){if(pedNear())pedEv();R.creep=true;R.stopReq=false;mk()}else if(R.stopReq&&R.v<2.5)R.creepQ=true;else flash('先停车，再前移');return}      /* 正在停：按住前移，车一停稳就开始前移 */      /* 停稳过一次以后：前移、停、再前移都可以（不用等车完全停住；同时按着观察键也行） */
  if(m==='go'){if(NOSTOP&&front()<LIM()-12){if(R.stopReq||R.stopped){R.stopReq=false;R.stopped=false;R.stopT=null;mk()}return}startTurn()}}      /* 没有停牌：离路口还远时按“转弯”只是接着慢慢往前开，到路口边还是会停住，再按一次才转 */      /* 没有停牌：离路口还远时按行驶只是接着慢慢往前开 */
