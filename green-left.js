@@ -27,6 +27,7 @@ const PK={S:mkPath(XW),N:mkPath(XL)};
 let myPts,myLen,myPath,myPathRaw,cs,ce,UEND,uW,ZC;
 // 广告牌原则：任务做完、结束前的 2～3 秒里玩家看得到——换到右车道以后，前方约 120 米右边路边慢慢出现一块，结束时它还在前面
 const BBX=-380,BBK=billboard('turn-left');placeBB(BBK,BBX,17.5,-Math.PI/2);
+if(typeof ixScenery==='function')ixScenery({hwM,hwX});      /* 路口周边：行道树、围栏后的独立屋、加油站、小商铺 */
 const BB1=-210;placeBB(billboard('turn-left/2'),BB1,17.5,-Math.PI/2);      // 转完弯在左车道等后车超过去时，右边路边就能看到
       // 路的远处再一块
 [35].forEach(d=>{const g=speedSign(-(d+hwM),hwX+1.7);g.rotation.y=Math.PI})      /* 限速 60：放远一些（不和路口的灯杆、右边车门柱挡在一起），后面再立一块 */      // 左转进去以后约 30 米：限速 60      // 一直立在那里：转完弯就能远远看见，换完线后越来越近，结束时还在前面 40 多米
