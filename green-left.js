@@ -124,7 +124,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
   if(AM){sc.AR.rel0=.6;Tay+=.6;sc.AR.z0=Math.min(AMZ,SL-32-2.35-11*Tay)}else Tay+=ATG+.6;      /* 箭头页面困难：你开到离停车线约 32 米时，前面第 3 辆车刚进路口、箭头变黄——看得到箭头，其实赶不上，要停在线后（红灯）或开进路口按圆灯左转（绿灯） */
   T0=Tay+(sc.AR.type==='A'?3:1.5)}      /* 困难：你排第 4。前面第 3 辆车开进路口（车头过停车线约 5 米）时箭头变黄；箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */      /* 箭头黄灯 1.5 秒；B：箭头一灭对面就变绿起步；A：再全红 1.5 秒后两边圆灯变绿 */
  if(sc.Y){sc.Ty=23+LEADL+Math.random()*3;sc.run=hard||Math.random()<.5;if(hard&&sc.rush==null)sc.rush=Math.random()<.5?2:1}
- if(typeof GLARE!=='undefined'){if(sc.GL){const h0=PK.N.p(0)[2],A=32*Math.PI/180,E=4*Math.PI/180,d=new T.Vector3(Math.sin(h0)*Math.cos(A)+Math.cos(h0)*Math.sin(A),0,Math.cos(h0)*Math.cos(A)-Math.sin(h0)*Math.sin(A)).normalize();      /* 车头方向往司机的左边转 32°（11 点钟方向）（镜头朝 +z 时，画面左边是 +x） */d.y=Math.tan(E);GLARE.on(d.normalize())}else GLARE.off()}      /* 炫光：太阳在 10～11 点钟方向（车头往左约 40°），离地平线约 4° */
+ if(typeof GLARE!=='undefined'){if(sc.GL){const h0=PK.N.p(0)[2],A=15*Math.PI/180,E=5*Math.PI/180,d=new T.Vector3(Math.sin(h0)*Math.cos(A)+Math.cos(h0)*Math.sin(A),0,Math.cos(h0)*Math.cos(A)-Math.sin(h0)*Math.sin(A)).normalize();      /* 车头方向往司机的左边转 15°（11～12 点钟方向）（镜头朝 +z 时，画面左边是 +x） */d.y=Math.tan(E);GLARE.on(d.normalize())}else GLARE.off()}      /* 炫光：太阳在 11～12 点钟方向（车头往左约 15°），离地平线约 5° */
  const OP=sc.AR&&!Tay?{list:[],G:{s:1e9,e:1e9}}:makeOpp(sc),G=OP.G;
  if(sc.AR&&Tay){OP.list.forEach(s=>s.tc+=T0);G.s+=T0;G.e+=T0}
  const U0=AM&&sc.AR?uOfZ(sc.AR.z0!=null?sc.AR.z0:AMZ):uAt((sc.Y7?-105:sc.AR?(sc.AR.pos===2?-62:-70):-75)-LEADL*11);      /* 箭头左转：开局停在排队的位置上 */
