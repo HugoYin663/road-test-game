@@ -27,8 +27,16 @@ const GRS=M(0xffffff,{map:noise('#79a95a',50,40)}),ASF=M(0xffffff,{map:noise('#5
 box(2*RW,.04,420,ASF,0,.02,0);box(460,.04,2*RW,ASF,0,.015,0);      // 你这条路（南北）、横路（东西）
 // 路缘（到转角为止）、人行道（一直通到转角，和横路的人行道接上）
 // 路缘在后面画（车道口那一段是平的，要等车道位置定了）
+// 单面停牌（小路口）：人行道只在一边——你这条路和对面那条路只有左边（西边）有，横路只有你这一边（南边）有；你这边的人行横道就是南边人行道的延长线
+// 四面停牌、没有停牌的路口：四面都有
+const SID=!AW4&&!NOSTOP,hasSW=s=>!SID||s<0;      // s：南北路 -1=西边；横路 -1=南边
+const GRX=M(0xffffff,{map:noise('#79a95a',50,40)});
+function grassPoly(pts){const sh=new T.Shape();pts.forEach((p,i)=>i?sh.lineTo(-p[0],p[1]):sh.moveTo(-p[0],p[1]));      /* 路线坐标 (x,z)，和抬高的草地一样高 */
+ const g=new T.ExtrudeGeometry(sh,{depth:.115,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,.115,0);const m=new T.Mesh(g,GRX);m.material.side=T.DoubleSide;m.receiveShadow=true;scene.add(m)}
 [-1,1].forEach(s=>{
- [[-230,-6],[6,230]].forEach(([a,b])=>{const L=b-a,c=(a+b)/2;box(1.5,.12,L,SWK,s*(SW0+.75),.06,c);box(L,.12,1.5,SWK,c,.06,s*(SW0+.75))})});
+ [[-230,-6],[6,230]].forEach(([a,b])=>{const L=b-a,c=(a+b)/2,w0=s*SW0,w1=s*SW1;
+  if(hasSW(s))box(1.5,.12,L,SWK,s*(SW0+.75),.06,c);else grassPoly([[w0,a],[w1,a],[w1,b],[w0,b]]);
+  if(hasSW(s))box(L,.12,1.5,SWK,c,.06,s*(SW0+.75));else grassPoly([[a,w0],[b,w0],[b,w1],[a,w1]])})});
 // 路口转角：路面填成圆角，外面一圈路缘
 function fan(pts,mat,y){const pos=[],idx=[];pts.forEach(p=>pos.push(-p[0],y,p[1]));for(let i=1;i<pts.length-1;i++)idx.push(0,i,i+1);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,mat);m.receiveShadow=true;scene.add(m)}
 const RAMPA=[[SW0,SW1],[SW0,SW1]].map((b,j)=>{const A=w=>Math.asin((RW+RC-w)/RC)*180/Math.PI,a0=A(b[1]),a1=A(b[0]);return j?[90-a1,90-a0]:[a0,a1]});      // 缓坡处路缘断开的角度范围（度）
@@ -36,9 +44,10 @@ const ASD=M(0x5f6168,{side:T.DoubleSide}),CRD=M(0xc9cbcf,{side:T.DoubleSide}),SW
 [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz])=>{const cx=sx*(RW+RC),cz=sz*(RW+RC),N=16,arc=r=>Array.from({length:N+1},(_,i)=>{const a=i/N*Math.PI/2;return[cx-sx*r*Math.cos(a),cz-sz*r*Math.sin(a)]});
  fan([[sx*RW,sz*RW],...arc(RC).map(p=>p)],ASD,.021);
  // 路缘：一圈 0.25 宽的带子
- {const a=arc(RC),b=arc(RC-.25),pos=[],idx=[];for(let i=0;i<=N;i++){pos.push(-a[i][0],.15,a[i][1],-b[i][0],.15,b[i][1])}for(let i=0;i<N;i++){const am=(i+.5)/N*90;if(RAMPA.some(r=>am>r[0]&&am<r[1]))continue;const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new T.Mesh(g,CRD))}      /* 缓坡那两段不画路缘 */
+ {const a=arc(RC),b=arc(RC-.25),pos=[],idx=[];for(let i=0;i<=N;i++){pos.push(-a[i][0],.15,a[i][1],-b[i][0],.15,b[i][1])}for(let i=0;i<N;i++){const am=(i+.5)/N*90;if(RAMPA.some((r,j)=>am>r[0]&&am<r[1]&&hasSW(j?sx:sz)))continue;const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new T.Mesh(g,CRD))}      /* 缓坡那两段不画路缘 */
  // 缓坡（和红绿灯路口一样）：人行道一端接到路面，从人行道平缓降到路面高度；转角两条人行道各一个
- [true,false].forEach(alongX=>{const N=10,pos=[],idx=[];for(let i=0;i<=N;i++){const w=SW0+(SW1-SW0)*i/N,xa=RW+RC-Math.sqrt(RC*RC-(RW+RC-w)**2);
+ [true,false].forEach(alongX=>{const N=10,pos=[],idx=[];if(!hasSW(alongX?sz:sx)){const a=[],b=[];for(let i=0;i<=N;i++){const w=SW0+(SW1-SW0)*i/N,xa=RW+RC-Math.sqrt(RC*RC-(RW+RC-w)**2),f=(u,v)=>alongX?[sx*u,sz*v]:[sx*v,sz*u];a.push(f(xa-.03,w));b.unshift(f(6.05,w))}grassPoly(a.concat(b));return}      /* 这一角这条边没有人行道：没有缓坡，草地接到路缘 */
+  for(let i=0;i<=N;i++){const w=SW0+(SW1-SW0)*i/N,xa=RW+RC-Math.sqrt(RC*RC-(RW+RC-w)**2);
    [[xa-.03,.045],[6.05,.122]].forEach(([a,y])=>{const px=alongX?sx*a:sx*w,pz=alongX?sz*w:sz*a;pos.push(-px,y,pz)})}
   for(let i=0;i<N;i++){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,SWD);m.receiveShadow=true;scene.add(m)});
@@ -99,9 +108,9 @@ const DRA=M(0x4a4c51),CRBS=M(0x8e9196);
 const DRA2=DRA.clone(),DRV2=DRV.clone();[DRA2,DRV2].forEach(m=>Object.assign(m,{polygonOffsetFactor:-2,polygonOffsetUnits:-6}));
 function house(x,z,h,setL){const o=buildHouse(),g=o.g;      // 式样见 lib/houses.js：平房、科德角、殖民式、两层砖房、工匠平房
  // 车道：窄的占房子宽度一半以上，宽的和房子一样宽；水泥或沥青；人行道照常从车道上穿过去；路边那一段路缘是平的
- const W=Math.min(o.bw,o.bw*(.55+Math.random()*.45)),cx=o.side?o.gx:Math.max(-o.bw/2+W/2,Math.min(o.bw/2-W/2,W>o.bw*.9?0:o.gx)),dm=Math.random()<.4?DRA:DRV;
+ const sd=Math.abs(Math.sin(h))>.5?(x>0?1:-1):(z>0?1:-1),W=Math.min(o.bw,o.bw*(.55+Math.random()*.45)),cx=o.side?o.gx:Math.max(-o.bw/2+W/2,Math.min(o.bw/2-W/2,W>o.bw*.9?0:o.gx)),dm=Math.random()<.4?DRA:DRV;
  const seg=(z0,z1,y,m)=>{if(z1>z0)g.add(mesh(new T.BoxGeometry(W,.05,z1-z0),m,cx,y,(z0+z1)/2))};
- const dy=((Math.round(x/17)+Math.round(z/17))&1)*.008;const dmm=dy?(dm===DRA?DRA2:DRV2):dm;seg(o.fz,setL-(SW1-RW),.13+dy,dmm);seg(setL-(SW0-RW),setL-.25,.13+dy,dmm);      /* 相邻两家的车道偶尔会叠在一起：一家高一点点，不会互相闪 */seg(setL-.25,setL,.05,CRB);
+ const dy=((Math.round(x/17)+Math.round(z/17))&1)*.008;const dmm=dy?(dm===DRA?DRA2:DRV2):dm;if(hasSW(sd)){seg(o.fz,setL-(SW1-RW),.13+dy,dmm);seg(setL-(SW0-RW),setL-.25,.13+dy,dmm)}else seg(o.fz,setL-.25,.13+dy,dmm);      /* 相邻两家的车道偶尔会叠在一起：一家高一点点，不会互相闪 */seg(setL-.25,setL,.05,CRB);
  place(g,x,z,h);scene.add(g);g.updateMatrixWorld(true);
  const p=[cx-W/2,cx+W/2].map(lx=>new T.Vector3(lx,0,setL).applyMatrix4(g.matrixWorld)),ns=Math.abs(Math.sin(h))>.5;
  const v=ns?p.map(q=>q.z):p.map(q=>-q.x);MOUTH.push({road:ns?'ns':'ew',s:ns?(x>0?1:-1):(z>0?1:-1),a:Math.min(...v),b:Math.max(...v)});
