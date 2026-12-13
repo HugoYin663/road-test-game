@@ -232,6 +232,19 @@ function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noScanL'].
 function tClear(L){let u=R.u,v=R.v,t=0;while(t<12){const a=myPath(u);if(a[0]-2.35*Math.sin(a[2])<L-1.9)return t;const vt=vGo(u);v=Math.min(vt,v+2.5*.05);u+=v*.05;t+=.05}return t}
 // 对面车开到冲突点要多久：停着或刚起步的车按 2.5 m/s² 加速算（排队的车绿灯起步）
 function tReach(d,v0,vm){if(d<=0)return 0;const a=2.5,ta=Math.max(0,(vm-v0)/a),da=v0*ta+.5*a*ta*ta;return d<=da?(-v0+Math.sqrt(v0*v0+2*a*d))/a:ta+(d-da)/vm}
+// 摩托车被撞：车倒向一侧，朝你车的行驶方向滑出去，慢慢停下；骑手从车上飞出，朝他自己前进的方向（-z）翻滚着飞出去，落地再滑一段，最后趴在地上
+function mcFly(s){const F=s.fly,t=R.t-F.t0,g=s.c,U=g.userData;
+ if(!F.init){F.init=1;F.cd=[Math.sin(F.carH),Math.cos(F.carH)];F.bv=Math.max(5,F.carV*1.2+F.v*.25);F.side=Math.random()<.5?1:-1;F.spin=(Math.random()-.5)*1.4;
+  g.position.set(F.p0[0],0,F.p0[1]);g.rotation.set(0,Math.PI,0);g.updateMatrixWorld(true);
+  const piv=new T.Group();scene.add(piv);live.push(piv);const c=new T.Vector3(0,1.15,-.1).applyMatrix4(g.matrixWorld);piv.position.copy(c);piv.rotation.y=Math.PI;piv.updateMatrixWorld(true);if(U.rider)piv.attach(U.rider);
+  F.piv=piv;F.c0=c.clone();F.rv=Math.max(8,F.v*.65);F.vz=3.2;F.tl=(F.vz+Math.sqrt(F.vz*F.vz+4*4.9*(F.c0.y-.25)))/9.8;F.thL=F.tl*5;F.thF=F.thL+((Math.PI/2-F.thL)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)}
+ const ab=7,tb=Math.min(t,F.bv/ab),d=F.bv*tb-.5*ab*tb*tb,rk=Math.min(1,t/.45);
+ g.rotation.order='YXZ';g.position.set(F.p0[0]+F.cd[0]*d,.24*rk,F.p0[1]+F.cd[1]*d);g.rotation.set(0,Math.PI+F.spin*Math.min(1,t/.9),F.side*Math.PI/2*rk);
+ if(U.wh)U.wh.forEach(w=>w.rotation.x+=Math.max(0,F.bv-ab*t)/60/.31);
+ const P=F.piv;let dist,y,th;
+ if(t<F.tl){dist=F.rv*t;y=F.c0.y+F.vz*t-4.9*t*t;th=t*5}
+ else{const ts=t-F.tl,v1=F.rv*.55,dc=6,t2=Math.min(ts,v1/dc);dist=F.rv*F.tl+v1*t2-.5*dc*t2*t2;y=.25;const e=Math.min(1,ts/.7);th=F.thL+(F.thF-F.thL)*(1-(1-e)*(1-e))}
+ P.position.set(F.c0.x,y,F.c0.z-dist);P.rotation.set(0,0,0);P.rotation.order='YXZ';P.rotation.y=Math.PI;P.rotation.x=th}
 function oppConf(){const tc={};let n=0;
  R.OC.forEach(s=>{if(s.gone||s.stop)return;const zc=ZC[s.lane];if(s.z+2.35<zc-1.3)return;      // 已经开过去了，或者黄灯红灯时正在停车线前停下
   if(tc[s.lane]==null)tc[s.lane]=tClear(s.lane);const tA=tReach(s.z-2.35-(zc+1.3),s.cv,s.v);if(tA<tc[s.lane]+.8){n++;if(s.mc)R.oppMC=1}});return n}
@@ -398,7 +411,7 @@ R.oppMC=0;if(oppConf())ev(R.oppMC?'yieldMC':'yieldO');if(rtGoConf())ev('yieldRT'
   if(R.LC){const q=PK.S.p(R.LC.u);O.push([[q[0],q[1],q[2],2.3,.95],R.LC])}
   if(R.fol.free&&!R.fol.gone)O.push([[R.fol.x,R.fol.z,R.fol.h,2.3,.95],R.fol]);R.XQ.forEach(q=>O.push([[q.x,q.z,q.h,2.3,.95],q]));R.SD.forEach(s=>{if(!s.gone)O.push([[s.lane,s.z,0,2.3,.95],s])});if(R.AQ){R.AQ.forEach(L=>{if(!L.gone){const q=PK.N.p(L.u);O.push([[q[0],q[1],q[2],2.3,.95],L])}});R.OA.forEach(L=>{if(!L.gone){const q=BKP(L.u);O.push([[q[0],q[1],q[2],2.3,.95],L])}})}
   const H=O.find(o=>obbHit(me,o[0]));
-  if(H){const o=H[1],b=H[0],side=Math.sign((a[0]-b[0])*Math.cos(b[2])-(a[1]-b[1])*Math.sin(b[2]))||1;o.crash=true;if(o.lane!=null&&o.z!=null){for(let k=0;k<40&&obbHit(me,[o.lane,o.z,Math.PI,2.3,.95]);k++)o.z+=o.cv>=0?.1:-.1}      /* 撞上的那一刻把对方往回挪到刚好碰到，不叠在一起 */o.spin0=R.t;o.spinD=-side*.08;o.spin=0;
+  if(H){const o=H[1],b=H[0],side=Math.sign((a[0]-b[0])*Math.cos(b[2])-(a[1]-b[1])*Math.sin(b[2]))||1;o.crash=true;if(o.lane!=null&&o.z!=null){for(let k=0;k<40&&obbHit(me,[o.lane,o.z,Math.PI,2.3,.95]);k++)o.z+=o.cv>=0?.1:-.1}      /* 撞上的那一刻把对方往回挪到刚好碰到，不叠在一起 */o.spin0=R.t;o.spinD=-side*.08;o.spin=0;if(o.mc&&!o.fly)o.fly={t0:R.t,p0:[o.lane,o.z],v:Math.max(o.cv||0,8),carH:a[2],carV:v};      /* 撞上的是摩托车：车倒地滑出、骑手飞出去 */
    R.crash={t:R.t,o,v0:v};R.v=0;R.mode='stop';R.stopT=R.u;R.stopA=7;mk();crashSnd();ev('crash')}}
  if(R.crash){const o=R.crash.o;o.spin=o.spinD*Math.min(1,(R.t-o.spin0)/.35)}
  // 后车：你开进路口后，它停在停车线后面
@@ -523,7 +536,7 @@ function folStep(dt,u){const fo=R.fol;if(fo.gone)return;
 // ================= 渲染循环 =================
 let last=0,fovH=FOVD;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=ts;step(dt);const t=R.t,bl=Math.sin(ts/1000*15)>0;
- R.OC.forEach(s=>{place(s.c,s.lane,s.z,Math.PI+(s.spin||0));s.c.visible=!s.gone&&s.z<170;if(s.mc&&s.c.userData.wh)s.c.userData.wh.forEach(w=>w.rotation.x+=(s.cv||0)/60/.31)});
+ R.OC.forEach(s=>{if(s.fly){mcFly(s);s.c.visible=true;return}place(s.c,s.lane,s.z,Math.PI+(s.spin||0));s.c.visible=!s.gone&&s.z<170;if(s.mc&&s.c.userData.wh)s.c.userData.wh.forEach(w=>w.rotation.x+=(s.cv||0)/60/.31)});
  if(R.RT){const q=ORT(R.RT.u);place(R.RT.c,q[0],q[1],q[2]+(R.RT.spin||0));R.RT.c.visible=!R.RT.gone&&!!R.RT.on;R.RT.c.userData.bl.forEach(m=>m.visible=bl&&q[0]>-20)}
  if(R.BK){const q=BKP(R.BK.u);place(R.BK.c,q[0],q[1],q[2]+(R.BK.spin||0));R.BK.c.userData.bl.forEach(m=>m.visible=bl&&q[0]<19)}
  if(R.LC){const q=PK.S.p(R.LC.u);place(R.LC.c,q[0],q[1],q[2]+(R.LC.spin||0));R.LC.c.userData.bl.forEach(m=>m.visible=bl&&q[0]>-19)}
