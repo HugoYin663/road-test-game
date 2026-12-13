@@ -222,7 +222,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   if(blk&&!p.det){p.bt=(p.bt||0)+dt;if(p.bt>.8&&!R.ev.some(e=>e.key==='blockP')){R.ev=R.ev.filter(e=>e.key!=='stopXw');ev('blockP')}if(p.bt>1.6)p.det=true}      /* 只有真的挡住了过街的行人才算错；没人过街时停在人行横道上观察没问题 */if(p.det){const fz=f[1]+1.4,cz=p.path(p.off+pedD(p,R.t))[1];p.oz=(p.oz||0)+Math.max(-dt,Math.min(dt,(Math.abs(n[0]-f[0])<4?fz-cz:0)-(p.oz||0)))}   // 等一会儿，再从车头前绕过去
   if((blk&&!p.det)||p.dd!=null){if(p.dd==null)p.dd=pedD(p,R.t);p.wv=p.wv||p.sg[0].v;p.dd+=(blk&&!p.det?0:p.wv)*dt}});
  // 横向车：按时间表开，前面有车或你的车挡在车道上就减速
- R.TR.list.forEach(s=>{if(s.crash){s.cv=0;return}let vt=s.v;R.TR.list.forEach(o=>{if(o!==s&&o.lane===s.lane&&o.x>s.x&&o.x-s.x<45)vt=Math.min(vt,Math.max(0,o.cv+(o.x-s.x-7)*1.2))});      /* 跟前车：看得远一点（45 米），按前车的速度跟 */
+ R.TR.list.forEach(s=>{if(s.crash){s.cv=0;return}let vt=s.v;R.TR.list.forEach(o=>{if(o!==s&&o.lane===s.lane&&o.x>s.x&&o.x-s.x<45)vt=Math.min(vt,Math.max(0,o.cv+(o.x-s.x-4.6-Math.max(2.4,FG(o.cv)))*1.2))});      /* 跟前车：看得远一点（45 米），按前车的速度跟 */
   if(s.stop)vt=Math.min(vt,Math.sqrt(7*Math.max(0,-19.6-s.x)));      // 横向黄灯、红灯：停在停车线后
   const g=a[0]-s.x;if(Math.abs(a[1]-s.lane)<2.6&&g>0&&g<45){if(s.seeT==null)s.seeT=R.t;if(R.t-s.seeT>.7)vt=Math.min(vt,Math.max(0,(g-6)*1.3));if(g<22&&!R.honked){R.honked=true;honk()}}      /* 你开进它的车道：司机约 0.7 秒后才踩刹车，太近就会撞上 */
   s.cv=s.cv>vt?Math.max(vt,s.cv-7*dt):Math.min(vt,s.cv+2.5*dt);s.x+=s.cv*dt;
@@ -312,7 +312,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=t
  R.peds.forEach(p=>{const q=p.path(Math.min(p.off+pedD(p,t),Math.min(p.len,p.path.len)-.06));p.o.visible=true;place(p.o,q[0]+(p.ox||0),q[1]+(p.oz||0),q[2],.1);
   if(p.hit){p.o.rotation.order='YXZ';if(p.bike){p.o.rotation.z=Math.min(1.45,(p.o.rotation.z||0)+.12);p.o.position.y=.15}else{p.o.rotation.x=Math.max(-1.45,(p.o.rotation.x||0)-.12);p.o.position.y=.2}return}
   const sp=p.bike?p.sg[0].v:p.k==='A'?(p.dd!=null&&p.dd===p.ldd?0:pedSeg(p,t).v):(p.sg[0].v||1.3),s=sp?Math.sin(t*(sp*5+2))*(.45+sp*.1):0,u=p.o.userData;p.ldd=p.dd;
-  if(p.bike){u.wh.forEach(w=>w.rotation.x=-t*sp/.36);u.l.rotation.x=-.3;u.r.rotation.x=-.3}else{u.l.rotation.x=s;u.r.rotation.x=-s;u.al.rotation.x=-s*.8;u.ar.rotation.x=s*.8}});
+  if(p.bike){u.wh.forEach(w=>w.rotation.x=t*sp/.36);u.l.rotation.x=-.3;u.r.rotation.x=-.3}else{u.l.rotation.x=s;u.r.rotation.x=-s;u.al.rotation.x=-s*.8;u.ar.rotation.x=s*.8}});
  pedSigTick(ts);
  if(R.cyc){const b=Math.sin(ts/1000*15)>0;R.cy.LT.forEach(L=>{if(L.gone)return;const q=LTP(L.u);place(L.c,q[0],q[1],q[2]+(L.spin||0));L.c.userData.bl.forEach(m=>m.visible=b&&L.u<LTU1)});      // 左转车打着左转灯，转完才关
   R.cy.OL.forEach(L=>L.c.userData.bl.forEach(m=>m.visible=b&&!L.gone&&L.u<LTU1))}

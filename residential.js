@@ -234,7 +234,7 @@ function obsLbl(p){const b=document.querySelector('[data-m="obsR"]');if(b&&R.tas
 function bikeSpawn(R,d){const c=cyclist(0x2e86de);live.push(c);const zMax=Math.max(...corners().map(q=>q[1]));R.bk={c,x:1.6,z:zMax+d,v:5,t0:R.t,phase:0}}
 function bikeStep(R,dt){const B=R.bk;if(!B)return;
  const cs=corners(),xR=Math.max(...cs.map(q=>q[0])),xt=Math.min(3.4,Math.max(1.6,xR+1.1));B.x+=Math.max(-1.5*dt,Math.min(1.5*dt,xt-B.x));
- B.z-=B.v*dt;place(B.c,B.x,B.z,Math.PI,YF(B.z));B.c.userData.wh.forEach(w=>w.rotation.x-=B.v*dt/.36);
+ B.z-=B.v*dt;place(B.c,B.x,B.z,Math.PI,YF(B.z));B.c.userData.wh.forEach(w=>w.rotation.x+=B.v*dt/.36);
  const zMax=Math.max(...cs.map(q=>q[1])),zMin=Math.min(...cs.map(q=>q[1]));
  if(!B.done&&B.z<zMax+12&&B.z>zMin-1){B.phase=1;if(Math.abs(R.v)>.1)E('noYieldBike')}
  if(!B.done&&B.phase===1&&B.z<zMin-1){B.done=true;const seen=B.seen||Math.max(R.oT.A||-9,R.mT||-9,R.oT.L||-9)>B.t0+.5;

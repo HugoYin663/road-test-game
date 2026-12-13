@@ -374,7 +374,7 @@ R.oppMC=0;if(oppConf())ev(R.oppMC?'yieldMC':'yieldO');if(rtGoConf())ev('yieldRT'
  // 对面在路口里等的大车：时机到了就左转
  // 我们这边的直行车：跟车；黄灯能停的停在停车线后；对面左转车挡在车道上时减速
  R.SD.forEach(s=>{if(s.gone)return;if(s.crash){s.cv=0;return}let vt=s.v;
-  R.SD.forEach(o=>{if(o!==s&&!o.gone&&o.lane===s.lane&&o.z>s.z&&o.z-s.z<45)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*5*Math.max(0,o.z-s.z-6.8)))});      /* 跟车：留够刹车距离，排队时车距约 2 米 */
+  R.SD.forEach(o=>{if(o!==s&&!o.gone&&o.lane===s.lane&&o.z>s.z&&o.z-s.z<45)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*5*Math.max(0,o.z-s.z-4.6-Math.max(2.2,FG(o.cv)*.8))))});      /* 跟车：留够刹车距离，排队时车距约 2 米 */
   if(R.BK){const q=BKP(R.BK.u);if(Math.abs(q[0]-s.lane)<2.6&&q[1]>s.z&&q[1]-s.z<35)vt=Math.min(vt,Math.max(0,(q[1]-s.z-6)*1.3))}
   if(s.stop)vt=Math.min(vt,Math.sqrt(7*Math.max(0,SDS-s.z)));
   s.cv=s.cv>vt?Math.max(vt,s.cv-7*dt):Math.min(vt,s.cv+2.5*dt);s.z+=s.cv*dt;if(s.z>170)s.gone=true});
@@ -390,7 +390,7 @@ R.oppMC=0;if(oppConf())ev(R.oppMC?'yieldMC':'yieldO');if(rtGoConf())ev('yieldRT'
   L.v=L.v>vt?Math.max(vt,L.v-4*dt):Math.min(vt,L.v+3*dt);L.u+=L.v*dt;if(ocBlock(P.p(L.u))){L.u-=L.v*dt;L.v=0}if(L.u>myLen-2)L.u=myLen-2;if(L.u>myLen-40)L.c.visible=false}      /* 开到路的尽头（远处雾里）就去掉 */      /* 前面那辆左转车：不会开进对面直行车里 */
  // 横向车：横向变绿后起步；你挡在它的车道上就不走
  const inBox=Math.abs(a[0])<hwM&&f[1]>CWE&&a[1]<hwX+2&&u<ce;      // 你过了停车线、还在路口里      // 你还在路口里：横向的车看到了，先不走
- R.XQ.forEach(q=>{if(R.xgT==null||R.t<R.xgT+1.3||q.crash){q.cv=0;return}let vt=inBox&&q.dir*q.x<-(hwM+4)?0:(q.dir<0&&q.x<-(hwM+2)?19.4:18);if(q.dir<0)wCars().forEach(o=>{if(o.o===q||Math.abs(o.z-q.z)>2.4)return;const al=q.x-o.x;if(al>0&&al<60)vt=Math.min(vt,Math.sqrt(o.v*o.v+2*4*Math.max(0,al-4.6-7)))});const g=(a[0]-q.x)*q.dir;if(Math.abs(a[1]-q.z)<2.6&&g>0&&g<40)vt=Math.min(vt,Math.max(0,(g-6)*1.3));if(q.dir>0&&R.BK){const b=BKP(R.BK.u);if(Math.abs(b[1]-q.z)<2.6){const al=b[0]-q.x;if(al>0&&al<60)vt=Math.min(vt,Math.sqrt(R.BK.v*R.BK.v+2*4*Math.max(0,al-4.6-4)))}}
+ R.XQ.forEach(q=>{if(R.xgT==null||R.t<R.xgT+1.3||q.crash){q.cv=0;return}let vt=inBox&&q.dir*q.x<-(hwM+4)?0:(q.dir<0&&q.x<-(hwM+2)?19.4:18);if(q.dir<0)wCars().forEach(o=>{if(o.o===q||Math.abs(o.z-q.z)>2.4)return;const al=q.x-o.x;if(al>0&&al<60)vt=Math.min(vt,Math.sqrt(o.v*o.v+2*4*Math.max(0,al-4.6-Math.max(7,FG(o.v)))))});const g=(a[0]-q.x)*q.dir;if(Math.abs(a[1]-q.z)<2.6&&g>0&&g<40)vt=Math.min(vt,Math.max(0,(g-6)*1.3));if(q.dir>0&&R.BK){const b=BKP(R.BK.u);if(Math.abs(b[1]-q.z)<2.6){const al=b[0]-q.x;if(al>0&&al<60)vt=Math.min(vt,Math.sqrt(R.BK.v*R.BK.v+2*4*Math.max(0,al-4.6-4)))}}
   q.cv=q.cv>vt?Math.max(vt,q.cv-7*dt):Math.min(vt,q.cv+2*dt);q.x+=q.dir*q.cv*dt});
  // 转向灯
  if(!R.sigChk&&f[1]>SL){R.sigChk=true;if(!R.sig)ev('sig');else if(R.sigU>uS-12)ev('sig','sigL')}
@@ -469,7 +469,7 @@ function finish(){R.over=true;R.sig=false;$('sg').style.display='none';mk();cons
 function wCars(){const L=[];const fo=R.fol;if(fo&&fo.free&&!fo.gone)L.push({o:fo,x:fo.x,z:fo.z,v:fo.v});
  if(R.RT&&!R.RT.gone&&R.RT.on){const q=ORT(R.RT.u);if(q[0]<-(hwM+2))L.push({o:R.RT,x:q[0],z:q[1],v:R.RT.v})}
  R.XQ.forEach(q=>{if(q.dir<0&&q.x<-(hwM+2))L.push({o:q,x:q.x,z:q.z,v:q.cv})});return L}
-function krFollow(){const a=myPath(R.u);let vt=99;wCars().forEach(c=>{if(Math.abs(c.z-a[1])>2.6)return;const al=a[0]-c.x;if(al>0&&al<70)vt=Math.min(vt,Math.sqrt(c.v*c.v+2*4*Math.max(0,al-4.6-8)))});return vt}
+function krFollow(){const a=myPath(R.u);let vt=99;wCars().forEach(c=>{if(Math.abs(c.z-a[1])>2.6)return;const al=a[0]-c.x;if(al>0&&al<70)vt=Math.min(vt,Math.sqrt(c.v*c.v+2*4*Math.max(0,al-4.6-Math.max(8,FG(c.v)))))});return vt}
 // G 牌左转的观察判分
 function gChk(dt){if(!GSTD()||R.crash)return;const u=R.u,v=R.v,f=front(u);
  if(!R.gA&&f[1]>SL){R.gA=true;if(R.mC==null&&R.mT2==null)ev('gMirA');if((!R.oT2||R.oT2.L==null)&&R.scDL==null)ev('gBlindA')}      // 接近路口（车头过停车线为止）：镜子、盲点分开扣
@@ -527,7 +527,7 @@ function folStep(dt,u){const fo=R.fol;if(fo.gone)return;
  const a=myPath(u);let vt=19.4;      /* 右边超你的车开到约 70 km/h，很快超过去，你换右车道的机会来得早一些 */
  // 跟前车（你的车在它车道上也算）
  const ahead=[{x:a[0],z:a[1],v:R.v}].concat(wCars().filter(c=>c.o!==fo));
- ahead.forEach(o=>{if(Math.abs(o.z-fo.z)>2.4)return;const al=fo.x-o.x;if(al>0&&al<70)vt=Math.min(vt,Math.sqrt(o.v*o.v+2*4*Math.max(0,al-4.6-6)))});
+ ahead.forEach(o=>{if(Math.abs(o.z-fo.z)>2.4)return;const al=fo.x-o.x;if(al>0&&al<70)vt=Math.min(vt,Math.sqrt(o.v*o.v+2*4*Math.max(0,al-4.6-Math.max(6,FG(o.v)))))});
  // 你在左车道、它追上来了：右车道空着就打右转灯换过去，从右边超过你
  if(!fo.lc&&fo.lane==='L'&&Math.abs(a[1]-TZ)<2&&fo.x-a[0]<40){const clear=wCars().every(c=>c.o===fo||Math.abs(c.z-TZR)>1.6||Math.abs(c.x-fo.x)>16);if(clear){fo.lc={t0:R.t,T:2.6};fo.sig=true}}
  if(fo.lc){const k=Math.min(1,(R.t-fo.lc.t0)/fo.lc.T);if(k>.15&&Math.abs(a[1]-TZR)<2.4&&Math.abs(a[0]-fo.x)<14&&k<.6){fo.lc.t0+=dt}      /* 你也正往右车道换：它先等一下 */
@@ -548,7 +548,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=t
  R.peds.forEach(p=>{const q=p.path(Math.min(p.off+pedD(p,t),Math.min(p.len,p.path.len)-.06));p.o.visible=true;place(p.o,q[0]+(p.ox||0),q[1]+(p.oz||0),q[2],.1);
   if(p.hit){p.o.rotation.order='YXZ';if(p.bike){p.o.rotation.z=Math.min(1.45,(p.o.rotation.z||0)+.12);p.o.position.y=.15}else{p.o.rotation.x=Math.max(-1.45,(p.o.rotation.x||0)-.12);p.o.position.y=.2}return}
   const sp=p.bike?p.sg[0].v:(p.dd!=null&&p.dd===p.ldd?0:pedSeg(p,t).v),s=sp?Math.sin(t*(sp*5+2))*(.45+sp*.1):0,u=p.o.userData;p.ldd=p.dd;
-  if(p.bike){u.wh.forEach(w=>w.rotation.x=-t*sp/.36);u.l.rotation.x=-.3;u.r.rotation.x=-.3}else{u.l.rotation.x=s;u.r.rotation.x=-s;u.al.rotation.x=-s*.8;u.ar.rotation.x=s*.8}});
+  if(p.bike){u.wh.forEach(w=>w.rotation.x=t*sp/.36);u.l.rotation.x=-.3;u.r.rotation.x=-.3}else{u.l.rotation.x=s;u.r.rotation.x=-s;u.al.rotation.x=-s*.8;u.ar.rotation.x=s*.8}});
  pedSigTick(ts);
  if(R.fol){const fo=R.fol;if(fo.free){place(fo.car,fo.x,fo.z,fo.h+(fo.spin||0));fo.car.visible=!fo.gone;fo.car.userData.bl.forEach(m=>m.visible=!!fo.sig&&bl)}else{const fq=myPathRaw(fo.u);place(fo.car,fq[0],fq[1],fq[2]);fo.car.userData.bl.forEach(m=>m.visible=false)}}
  if(R.AQ){R.AQ.forEach(L=>{const q=PK.N.p(L.u);place(L.c,q[0],q[1],q[2]);L.c.visible=!L.gone;L.c.userData.bl.forEach(m=>m.visible=bl&&q[0]>-19)});R.OA.forEach(L=>{const q=BKP(L.u);place(L.c,q[0],q[1],q[2]);L.c.visible=!L.gone;L.c.userData.bl.forEach(m=>m.visible=bl&&q[0]<19)})}

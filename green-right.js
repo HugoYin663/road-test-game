@@ -325,7 +325,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0),HY=headS(R,dt);last=t
  R.peds.forEach(p=>{const D=pedD(p,t),uu=p.off+D;p.o.visible=!p.hide&&uu<p.len-.05;const q=p.path(Math.min(uu,Math.min(p.len,p.path.len)-.06)),mc=myPath(R.u),ox=R.onE?Math.max(0,mc[0]+3.2-q[0])*Math.max(0,1-Math.abs(q[1]-mc[1])/3.5):0,G=pedSeg(p,t);place(p.o,q[0]+(p.hit?0:ox),q[1]+(p.oz||0),q[2]+(G.f?Math.PI:0)+(p.ohd||0),.1);
   if(p.hit){p.o.rotation.order='YXZ';if(p.bike){p.o.rotation.z=Math.min(1.45,(p.o.rotation.z||0)+.12);p.o.position.y=.15}else{p.o.rotation.x=Math.max(-1.45,(p.o.rotation.x||0)-.12);p.o.position.y=.2}return}   // 倒地
   const sp=Math.abs(G.v),run=sp>2.2,s=sp<.05?0:Math.sin(t*(run?12:sp*5+2))*(run?.95:.45+sp*.1),u=p.o.userData,k=run?1.1:.8;
-  if(p.bike){u.wh.forEach(w=>w.rotation.x=-t*sp/.36);u.l.rotation.x=-.3;u.r.rotation.x=-.3;if(p.k==='R'){if(q[0]<15.5)u.al.rotation.set(0,0,-1.5);else u.al.rotation.set(0,0,0)}}      // 右转的自行车伸出右手示意
+  if(p.bike){u.wh.forEach(w=>w.rotation.x=t*sp/.36);u.l.rotation.x=-.3;u.r.rotation.x=-.3;if(p.k==='R'){if(q[0]<15.5)u.al.rotation.set(0,0,-1.5);else u.al.rotation.set(0,0,0)}}      // 右转的自行车伸出右手示意
   else{u.l.rotation.x=s;u.r.rotation.x=-s;u.al.rotation.x=-s*k;u.ar.rotation.x=s*k}});
  if(R.ld){const lq=myPath(R.ld.u),b=Math.sin(ts/1000*9.4)>0;place(R.ld.car,lq[0],lq[1],lq[2]);R.ld.car.visible=R.ld.u<myLen-1;R.ld.car.userData.bl.forEach(m=>m.visible=b&&R.ld.u<ce)}
  pedSigTick(ts);

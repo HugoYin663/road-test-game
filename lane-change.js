@@ -101,7 +101,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  if(R.ph===3&&!R.lc&&t>R.p3+45){ev('noChange');finish();return}
  if(R.ph===4&&(R.z>R.bbz-40&&t>R.p4+3||t>R.p4+12)){finish();return}      /* 广告牌还在前面约 40 米时结束 */
  // 你的车：保持 60，前面有车太近就跟车
- let vt=V0;R.cars.forEach(c=>{if(!occ(c.lane))return;const g=c.z-R.z-4.6;if(g>-2&&g<60)vt=Math.min(vt,Math.sqrt(c.cv*c.cv+2*4*Math.max(0,g-8)))});
+ let vt=V0;R.cars.forEach(c=>{if(!occ(c.lane))return;const g=c.z-R.z-4.6;if(g>-2&&g<60)vt=Math.min(vt,Math.sqrt(c.cv*c.cv+2*4*Math.max(0,g-Math.max(8,FG(c.cv)))))});
  if(ENDV&&R.lane==='R'&&!(R.lc&&R.lc.to==='L')){const d=LEND.Z0+12-R.z;vt=Math.min(vt,Math.sqrt(2*3.5*Math.max(0,d)));if(d<35&&R.endT==null){R.endT=t;ev('endStop')}}      /* 车道到头还没换过去：只能刹车停在收窄的地方 */
  if(R.crash)vt=0;R.v=R.v>vt?Math.max(vt,R.v-(R.crash?9:5)*dt):Math.min(vt,R.v+1.5*dt);R.z+=R.v*dt;
  if(R.lc){const L=R.lc,k=Math.min(1,(t-L.t0)/L.T),s=k*k*k*(10-15*k+6*k*k),dx=(L.x1-L.x0)*30*k*k*(1-k)*(1-k)/L.T;      /* 平顺曲线：方向盘慢慢打、慢慢回，最大偏角约 4° */R.x=L.x0+(L.x1-L.x0)*s;R.h=Math.atan2(dx,Math.max(1,R.v));
@@ -119,7 +119,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  // 其他车：保持自己的速度，跟前车（你的车在它的车道上时也算前车）；你切到它前面太近时它会刹车、按喇叭
  if(ENDV&&R.endT!=null&&t>R.endT+5&&!R.ydOn&&R.v<.5){const b=R.cars.filter(c=>c.lane==='L'&&c.z<R.z-24&&c.z>R.z-160).sort((p,q)=>q.z-p.z)[0];if(b){R.ydOn=1;b.yd=true}}      /* 你停在车道尽头等了几秒：左道后面来的车减速停下，让你进去 */
  R.cars.forEach(c=>{  if(c.crash){c.cv=Math.max(0,c.cv-9*dt);c.z+=c.cv*dt;return}
-  let vt=c.vd;R.cars.forEach(o=>{if(o===c||o.lane!==c.lane)return;const g=o.z-c.z-4.6;if(g>-1&&g<70)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*4*Math.max(0,g-7)))});
+  let vt=c.vd;R.cars.forEach(o=>{if(o===c||o.lane!==c.lane)return;const g=o.z-c.z-4.6;if(g>-1&&g<70)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*4*Math.max(0,g-Math.max(7,FG(o.cv)))))});
   if(occ(c.lane)){const g=R.z-c.z-4.6;if(g>-1&&g<70){const need=Math.sqrt(R.v*R.v+2*4*Math.max(0,g-6));if(need<vt){vt=need;if(c.cv-R.v>.5&&(c.cv*c.cv-R.v*R.v)/(2*Math.max(.5,g-2))>3.2&&!c.hk&&(R.lc||t-R.lastDone<3)){c.hk=true;honk()}      /* 只有你切到它前面时它才按喇叭 */}}}
   if(c.yd){if(R.lane==='L'||R.done.L)c.yd=false;else vt=Math.min(vt,Math.sqrt(2*3*Math.max(0,R.z-17-c.z)))}      // 让你进来的车：停在你左后方，等你换过去
   const dec=occ(c.lane)&&R.z>c.z?8:5;c.cv=c.cv>vt?Math.max(vt,c.cv-dec*dt):Math.min(vt,c.cv+1.8*dt);c.z+=c.cv*dt});

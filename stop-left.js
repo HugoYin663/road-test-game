@@ -55,7 +55,7 @@ const ASD=M(0x5f6168,{side:T.DoubleSide}),CRD=M(0xc9cbcf,{side:T.DoubleSide}),SW
   const g=new T.ExtrudeGeometry(sh,{depth:.115,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,.115,0);const m=new T.Mesh(g,GM);m.material.side=T.DoubleSide;m.scale.set(sx,1,sz);m.receiveShadow=true;scene.add(m)}))}
 // 人行横道（你这条路，以及对面那条路）：小区里只画两条细白线（不是大路口那种斑马线）
 const WLm=BM(WH);
-if(!NOSTOP)[[CW0,CW1],[-CW1,-CW0]].forEach(([a,b])=>{box(2*RW,.03,.18,WLm,0,.045,a+.09);box(2*RW,.03,.18,WLm,0,.045,b-.09)});      /* 没有停牌的左转：你这条路上没有人行横道（横路上有） */
+if(AW4)[[CW0,CW1],[-CW1,-CW0]].forEach(([a,b])=>{box(2*RW,.03,.18,WLm,0,.045,a+.09);box(2*RW,.03,.18,WLm,0,.045,b-.09)});      /* 没有停牌的左转：你这条路上没有人行横道（横路上有） */
 if(AW4||NOSTOP){[[CW0,CW1],[-CW1,-CW0]].forEach(([a,b])=>{box(.18,.03,2*RW,WLm,a+.09,.045,0);box(.18,.03,2*RW,WLm,b-.09,.045,0)});      /* 四面停牌：横路两边也有人行横道 */
  const c=(NOSTOP?CW0-.6:SL)+.225,w=RW-.15;if(!NOSTOP){box(w,.035,.45,WLm,RW/2,.05,c);box(w,.035,.45,WLm,-RW/2,.05,-c)}box(.45,.035,w,WLm,c,.05,-RW/2);box(.45,.035,w,WLm,-c,.05,RW/2)}      /* 没有停牌：只有横路两边有停车线（画在人行横道外面） */      /* 四个方向的粗白停车线：只画在来车那一半（中线到路缘） */
 // 路口两个角的院子：大云杉、灌木和树篱，挡住在人行横道前往左右看的视线（真实小区路口常见）。OBST＝挡视线的矩形 [x,z,半长x,半宽z]
@@ -371,7 +371,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  if(AW4)aStep(dt);
  const p=me();
  R.cars.forEach(c=>{if(c.crash){c.cv*=Math.max(0,1-3*dt);c.x+=c.dir*c.cv*dt;return}let vt=c.v;
-  R.cars.forEach(o=>{if(o===c||o.dir!==c.dir)return;const g=(o.x-c.x)*c.dir-4.6;if(g>-1&&g<60)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*4*Math.max(0,g-6)))});
+  R.cars.forEach(o=>{if(o===c||o.dir!==c.dir)return;const g=(o.x-c.x)*c.dir-4.6;if(g>-1&&g<60)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*4*Math.max(0,g-Math.max(6,FG(o.cv)))))});
   const g=(p[0]-c.x)*c.dir-4.6;if(g>-1&&g<45&&Math.abs(p[1]-c.z)<2.4){const need=Math.sqrt(Math.max(0,2*6*Math.max(0,g-3)));if(need<vt){if((c.cv*c.cv)/(2*Math.max(.5,g-3))>3&&!c.hk){c.hk=true;honk()}vt=need}}
   c.cv=c.cv>vt?Math.max(vt,c.cv-7*dt):Math.min(vt,c.cv+1.8*dt);c.x+=c.dir*c.cv*dt;
   if(c.dir>0&&c.x>240)Object.assign(c,{x:-240-Math.random()*60,hk:false});if(c.dir<0&&c.x<-240)Object.assign(c,{x:240+Math.random()*60,hk:false})});
@@ -380,7 +380,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   const g=inL.length?Math.min(...inL.map(q=>q[1]))-F.z-2.3:99,vt=Math.max(0,Math.min(11.1,(inL.length?R.v:11.1)+.5*(g-10)));let v2=vt;if(R.W&&R.W.st==='go'&&R.W.x>-RW-4&&R.W.x<RW+4&&F.z<ZE-3)v2=Math.min(v2,Math.sqrt(2*4*Math.max(0,ZE-7-F.z)));F.v=F.v>v2?Math.max(v2,F.v-4*dt):Math.min(v2,F.v+1.5*dt);if(g<3)F.v=0;F.z+=F.v*dt;place(F.c,XL,F.z,0,0);if(F.z>220){F.gone=1;F.c.visible=false}}
  // 对面直行车：跟前车；你挡在它的车道上就刹车（不会穿过你）
  if(NOSTOP)R.onc.forEach(c=>{if(c.crash){c.cv*=Math.max(0,1-3*dt);c.z-=c.cv*dt;place(c.c,c.x,c.z,Math.PI+(c.spin||0),0);return}let vt=c.v;
-  R.onc.forEach(o=>{if(o===c)return;const g=c.z-o.z-4.6;if(g>-1&&g<60)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*4*Math.max(0,g-6)))});
+  R.onc.forEach(o=>{if(o===c)return;const g=c.z-o.z-4.6;if(g>-1&&g<60)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*4*Math.max(0,g-Math.max(6,FG(o.cv)))))});
   const cs=bc4([p[0],p[1],p[2],2.3,.95]),inL=cs.filter(q=>q[0]<-XL+1.25+.3&&q[0]>-XL-1.25-.3);if(inL.length){const g=c.z-Math.max(...inL.map(q=>q[1]))-2.3;if(g>-1&&g<45){const need=Math.sqrt(Math.max(0,2*6*Math.max(0,g-2.5)));if(need<vt){if(c.cv*c.cv/(2*Math.max(.5,g-2.5))>3&&!c.hk){c.hk=true;honk()}vt=need}}}
   c.cv=c.cv>vt?Math.max(vt,c.cv-7*dt):Math.min(vt,c.cv+1.8*dt);c.z-=c.cv*dt;if(c.z<-250)Object.assign(c,{z:Math.max(260,...R.onc.map(o=>o.z+30))+Math.random()*80,hk:false});
   place(c.c,c.x,c.z,Math.PI,0);c.c.visible=Math.abs(c.z)<300});

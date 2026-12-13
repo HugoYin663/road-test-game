@@ -73,7 +73,7 @@ function obsLbl(p){const b=document.querySelector('[data-m="obsR"]');if(b)b.inne
 function bikeSpawn(R,d){const c=cyclist(0x2e86de);live.push(c);const zMin=Math.min(...corners().map(q=>q[1]));R.bk={c,x:-1.6,z:zMin-d,v:5,t0:R.t,phase:0}}
 function bikeStep(R,dt){const B=R.bk;if(!B)return;
  const cs=corners(),xL=Math.min(...cs.map(q=>q[0])),xt=Math.max(-3.4,Math.min(-1.6,xL-1.1));B.x+=Math.max(-1.5*dt,Math.min(1.5*dt,xt-B.x));      // 你的车头摆出来了，它就往左边让一点
- B.z+=B.v*dt;place(B.c,B.x,B.z,0,0);B.c.userData.wh.forEach(w=>w.rotation.x-=B.v*dt/.36);
+ B.z+=B.v*dt;place(B.c,B.x,B.z,0,0);B.c.userData.wh.forEach(w=>w.rotation.x+=B.v*dt/.36);
  const zMax=Math.max(...cs.map(q=>q[1])),zMin=Math.min(...cs.map(q=>q[1]));
  // 它从你车后面 12 米到骑过你的车头：你的车要停着
  if(!B.done&&B.z>zMin-12&&B.z<zMax+1){B.phase=1;if(Math.abs(R.v)>.1)ev('noYieldBike')}
