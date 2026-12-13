@@ -86,8 +86,11 @@ function makeOpp(sc){if(sc.E)return{list:[],G:{s:0,e:1e9,a0:0,a1:0}};const L=[],
   if(sc.MC){      /* 最后抢灯的是摩托车：黄灯前跟着车流开（60），灯一变黄它离停车线约 56 米，猛加速到约 80 km/h，车头过停车线前 0.7 秒灯已经变红（闯红灯）。它前后同一车道的车拿掉，免得挡住它 */
    const ln=-5.25,v=16.67,z0=OSZ+56,tc=sc.Ty+(z0-ZC0[ln])/v;
    for(let i=L.length-1;i>=0;i--){const q=L[i];if(q.lane!==ln)continue;const z=ZC0[ln]+q.v*(q.tc-sc.Ty);if(z>OSZ-3&&z<z0+30)L.splice(i,1)}      /* 它这条车道：停车线到它身后 30 米没有别的车（包括抢黄灯的汽车），它是最后一个抢灯的 */
-   L.push({lane:ln,tc,v,vmc:22.2,rush:1,mc:1});L.sort((a,b)=>a.tc-b.tc)}
-  L.forEach(s=>{const z=ZC0[s.lane]+s.v*(s.tc-sc.Ty);if(s.rush||z>0&&z<OSZ+s.v*s.v/9+3)s.run=true});      // 黄灯时离停车线太近、停不下来的车照直开过去（等它们过去才能转）
+   L.push({lane:ln,tc,v,vmc:22.2,rush:1,mc:1});
+   /* 旁边车道（外侧）一辆汽车：比摩托车离路口近、稍慢（约 50）。灯一变黄它离停车线约 16 米，决定停车、用力刹住，灯变红前后刚好停在线前——就在这时摩托车从它后面冲进路口 */
+   {const l2=-8.75,v2=13.9,z2=OSZ+16,tc2=sc.Ty+(z2-ZC0[l2])/v2;for(let i=L.length-1;i>=0;i--){const q=L[i];if(q.lane!==l2)continue;const z=ZC0[l2]+q.v*(q.tc-sc.Ty);if(z>OSZ-3&&z<z2+30)L.splice(i,1)}L.push({lane:l2,tc:tc2,v:v2,yst:1})}
+   L.sort((a,b)=>a.tc-b.tc)}
+  L.forEach(s=>{const z=ZC0[s.lane]+s.v*(s.tc-sc.Ty);if(s.yst)return;if(s.rush||z>0&&z<OSZ+s.v*s.v/9+3)s.run=true});      // 黄灯时离停车线太近、停不下来的车照直开过去（等它们过去才能转）
   return{list:L,G}}
  const G1=sc.LC?G.a1+9+Math.random()*3:17+LEADL+Math.random()*3;      /* 你慢慢溜进路口大约要 15 秒；第二辆：前车走后你还要开进路口 */while(t<G1){t+=sp();if(skipLC(t)){t=G.a1;push(t)}else push(t)}
  t+=3.6+Math.random()*.8;push(t);t+=1.4+Math.random();push(t);      // 一个看起来像空档、其实不够的 4 秒间隔
@@ -354,7 +357,7 @@ R.oppMC=0;if(oppConf())ev(R.oppMC?'yieldMC':'yieldO');if(rtGoConf())ev('yieldRT'
    if(R.AQ)R.AQ.forEach(L=>{if(!L.gone)[4,8].forEach(d=>X.push(PK.N.p(L.u+d)))});      /* 对面直行车有路权，不给前面那辆左转车让路：左转车自己找安全空档 */      /* 转弯车再往前走几米会到哪里：提前让 */
    X.forEach(q=>{if(Math.abs(q[0]-s.lane)<2.6&&q[1]<s.z&&s.z-q[1]<40)vt=Math.min(vt,Math.max(0,(s.z-q[1]-7)*1.2))})}      /* 路口里还有转弯的车挡在它的车道上：减速、停住等它过去 */
   if(s.rush&&R.Ty!=null)vt=19.5;if(s.mc&&R.Ty!=null)vt=s.vmc;      /* 摩托车：黄灯时猛加速到约 80 km/h */      /* 抢黄灯：加速到约 70 km/h */
-  if(s.stop&&!s.mc)vt=Math.min(vt,Math.sqrt(7*Math.max(0,s.z-OSZ)));
+  if(s.stop&&!s.mc)vt=Math.min(vt,Math.sqrt((s.yst?13:7)*Math.max(0,s.z-OSZ)));      /* yst：旁边那辆决定停车的车，用力刹（约 6.5 m/s²） */
   const g=s.z-a[1];if(Math.abs(a[0]-s.lane)<2.6&&g>0&&g<45){if(s.seeT==null)s.seeT=R.t;if(R.t-s.seeT>.7)vt=Math.min(vt,Math.max(0,(g-5.5)*1.3));if(g<22&&!R.honked&&s.cv>3){R.honked=true;honk()}      /* 只有开着的车被你逼得刹车才按喇叭；停在停车线后等灯的车不按 */}
   s.cv=s.cv>vt?Math.max(vt,s.cv-7*dt):Math.min(vt,s.cv+(s.mc?4:2.5)*dt);
   if(R.LC&&s.cv>0){const q=PK.S.p(R.LC.u);if(obbHit([s.lane,s.z-s.cv*dt-1.5,Math.PI,2.3,.95],[q[0],q[1],q[2],2.3,.95]))s.cv=0}      /* 保险：系统里的车绝不会开进前面那辆左转车（不会相撞、卡死） */
@@ -440,7 +443,7 @@ function lights(){const sc=R.sc,t=R.t,f=front(R.u);
  if(sc.Y7&&R.Ty==null){if(!R.p1&&f[1]>=-98-3.5){R.p1=1;setPedSig('M','flash')}if(R.p1===1&&f[1]>=-74-3.5){R.p1=2;setPedSig('M','hand')}if(f[1]>=-48.5){R.Ty=t;R.yD=SL-f[1]}}      // 到停车线前约 28 米时变黄
  if(sc.Y&&R.Ty==null){if(!R.p1&&t>=sc.Ty-5){R.p1=1;setPedSig('M','flash')}if(R.p1===1&&t>=sc.Ty-3){R.p1=2;setPedSig('M','hand')}if(t>=sc.Ty){R.Ty=t;R.yD=SL-f[1]}}
  if(R.Ty==null)return;
- if(R.light==='g'){setLight('y');R.OC.forEach(s=>{if(s.z-OSZ<=s.cv*s.cv/9+1&&s.z>0)s.run=true});
+ if(R.light==='g'){setLight('y');R.OC.forEach(s=>{if(s.yst){s.run=false;s.stop=true;return}if(s.z-OSZ<=s.cv*s.cv/9+1&&s.z>0)s.run=true});
   {const cap=Math.random()<.15?3:Math.random()<.4?1:2,L=R.OC.filter(s=>s.run&&!s.mc&&s.z>OSZ-1).sort((a,b)=>a.z-b.z);L.slice(cap).forEach(s=>{s.run=false;s.rush=false;s.stop=true})}}      /* 抢黄灯直行过去的车：常见 1～2 辆，偶尔 3 辆，再后面的都停下 */      // 黄灯时已经离停车线很近、停不下来的车照直开过去
  if(R.light!=='g')R.SD.forEach(s=>{if(!s.run&&!s.stop){if(SDS-s.z>s.cv*s.cv/9+1)s.stop=true;else if(s.z<SDS+3)s.run=true}});      /* 我们这边的直行车：黄灯能停的停 */
  if(R.light!=='g'){R.OC.forEach(s=>{if(s.run&&!s.rush&&s.z-OSZ>s.cv*s.cv/9+.5){s.run=false}if(!s.run&&!s.stop&&s.z-OSZ>s.cv*s.cv/9+1)s.stop=true});      // 原来停不下的车被前车挡慢了、现在能停：也停      // 黄灯、红灯：还没到停车线、能安全停下的直行车和右转车都要停（后来才开到的车也一样）
