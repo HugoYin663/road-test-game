@@ -238,7 +238,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(R.ph===5&&t>R.p5+1){finish();return}
  // 车速：你用加速／减速按钮控制（按住起作用，松开保持车速）
  let vt=99;
- R.cars.forEach(c=>{if(!occ(c))return;const q=carPos(c),g=(c.road==='A'?Math.abs(q[1]-p[1]):c.road==='P'?c.s-R.u:q[0]-p[0])-4.6;if((c.road==='F'||c.road==='P')&&(g>-2&&g<60))vt=Math.min(vt,Math.sqrt(c.cv*c.cv+2*4*Math.max(0,g-Math.max(8,FG(c.cv)))))});
+ R.cars.forEach(c=>{if(!occ(c))return;const q=carPos(c),g=(c.road==='A'?Math.abs(q[1]-p[1]):c.road==='P'?c.s-R.u:q[0]-p[0])-4.6;if((c.road==='F'||c.road==='P')&&(g>-2&&g<60))vt=Math.min(vt,Math.sqrt(c.cv*c.cv+2*4*Math.max(0,g-Math.max(8,FGAP(c.cv)))))});
  if(R.crash)vt=0;
  const v0=R.v,aT=R.acc?accN(R.v)-9.8*grade(R.u)*.6:R.dec?-3.5:-9.8*grade(R.u)*.3;R.a=(R.a||0)+(aT-(R.a||0))*Math.min(1,dt*4);R.v=Math.max(0,Math.min(36,R.v+R.a*dt));
  if(R.dec&&R.v<.3)R.v=0;
@@ -272,7 +272,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
   const sg=Math.sign(c.vd)||1;let vt=Math.abs(c.vd);
   if(c.road==='P'){if(c.s>UC2+40&&(c.s>P.len-5||!(q=>inView(q[0],q[1]))(carPos(c)))){c.gone=true;return}      /* 只在你看不到它的时候才去掉 */if(c.s>UG-320)vt=Math.min(vt,Math.sqrt(16.5*16.5+2*2.2*Math.max(0,UC1-c.s)));      /* 出口车道的车：快到出口减速，匝道弯道约 50 */
    if(R.mz==null&&Math.abs(R.d)<2.7){const g=R.u-c.s-4.6;if(g>-1&&g<80){const need=Math.sqrt(R.v*R.v+2*4*Math.max(0,g-6));if(need<vt){vt=need;if(c.cv-R.v>.5&&(c.cv*c.cv-R.v*R.v)/(2*Math.max(.5,g-2))>3.2&&!c.hk&&(R.lc||t-R.lastDone<3)){c.hk=true;honk()}}}}}
-  R.cars.forEach(o=>{if(o===c||o.gone||o.road!==c.road||o.lane!==c.lane)return;const g=(o.s-c.s)*sg-4.6;if(g>-1&&g<80)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*4*Math.max(0,g-Math.max(7,FG(o.cv)))))});
+  R.cars.forEach(o=>{if(o===c||o.gone||o.road!==c.road||o.lane!==c.lane)return;const g=(o.s-c.s)*sg-4.6;if(g>-1&&g<80)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*4*Math.max(0,g-Math.max(7,FGAP(o.cv)))))});
   if(c.road==='F'&&onHwy()&&Math.abs(p[1]-c.lane)<2.7){const g=(p[0]-c.s)-4.6;if(g>-1&&g<80){const need=Math.sqrt(R.v*R.v+2*4*Math.max(0,g-6));if(need<vt){vt=need;if(c.cv-R.v>.5&&(c.cv*c.cv-R.v*R.v)/(2*Math.max(.5,g-2))>3.2&&!c.hk&&(R.lc||t-R.lastDone<3)){c.hk=true;honk()}}}}
   {const pv=c.cv;c.cv=c.cv>vt?Math.max(vt,c.cv-7*dt):Math.min(vt,c.cv+1.8*dt);const de=(pv-c.cv)/Math.max(dt,1e-3);c.bOn=de>.7||(c.bOn&&de>.15)}c.s+=c.cv*sg*dt;      /* 在减速：刹车灯亮 */
   {const s0=c.s;if(c.road==='A'){if(c.vd<0&&c.s<-300)c.s+=1000;if(c.vd>0&&c.s>1400)c.s-=1000}if(c.road==='W'&&c.s<XW)c.s+=XLEN;if(c.road==='F'&&c.s>XW+XLEN)c.s-=XLEN;
