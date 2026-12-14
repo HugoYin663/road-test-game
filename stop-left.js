@@ -313,7 +313,7 @@ function cmd(m){if(!R||R.over||!playing)return;
  if(m==='sig'){R.sig=R.sig?null:AW4?'R':'L';if(R.sig){R.sigT=R.t;if(R.sigZ==null)R.sigZ=front();tick(true)}$('sg').style.display=R.sig?'block':'none';mk();return}
  if(m==='lookL'||m==='lookR'){R.mirH=false;R.mir0=null;R.look=m==='lookL'?-1:1;R.lookT=R.t;mk();return}
  if(m==='mirC'){R.look=0;R.mir0=R.t;R.mirH=true;mk();return}      // G：看中镜（按住一直看）
- if(R.mode==='turn'){if(NOSTOP&&(m==='stop'||m==='go')){R.tStop=m==='stop';mk()}return}      /* 没有停牌：已经开始转了也可以停下等、再按行驶接着转 */
+ if(R.mode==='turn'){if(m==='stop'||m==='go'){R.tStop=m==='stop';mk()}return}      /* 已经开始转了也可以停下等（看到行人、来车），再按行驶接着转 */
  if(NOSTOP&&m==='stop'){R.goReq=false;mk();return}      /* 没有停牌：这个键是“取消转弯”——车照样开到路口边停住等 */
  if(NOSTOP&&m==='go'&&front()<LIM()-12){R.goReq=true;R.stopReq=false;R.stopT=null;if(R.stopped)R.stopped=false;mk();return}      /* 离路口还远就按了转弯：开到路口边直接转过去（可以再按“取消转弯”） */
  if(m==='stop'){if(!R.stopReq&&!R.stopped&&!R.creep){const fz=front(),tg=NOSTOP?fz+R.v*R.v/(2*3)+.1:SL-.3,dA=tg-fz;      /* 没有停牌：按了就在原地慢慢停住（不是开到路口才停） */      /* 和红灯停车一样：来得及就正好停在人行横道前，来不及就就地急停 */
