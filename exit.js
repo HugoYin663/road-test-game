@@ -112,7 +112,7 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
    if(!R.OC&&R.z<-5)ocSpawn();      /* 简单：它在你右转的时候就转完了；困难：等到两边都空、它晚一秒起步，看你让不让 */
    if(R.EC&&R.EC.st==='hold'&&R.z-LW.HL<ZA+8&&R.v>.3)R.EC.st='drive';      /* 困难：快到车道尽头时，左边（商铺那头）开过来一辆车，正好在你要右转时经过：要停下让它 */
    if(!R.endChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.endChk=1;if(R.sig!=='R')ev('noSigR');if(!sawScan(12))ev('noScanEnd')}
-   if(R.EC&&!R.ecChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.ecChk=1;const E=R.EC,xs=corners().map(q=>q[0]);if(!E.gone&&!E.passed&&E.x+LW.HL>Math.min(...xs)-1&&E.x-LW.HL<Math.max(...xs)+12)ev('noYieldEC')}      /* 你转进通道时，左边开过来的车还没过去、离你又不远 */
+   if(R.EC&&!R.ecChk&&Math.min(...corners().map(q=>q[1]))<ZA-.3){R.ecChk=1;const E=R.EC,xs=corners().map(q=>q[0]);if(!E.gone&&!E.passed&&E.x+LW.HL>Math.min(...xs)-1){const dx=Math.max(0,E.x-LW.HL-Math.max(...xs));if(dx<1.5||(E.v>.8&&dx/E.v<2))ev('noYieldEC')}}      /* 和通道口那条判定同一个标准：来车停着等你、或者还要 2 秒以上才到，你先进不算没让；只有它开着过来、离得近（2 秒内到）你硬挤进去才算 */      /* 你转进通道时，左边开过来的车还没过去、离你又不远 */
    if(R.auto.i>=PATH.i2){R.ph=3;if(R.sig==='R')setSig(null);{const b=$('bsig');b.dataset.m='sigL';b.innerHTML='左转灯<small>Signal</small>';mk()}      /* 转完右转灯自己灭；左转上大路已经和右转一起说过了，这里不再弹窗、不再读 */}}
   pedStep(dt);backStep(dt);ecStep(dt);ocStep(dt);
   // ---------- 往出口、上大路 ----------
