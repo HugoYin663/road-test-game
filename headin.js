@@ -1,5 +1,6 @@
 const TURNIN=/[?&]var=turnin/.test(typeof location!=='undefined'?location.search:'');      // 模拟考试：只做“右转回考场”这一段
-const TINP=/[?&]var=turninp/.test(typeof location!=='undefined'?location.search:'');      // G 模拟考试：右转回考场以后接着车头进车位（头进）
+const TINP=/[?&]var=turninp/.test(typeof location!=='undefined'?location.search:'');
+const RT=TINP||/[?&]var=right/.test(typeof location!=='undefined'?location.search:''),SG=RT?1:-1;      // G 模拟考试：右边车位头进（先往左靠、拉开距离，再往右转进去）；SG：目标车位那一排在哪边（-1 左、1 右）      // G 模拟考试：右转回考场以后接着车头进车位（头进）
 // ============================================================
 // headin.js — 项目：从大路右转进停车场，左转进车道，车头朝里停进左边的空车位（头进）
 //  · 大路上往北开（系统控制方向，玩家只管停车／行驶、打灯）。考官：前面右转进停车场
@@ -15,8 +16,12 @@ const HI_TXT={
  noYieldPedIn:["没有让人行道上的行人","进停车场要横过人行道：有行人在走，停在人行道前面让他先过去。"],
  noSigAisle:["左转进车道前没有打左转灯","在停车场里转弯也要打灯：快到车道口时打好左转灯。"],
  noYieldOnc:["左转进车道时没有让对面开过来的车","对面开过来的车在通道上直行，你左转要横过它的车道：先停下让它过去，再转。"],
- brkNoMir:["减速找车位前没有看后视镜","听到考官的指令后，减速之前先看后视镜（按住“左镜”看一眼后面有没有车跟着）。"],
- brkNoSig:["减速找车位前没有打左转灯","要往左边的车位里停：减速之前打好左转灯，让后面和对面的车知道你要停进去。"],
+ brkNoMir:["减速找车位前没有看后视镜",RT?"听到考官的指令后，减速之前先看后视镜（按住“右镜”看一眼后面有没有车跟着）。":"听到考官的指令后，减速之前先看后视镜（按住“左镜”看一眼后面有没有车跟着）。"],
+ brkNoSig:RT?["减速找车位前没有打右转灯","要往右边的车位里停：减速之前打好右转灯，让后面的车知道你要停进去。"]:["减速找车位前没有打左转灯","要往左边的车位里停：减速之前打好左转灯，让后面和对面的车知道你要停进去。"],
+ noObsSwing:["往左靠之前没有看左后方","往左靠是横着挪位置：先看左后方（按住“左侧观察”），确认左边、后面没有车和人，再往左打方向。"],
+ noShoulderR:["转进车位前没有转头看右边","往右转进车位之前要转头看右后方（按住“右侧观察”）：后面的车可能正从你右边超过去，车中间也常有行人走出来。"],
+ noYieldPass:["转进车位时没有让右后方超上来的车","你往左靠以后，后面的车会从你右边超过去。转进车位前先看右后方，等它开过去再转。"],
+ noYieldPedBack:["倒车时没有等行人走出倒车路线","倒车前看到后面有行人在走，不管看起来离得多远，都要等他完全走过你的倒车路线再倒。"],
  noShoulderL:["转进车位前没有转头看左边","往左转进车位之前要转头看左边（按住“左侧观察”）：车中间常有行人走出来，左边车道也可能有车。"],
  backIn:["没有车头朝里停","这个项目要头进：车头朝里开进车位。"],
  notIn:["没有停进车位","车身要全部停在车位的两条线中间，不能压到旁边的车位，车尾也不能留在车道上。"],
@@ -35,15 +40,15 @@ const HI_TXT={
  noShRIn:["右转前没有看右后方","右转进考场之前要回头看右后方（右盲点）：右边可能有自行车或从后面上来的车。按“右后观察”。"],
  yieldLT:["不清楚路权：停下来让对面的左转车","你右转、对面的车左转，进的是同一个口：右转车的路权比左转车高（左转车要让直行和右转的车），哪怕它先到、先在那里等。没有行人的话，应该直接转进去，不要停下来让它——停下让会让对方不知道该不该走，还会挡住后面的车。只有行人比你路权高。"]};
 // 指定车位上方的蓝色箭头
-{const a=new T.Mesh(new T.ConeGeometry(.6,1.4,4),BM(0x1f6feb));a.rotation.x=Math.PI;a.position.set(PCX,3.2,ZT);scene.add(a)}      // 左边一排：x＝-PCX（画到场景里是 +PCX）
+{const a=new T.Mesh(new T.ConeGeometry(.6,1.4,4),BM(0x1f6feb));a.rotation.x=Math.PI;a.position.set(-SG*PCX,3.2,ZT);scene.add(a)}      // 左边一排：x＝-PCX（画到场景里是 +PCX）
 // 停着的车：只有空车位两边各一辆（头进，车头朝里，能对齐外后视镜）；再往外两边各 2 个车位放红白锥桶（不能停）；其他车位零星几辆车：画得少，转头观察不卡
 //  右边第 -8 个空着（转进车道时车头会扫过去）
-const CONES=[];for(let k=KT-3;k<=KT+3;k++)if(Math.abs(k-KT)>=2)CONES.push([-PCX,ZS(k)]);
+const CONES=[];for(let k=KT-3;k<=KT+3;k++)if(Math.abs(k-KT)>=2)CONES.push([SG*PCX,ZS(k)]);
 function buildParks(){const P=[];
- for(let k=-8;k<=22;k++)[1,-1].forEach(s=>{if(s<0&&k<-7)return;if(s>0&&k===-8)return;if(s<0&&k===KT)return;
-  const d=Math.abs(k-KT),near=s<0&&d===1;
-  if(s<0&&d>=2&&d<=3)return;      // 锥桶
-  if(!near&&(d<(s<0?6:3)||Math.random()>.14))return;      // 零星的车：离空车位远一点
+ for(let k=-8;k<=22;k++)[1,-1].forEach(s=>{if(s<0&&k<-7)return;if(s>0&&k===-8)return;if(s===SG&&k===KT)return;
+  const d=Math.abs(k-KT),near=s===SG&&d===1;
+  if(s===SG&&d>=2&&d<=3)return;      // 锥桶
+  if(!near&&(d<(s===SG?6:3)||Math.random()>.14))return;      // 零星的车：离空车位远一点
   const nose=near?true:Math.random()<.7,h=(s>0)===nose?Math.PI/2:-Math.PI/2;
   P.push([s*PCX,ZS(k)+(near?0:(Math.random()-.5)*.25),h+(near?0:(Math.random()-.5)*.05),PCOLS[Math.random()*PCOLS.length|0]])});return P}
 // 红白条纹的施工锥桶（放在车位中间）
@@ -103,24 +108,26 @@ function trafStep(dt){const TF=R.tf;['N','S'].forEach(L=>{const dir=L==='N'?1:-1
 function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};{const ti=TURNIN&&(!R||R.ph===0)&&!manual;document.body.classList.toggle('ti',ti);const c=$('bcm'),b=$('bshRR');if(c){c.dataset.m=ti?'mir':'mirC';c.innerHTML=ti?TT('中、侧镜')+'<small>Mirrors</small>':TT('中镜')+'<small>Centre mirror</small>'}if(b)b.innerHTML=ti?TT('盲点')+'<small>Shoulder check</small>':TT('右后观察')+'<small>Look back</small>'}      /* 右转回考场：按键和“绿灯右转”一样 */
  sh('bsigRR',!manual);sh('bsigR',manual);sh('bmir',manual);
  sh('blr',TURNIN&&(!R||R.ph===0)&&!manual);      /* 右转回考场：过人行横道前做左右观察 */
- if(TURNIN&&R.ph===0){sh('bsigL',0);sh('bshL',0);sh('bshR',0);sh('bshRR',!manual)}else{sh('bshRR',0);if(TURNIN){sh('bsigL',1);sh('bshL',1);sh('bshR',1)}}}      /* G：进了考场以后换回停车用的按键 */      /* 右转回考场：只要右转灯和“右后观察”（不用左右镜） */
+ if(TURNIN&&R.ph===0){sh('bsigL',0);sh('bshL',0);sh('bshR',0);sh('bshRR',!manual)}else{sh('bshRR',0);if(TURNIN){sh('bsigL',1);sh('bshL',1);sh('bshR',1)}}
+ document.body.classList.toggle('rt2',!!(RT&&R&&R.ph>=2));if(RT&&R&&R.ph>=2){sh('bsigL',0);sh('bsigRR',1);sh('bsigR',1);sh('bshRR',1);sh('bshL',1);sh('bshR',1)}}      /* 进了车道：左转灯换成右转灯（放在左转灯的位置） */      /* 右侧头进：找车位时要“左侧观察”（往左靠之前）、右转灯；转进去前“右后观察” */      /* G：进了考场以后换回停车用的按键 */      /* 右转回考场：只要右转灯和“右后观察”（不用左右镜） */
 // ---------------- 场景 ----------------
-const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.ph>=1)||/^(crash|noYield|yieldLT)/.test(k),      /* G 模拟考试：回到考场以后头进车位不考停车，只算撞车、抢路权 */Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
+const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:()=>true,      /* G 模拟考试：回到考场以后的右侧头进也全部计分（观察、让行、停车位置） */Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar','noYieldPass','noYieldPedBack'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
  curbs:[{side:1,x:XC,z0:ZA,z1:200},{side:-1,x:-XC,z0:ZA,z1:200}],
  goLabel:'行驶<small>系统继续<br>开</small>',stpLabel:'停车<small>点一下<br>就停住</small>',
- okText:'进停车场前打了右转灯、让了行人；左转进车道前打了灯、让了对面的车；找车位前看镜、打灯，看了左边盲点，一次开进车位正中间，车身摆正、和两边的车对齐，挂 P、拉手刹，做得很好。',
+ okText:RT?'进停车场前打了右转灯、让了行人；左转进车道前打了灯；找车位前看镜、打右转灯；先看左后方再往左靠、拉开距离；转进去前看了右后方，让了从右边超过去的车；倒车前做了后方观察、等行人走过；车身摆正停在车位正中间，挂 P、拉手刹，做得很好。':'进停车场前打了右转灯、让了行人；左转进车道前打了灯、让了对面的车；找车位前看镜、打灯，看了左边盲点，一次开进车位正中间，车身摆正、和两边的车对齐，挂 P、拉手刹，做得很好。',
  setup(R){SCN.exam=null;const park=DIFF==='park';
   const ev0=HARD?{pe:1,ec:1,ac:1}:{pe:0,ec:0,ac:0};      /* 简单：进口没有行人，对面没有车开过来，车道里也没有车 */
   const PK=buildParks();{const L=PK.map(p=>{const c=car(p[3]);place(c,p[0],p[1],p[2],0);return c});live.push(typeof freezeCars==='function'?freezeCars(L):(L.forEach(c=>live.push(c)),L[0]))}      /* 停着的车合并成几块，转头看时不卡 */SCN.obst=PK.map(p=>[p[0],p[1],p[2]]);
   if(TURNIN){ev0.pe=Math.random()<.7;if(!TINP){ev0.ec=false;ev0.ac=false}}
+  if(RT){ev0.ac=0;ev0.fc=HARD?1:0;ev0.pb=HARD?1:0}      /* 右侧头进：车道里不放对面来车；困难模式：后面跟一辆车（你靠左以后从右边超过去），倒车时左边那排前面有行人走过 */
   R.LT=null;      /* 右转回考场：常有行人在人行道上走 */
-  Object.assign(R,{EV:ev0,haz:[],tf:{q:trafPlan(HARD),cars:[]},AC:null,EC:null,PE:null,moves:0,segD:0});
+  Object.assign(R,{EV:ev0,haz:[],tf:{q:trafPlan(HARD),cars:[]},AC:null,EC:null,PE:null,FC:null,PB:null,moves:0,segD:0,swChk:0,ypChk:0,pbErr:0});
   if(park){Object.assign(R,{x:LXA,z:ZT-9,h:0,gear:'D',ph:3,auto:null,cruise:false});keys(true);
    banner('考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1);
    tip('打左转灯，按住“缓慢移动”往前开到合适的位置，松手就停；转头看左边，方向盘往左打到底，慢慢开进去')}
   else{const p=PATH.P[0];Object.assign(R,{x:p[0],z:p[1]+LW.TX,h:0,v:30/3.6,gear:'D',ph:0,auto:{pts:PATH.P,i:0},stopReq:false});keys(false);
    banner(TURNIN?'考官：前面右转，回考场（turn right into the test centre）':'考官：前面右转，进停车场（turn right into the plaza）','#ffe27a',1);if(TURNIN&&!TINP)ltSpawn()}},
- onGear(g){R.gT=R.t;if(R.ph===4&&g==='P'){R.ph=5;R.pT=R.t}else if(R.ph===5&&g!=='P')R.ph=4},      /* 挂 P 又马上换回 R/D：当作误操作，继续 */
+ onGear(g){R.gT=R.t;if(g==='R'&&R.ph>=4&&R.EV&&R.EV.pb&&!R.PB)pbSpawn();if(R.ph===4&&g==='P'){R.ph=5;R.pT=R.t}else if(R.ph===5&&g!=='P')R.ph=4},      /* 挂 P 又马上换回 R/D：当作误操作，继续 */
  autoV(R,dt){const A=R.auto,i=A.i,s=PATH.L[i],Lp=PATH.L;let v;A.brk=2.5;
   if(i<PATH.i1)v=Math.min(30/3.6,Math.sqrt(9+2*1.3*Math.max(0,Lp[PATH.i1]-s-3)));      // 大路上：快到进口时平稳地减速
   else if(i<PATH.i2)v=3;
@@ -131,7 +138,9 @@ const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.p
   return v},
  onAutoBtn(R,m){},
  onHandover(R){R.ph=3;keys(true);if(R.EV.ac&&!R.AC)acSpawn(40);      /* 停下准备停车时，车道远处对面有车开过来 */
-  tip('转头看左边（按住“左侧观察”），按住“缓慢移动”，方向盘往左打到底，慢慢开进车位；和车位线平行时回正')},
+  tip(RT?'转头看右后方（按住“右侧观察”），按住“缓慢移动”，方向盘往右打到底，慢慢开进车位；和车位线平行时回正':'转头看左边（按住“左侧观察”），按住“缓慢移动”，方向盘往左打到底，慢慢开进车位；和车位线平行时回正')},
+ onCruiseSteer(R,m){if(!RT||R.ph!==2||!SCN.exam)return;const E=SCN.exam,nx=Math.max(-1.8,Math.min(LXA,E.laneX+(m==='wl'?-.5:.5)));if(nx===E.laneX)return;      /* 系统沿车道开：每按一下横着挪约 0.5 米，最多靠到左边停着的车前约 1 米 */
+  if(m==='wl'&&!R.swChk){R.swChk=1;if(!sawSh('L',10)&&!(R.oT.XL!=null&&R.t-R.oT.XL<10))ev('noObsSwing')}E.laneX=nx},
  on360Start(R){},
  onSeg(dir,n){if(dir<0&&R.ph>=3&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
   if(R.ph>=4){if((R.segD||0)>.3)R.moves=(R.moves||0)+1;R.segD=0}},
@@ -151,21 +160,21 @@ const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.p
    if(!R.sigChk2&&s>PATH.L[PATH.i3]-6){R.sigChk2=1;if(R.sig!=='L')ev('noSigAisle')}
    if(!R.oncChk&&Math.max(...corners().map(q=>q[1]))>ZC){R.oncChk=1;const E=R.EC;if(E&&!E.gone&&E.st==='drive'){const xs=corners().map(q=>q[0]),ef=E.x-LW.HL;if(ef>Math.min(...xs)-.5&&ef-Math.max(...xs)<13)ev('noYieldOnc')}}      /* 车头进了通道北半边（对面车的车道）时，对面的车还没过去、离你不到 13 米 */
    if(i>=PATH.i4&&TURNIN&&!TINP){R.ph=9;R.endT=R.t+1.5;if(R.sig==='L')setSig(null)}      /* G2 模拟考试：左转进了车道就结束，接倒车入位 */
-   else if(i>=PATH.i4){R.ph=2;if(R.sig==='L')setSig(null);banner('考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1)}}
+   else if(i>=PATH.i4){R.ph=2;if(R.sig==='L')setSig(null);banner(RT?'考官：右边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your right）':'考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1);if(RT&&R.EV.fc&&!R.FC)fcSpawn()}}
   // ---------- 车道里：系统开，快到车位时减到很慢，玩家点“停车” ----------
-  if(R.ph===2&&R.auto&&!R.stopReq&&Math.abs(R.h)<.04&&Math.abs(R.x-LXA)<.15&&R.z>ZA+1){R.auto=null;R.cruise=true;R.stopReq=false;SCN.exam={laneX:LXA,crawlZ:ZT-11,crawlV:1.2,vcr:15/3.6,side:'L'};cruiseUI(true)}
+  if(R.ph===2&&R.auto&&!R.stopReq&&Math.abs(R.h)<.04&&Math.abs(R.x-LXA)<.15&&R.z>ZA+1){R.auto=null;R.cruise=true;R.stopReq=false;SCN.exam={laneX:LXA,crawlZ:ZT-11,crawlV:1.2,vcr:15/3.6,side:RT?'R':'L',look:RT?5:14};cruiseUI(true);if(RT){keys(false);['bwl','bwr'].forEach(id=>{const e=$(id);if(e)e.style.visibility=''});if(!HARD)tip('右边的车位两边都有车：先看左后方（按住“左侧观察”），再按“往左打”把车往左靠一点，给车位拉开距离')}}      /* 右侧头进：系统沿车道开时可以按“往左打／往右打”横着挪位置 */
   if(R.ph===2&&R.cruise&&!R.stopReq&&R.z>ZT+3&&!R.over){ev('missed');finish();return}
   // ---------- 自己开进车位 ----------
-  if(R.ph===3&&R.v>.05&&(R.w<-.3||R.h<-.12)){R.ph=4;      /* 开始往左转进车位（之前直着往前、往后挪位置不算） */
-   R.moves=0;R.segD=0;if(!(R.oT.XL!=null&&R.t-R.oT.XL<10)&&!sawSh('L',10))ev('noShoulderL')}      /* 往左转之前 10 秒内转头看过左边 */
+  if(R.ph===3&&R.v>.05&&(RT?(R.w>.3||R.h>.12):(R.w<-.3||R.h<-.12))){R.ph=4;      /* 开始往左转进车位（之前直着往前、往后挪位置不算） */
+   R.moves=0;R.segD=0;if(RT){if(!(R.oT.XR!=null&&R.t-R.oT.XR<10)&&!sawSh('R',10))ev('noShoulderR');const F=R.FC;if(F&&!F.gone&&F.st==='pass'&&!R.ypChk&&F.z-LW.HL<Math.max(...corners().map(q=>q[1]))){R.ypChk=1;ev('noYieldPass')}}      /* 后面的车正从你右边超过来、还没过去，你就开始往右转 */else if(!(R.oT.XL!=null&&R.t-R.oT.XL<10)&&!sawSh('L',10))ev('noShoulderL')}      /* 往左转之前 10 秒内转头看过左边 */
   if(R.ph>=4)R.segD=(R.segD||0)+Math.abs(R.v)*dt;
   if(!R.cHit&&R.ph>=3){const me=[R.x,R.z,R.h,LW.HL,LW.HW];if(CONES.some(c=>boxPtDist(me,c)<.22)){R.cHit=1;ev('hitCone');crashSnd()}}
   if(R.ph===5&&!R.over){const lo=Math.max(R.pT,R.pbT||0,R.gT||0);if(R.pb&&t-lo>1.5){parkDone();finish()}else if(!R.pb&&t-R.pT>5&&t-lo>1.5){parkDone();ev('noPB');finish()}}      /* 挂 P、拉手刹以后，停 1.5 秒没有别的操作才算做完 */
-  pedStep(dt);ecStep(dt);acStep(dt);ltStep(dt);trafStep(dt);
+  pedStep(dt);ecStep(dt);acStep(dt);ltStep(dt);trafStep(dt);fcStep(dt);pbStep(dt);
   if(t>300&&!R.over){if(R.ph<5)ev('noP');finish()}},
  draw(R){},
  topCam(R){return[R.x,R.z,26]}};
-function parkDone(){const cs=corners(),zs=cs.map(q=>q[1]),xs=cs.map(q=>q[0]),zl=ZT-SWD/2,zr=ZT+SWD/2,over=Math.max(zl-Math.min(...zs),Math.max(...zs)-zr),rx=Math.max(...xs),da=normA(R.h+Math.PI/2);
+function parkDone(){const cs=corners(),zs=cs.map(q=>q[1]),xs=cs.map(q=>q[0]).map(x=>-SG*x),zl=ZT-SWD/2,zr=ZT+SWD/2,over=Math.max(zl-Math.min(...zs),Math.max(...zs)-zr),rx=Math.max(...xs),da=normA(R.h-SG*Math.PI/2);      /* 右边车位：x 取反，和左边车位用同一套算法 */
  if(Math.abs(da)>Math.PI/2)ev('backIn');
  else if(over>.35||rx>-AW+1)ev('notIn');
  else{const deg=Math.abs(da)*180/Math.PI;
@@ -223,5 +232,25 @@ function ltStep(dt){const T=R.LT;if(!T||T.gone)return;
  const p=at(LTP,T.s);T.x=p[0];T.z=p[1];T.h=p[2];place(T.c,T.x,T.z,T.h,0);
  {const on=T.s<LTP.sW+11&&Math.sin(R.t*9.4)>0;T.c.userData.bl.forEach(m=>m.visible=on)}      /* 左转灯：开过来、等着、转弯时一直闪，转进去以后关掉 */
  if(T.s>LTP.L[LTP.L.length-1]-3){T.c.visible=false;T.gone=1}}
+// 困难模式：后面跟着的车。你往左靠、右边空出一个车道宽以后，它等约 2.5 秒（留出你观察、判断的时间），再从你右边超过去
+const FCX=2.35;
+function fcSpawn(){const c=car([0xb9bec4,0x2f5f9e,0x4a4f57][Math.random()*3|0]);live.push(c);R.FC={c,x:LXA,z:R.z-12,h:0,v:Math.max(2,R.v),st:'follow',tw:0};SCN.obst.push([LXA,R.z-12,0]);R.FC.oi=SCN.obst.length-1}
+function fcStep(dt){const F=R.FC;if(!F||F.gone)return;const cs=corners(),zs=cs.map(q=>q[1]),xs=cs.map(q=>q[0]),zmin=Math.min(...zs),zmax=Math.max(...zs),xmax=Math.max(...xs);
+ const roomR=xmax<FCX-LW.HW-.45&&Math.abs(R.h)<.2;      // 你右边空出了一个车道
+ let tx=F.x,vt;
+ if(F.st==='follow'){tx=LXA;const gap=zmin-(F.z+LW.HL);vt=Math.max(0,Math.min(4.2,R.v+(gap-7)*.8));if(roomR){F.tw+=dt;if(F.tw>2.5)F.st='pass'}else F.tw=0}
+ else{tx=FCX;vt=4.2;if(F.z-LW.HL>zmax+2)F.st='ahead'}
+ {const cl=npcClear(F.x,F.z,F.h,'FC',.25);if(cl<2)vt=0;else vt=Math.min(vt,(cl-2)*1.2+.2);if(F.st==='pass'&&cl<3&&!F.honk&&R.v>.05){F.honk=1;honk()}}      // 你的车摆进它要走的地方：它停下（按喇叭）
+ F.v=vt<F.v?Math.max(vt,F.v-5*dt):Math.min(vt,F.v+1.5*dt);const dx=Math.max(-.6*dt,Math.min(.6*dt,tx-F.x));F.x+=dx;F.h=Math.atan2(dx,Math.max(.05,F.v*dt));F.z+=F.v*dt;
+ if(F.st==='follow'&&F.z+LW.HL>zmin-.6&&Math.abs(F.x-R.x)<2*LW.HW+.3){F.z=zmin-.6-LW.HL;F.v=Math.min(F.v,Math.max(0,R.v))}
+ place(F.c,F.x,F.z,F.h,0);SCN.obst[F.oi]=[F.x,F.z,F.h];
+ if(F.st==='pass'&&!R.ypChk&&R.ph>=3&&R.v>.05&&R.h>.12&&F.z-LW.HL<zmax&&xmax>F.x-LW.HW-.3){R.ypChk=1;ev('noYieldPass')}      /* 它正从你右边超过去、还没过去，你往右转、车头摆进它的路线 */
+ if(F.z>95){F.c.visible=false;F.gone=1;SCN.obst[F.oi]=[0,-999,0]}}
+// 困难模式：你开始倒车调整时，左边那一排车前面有行人走过来，横过你的倒车路线；要等他完全走过去才倒
+function pbSpawn(){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PB={o,x:-(AW-.45),z:R.z-9,v:1.2,ph:0}}
+function pbStep(dt){const P=R.PB;if(!P||P.gone)return;P.v=inBox([R.x,R.z,R.h],P.x,P.z+.6)?0:1.2;P.z+=P.v*dt;walk(P,dt);place(P.o,P.x,P.z,0,0);
+ const zs=corners().map(q=>q[1]),passed=P.z-.4>Math.max(...zs)+.6;      // 走过你车尾那一片（倒车路线）的北边才算走出去
+ if(!passed&&R.v<-.05&&!R.pbErr){R.pbErr=1;ev('noYieldPedBack')}
+ if(P.z>R.z+35){P.o.visible=false;P.gone=1}}
 window.FREEZE_STATIC=1;      // 停车场：不会动的东西合并（转头看时不卡）
 LS.start(SCENE);

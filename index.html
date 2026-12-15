@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1215b"></script>
-<script src="lib/voice.js?v=1215b"></script>
-<script src="lib/sheet.js?v=1215b"></script>
+<script src="lib/mockfx.js?v=1215c"></script>
+<script src="lib/voice.js?v=1215c"></script>
+<script src="lib/sheet.js?v=1215c"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1215b';
+const V='1215c';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==V){let k='';try{k=sessionStorage.getItem('rt_rl')||''}catch(e){}if(k!==v){try{sessionStorage.setItem('rt_rl',v)}catch(e){}location.replace(location.pathname+'?r='+v+location.hash)}}}).catch(()=>{})}catch(e){}      /* 手机（尤其加到主屏幕的）常常还在用旧的首页：发现有新版本就自动重新载入一次 */
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
@@ -291,7 +291,7 @@ const ROUTES={
   {zh:'绿灯左转（等候时变黄灯），转完换回右车道',en:'Left turn on green that turns amber, then back to the right lane'},
   {zh:'红灯直行（排在第二辆）',en:'Straight through on red (second in line)'},
   {zh:'进入高速',en:'Enter the highway',hw:1},{zh:'路边警车：换到左道隔开一条车道经过，再回右道',en:'Police car on the shoulder: move over one lane, then return',hw:1},{zh:'驶出高速：换进最右出口车道，加速到 110，快到出口再减速',en:'Exit: move into the exit lane, speed up to 110, slow near the exit',hw:1},
-  {zh:'右转回考场（没有停牌）',en:'Turn right back into the test centre (no sign)'},{zh:'车头进车位（头进）',en:'Park forward into a stall'}]};
+  {zh:'右转回考场（没有停牌）',en:'Turn right back into the test centre (no sign)'},{zh:'右侧车头进车位（头进）',en:'Park forward into a stall on the right'}]};
 // ---------- 语言 ----------
 const bi=(z,e)=>'<span class="zh">'+z+'</span><span class="en">'+e+'</span>';
 let LANG=MST.lang();
