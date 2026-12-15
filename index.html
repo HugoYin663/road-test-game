@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1215a"></script>
-<script src="lib/voice.js?v=1215a"></script>
-<script src="lib/sheet.js?v=1215a"></script>
+<script src="lib/mockfx.js?v=1215b"></script>
+<script src="lib/voice.js?v=1215b"></script>
+<script src="lib/sheet.js?v=1215b"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1215a';
+const V='1215b';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==V){let k='';try{k=sessionStorage.getItem('rt_rl')||''}catch(e){}if(k!==v){try{sessionStorage.setItem('rt_rl',v)}catch(e){}location.replace(location.pathname+'?r='+v+location.hash)}}}).catch(()=>{})}catch(e){}      /* 手机（尤其加到主屏幕的）常常还在用旧的首页：发现有新版本就自动重新载入一次 */
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
@@ -285,7 +285,7 @@ const ROUTES={
   {zh:'绿灯左转（等对面空档），转完换回右车道',en:'Left turn on green (wait for a gap), then back to the right lane'},{zh:'红灯右转',en:'Right turn on red'},{zh:'安全时换到左车道',en:'Change to the left lane when safe'},
   {zh:'绿灯左转（等候时变黄灯），转完换回右车道',en:'Left turn on green that turns amber, then back to the right lane'},{zh:'右车道到头：看到标志，安全时换到左车道',en:'Right lane ends: move into the left lane when safe'},{zh:'进小区：四面停牌右转',en:'Residential: all-way stop, right turn'},
   {zh:'坡道停车，起步',en:'Hill parking, then pull out'},{zh:'没有停牌的路口左转（让对面直行车）',en:'Left turn at an uncontrolled intersection (yield to oncoming)'},{zh:'开过路左边停着的两辆车，三点调头往回开 → 平行停车',en:'Past the two parked cars: three-point turn → parallel parking'},{zh:'出小区：停牌路口左转，开上考场前的路',en:'Leaving: left turn at a stop sign onto the road in front of the test centre'},
-  {zh:'右转回考场（没有停牌）',en:'Turn right back into the test centre (no sign)'},{zh:'倒车入位（尾进）',en:'Reverse into a stall'}],
+  {zh:'右转回考场，左转进车道',en:'Turn right into the test centre, then left into the aisle'},{zh:'倒车入位（尾进）',en:'Reverse into a stall'}],
  g:[{zh:'出车位、出停车场，左转上大路',en:'Leave the lot, turn left onto the road'},{zh:'绿灯右转',en:'Right turn on green'},{zh:'绿灯直行（保持 60）',en:'Straight through on green (keep 60)'},{zh:'安全时换到左车道',en:'Change to the left lane when safe'},
   {zh:'绿灯左转（等对面空档），转完换回右车道',en:'Left turn on green (wait for a gap), then back to the right lane'},{zh:'红灯右转',en:'Right turn on red'},{zh:'安全时换到左车道',en:'Change to the left lane when safe'},
   {zh:'绿灯左转（等候时变黄灯），转完换回右车道',en:'Left turn on green that turns amber, then back to the right lane'},

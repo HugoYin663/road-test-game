@@ -100,10 +100,10 @@ function trafStep(dt){const TF=R.tf;['N','S'].forEach(L=>{const dir=L==='N'?1:-1
   if(inL){const zs=cs.map(q=>q[1]),z0=Math.min(...zs),z1=Math.max(...zs);if(o.dir>0&&o.z+LW.HL>z0-.4&&o.z<z1){o.z=Math.min(o.z,z0-.4-LW.HL);o.v=0}if(o.dir<0&&o.z-LW.HL<z1+.4&&o.z>z0){o.z=Math.max(o.z,z1+.4+LW.HL);o.v=0}}      /* 无论如何不会开进你的车里 */
   place(o.c,o.x,o.z,o.dir>0?0:Math.PI,0);if(Math.abs(o.z-ZC)>230){o.c.visible=false;o.gone=1}})}
 // ---------------- 按键：大路和通道里（系统开）用右转灯；自己停车时换成看左边、后方观察 ----------------
-function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};{const ti=TURNIN&&(!TINP||!R||R.ph===0)&&!manual;document.body.classList.toggle('ti',ti);const c=$('bcm'),b=$('bshRR');if(c){c.dataset.m=ti?'mir':'mirC';c.innerHTML=ti?TT('中、侧镜')+'<small>Mirrors</small>':TT('中镜')+'<small>Centre mirror</small>'}if(b)b.innerHTML=ti?TT('盲点')+'<small>Shoulder check</small>':TT('右后观察')+'<small>Look back</small>'}      /* 右转回考场：按键和“绿灯右转”一样 */
+function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};{const ti=TURNIN&&(!R||R.ph===0)&&!manual;document.body.classList.toggle('ti',ti);const c=$('bcm'),b=$('bshRR');if(c){c.dataset.m=ti?'mir':'mirC';c.innerHTML=ti?TT('中、侧镜')+'<small>Mirrors</small>':TT('中镜')+'<small>Centre mirror</small>'}if(b)b.innerHTML=ti?TT('盲点')+'<small>Shoulder check</small>':TT('右后观察')+'<small>Look back</small>'}      /* 右转回考场：按键和“绿灯右转”一样 */
  sh('bsigRR',!manual);sh('bsigR',manual);sh('bmir',manual);
- sh('blr',TURNIN&&(!TINP||!R||R.ph===0)&&!manual);      /* 右转回考场：过人行横道前做左右观察 */
- if(TURNIN&&(!TINP||R.ph===0)){sh('bsigL',0);sh('bshL',0);sh('bshR',0);sh('bshRR',!manual)}else{sh('bshRR',0);if(TINP){sh('bsigL',1);sh('bshL',1);sh('bshR',1)}}}      /* G：进了考场以后换回停车用的按键 */      /* 右转回考场：只要右转灯和“右后观察”（不用左右镜） */
+ sh('blr',TURNIN&&(!R||R.ph===0)&&!manual);      /* 右转回考场：过人行横道前做左右观察 */
+ if(TURNIN&&R.ph===0){sh('bsigL',0);sh('bshL',0);sh('bshR',0);sh('bshRR',!manual)}else{sh('bshRR',0);if(TURNIN){sh('bsigL',1);sh('bshL',1);sh('bshR',1)}}}      /* G：进了考场以后换回停车用的按键 */      /* 右转回考场：只要右转灯和“右后观察”（不用左右镜） */
 // ---------------- 场景 ----------------
 const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.ph>=1)||/^(crash|noYield|yieldLT)/.test(k),      /* G 模拟考试：回到考场以后头进车位不考停车，只算撞车、抢路权 */Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
  curbs:[{side:1,x:XC,z0:ZA,z1:200},{side:-1,x:-XC,z0:ZA,z1:200}],
@@ -144,13 +144,14 @@ const SCENE={creepMode:true,g:0,mirR:R=>TURNIN&&R.ph===0,evOK:(k,R)=>!(TINP&&R.p
    if(TURNIN)ltYieldChk(dt,s);
    if(R.EV.pe&&!R.PE&&(PATH.L[PATH.i1]-28-s)/Math.max(R.v,1)<=22/1.3){const o=ped(PCOL[Math.random()*5|0]);live.push(o);R.PE={o,x:-(XC+1.3),z:ZB-32.5,v:1.3,ph:0};      /* 行人从人行道远处（南边二三十米外）一路走过来，到出入口时正好横过：不会突然冒出来 */R.haz.push(()=>R.PE&&!R.PE.gone?inPath(R.PE.x,R.PE.z,.35):null)}
    if(R.EV.ec&&!R.EC&&i>=PATH.i1)ecSpawn();
-   if(i>=PATH.i2){if(TURNIN&&!TINP){R.ph=9;R.endT=R.t+2.5;if(R.sig==='R')setSig(null)}else{R.ph=1;if(R.sig==='R')setSig(null);if(TINP)keys(false);banner('考官：前面左转，进车道（turn left into the aisle）','#ffe27a',1)}}}      /* 转完右转灯自己灭 */
-  if(R.ph===9&&R.t>R.endT&&!R.over){finish();return}      /* 模拟考试（var=turnin）：右转进了考场就结束，接倒车入位 */
+   if(i>=PATH.i2){{R.ph=1;if(R.sig==='R')setSig(null);if(TURNIN)keys(false);banner('考官：前面左转，进车道（turn left into the aisle）','#ffe27a',1)}}}      /* 转完右转灯自己灭 */
+  if(R.ph===9&&R.t>R.endT&&!R.over){finish();return}      /* G2 模拟考试（var=turnin）：右转进考场、左转进车道以后结束，接倒车入位 */
   // ---------- 通道里：左转进车道 ----------
   if(R.ph===1){
    if(!R.sigChk2&&s>PATH.L[PATH.i3]-6){R.sigChk2=1;if(R.sig!=='L')ev('noSigAisle')}
    if(!R.oncChk&&Math.max(...corners().map(q=>q[1]))>ZC){R.oncChk=1;const E=R.EC;if(E&&!E.gone&&E.st==='drive'){const xs=corners().map(q=>q[0]),ef=E.x-LW.HL;if(ef>Math.min(...xs)-.5&&ef-Math.max(...xs)<13)ev('noYieldOnc')}}      /* 车头进了通道北半边（对面车的车道）时，对面的车还没过去、离你不到 13 米 */
-   if(i>=PATH.i4){R.ph=2;if(R.sig==='L')setSig(null);banner('考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1)}}
+   if(i>=PATH.i4&&TURNIN&&!TINP){R.ph=9;R.endT=R.t+1.5;if(R.sig==='L')setSig(null)}      /* G2 模拟考试：左转进了车道就结束，接倒车入位 */
+   else if(i>=PATH.i4){R.ph=2;if(R.sig==='L')setSig(null);banner('考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1)}}
   // ---------- 车道里：系统开，快到车位时减到很慢，玩家点“停车” ----------
   if(R.ph===2&&R.auto&&!R.stopReq&&Math.abs(R.h)<.04&&Math.abs(R.x-LXA)<.15&&R.z>ZA+1){R.auto=null;R.cruise=true;R.stopReq=false;SCN.exam={laneX:LXA,crawlZ:ZT-11,crawlV:1.2,vcr:15/3.6,side:'L'};cruiseUI(true)}
   if(R.ph===2&&R.cruise&&!R.stopReq&&R.z>ZT+3&&!R.over){ev('missed');finish();return}
