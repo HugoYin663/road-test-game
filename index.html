@@ -229,12 +229,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1215c"></script>
-<script src="lib/voice.js?v=1215c"></script>
-<script src="lib/sheet.js?v=1215c"></script>
+<script src="lib/mockfx.js?v=1215d"></script>
+<script src="lib/voice.js?v=1215d"></script>
+<script src="lib/sheet.js?v=1215d"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1215c';
+const V='1215d';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==V){let k='';try{k=sessionStorage.getItem('rt_rl')||''}catch(e){}if(k!==v){try{sessionStorage.setItem('rt_rl',v)}catch(e){}location.replace(location.pathname+'?r='+v+location.hash)}}}).catch(()=>{})}catch(e){}      /* 手机（尤其加到主屏幕的）常常还在用旧的首页：发现有新版本就自动重新载入一次 */
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
@@ -256,7 +256,7 @@ const ITEMS={
  'hill-park':{zh:'上下坡停车',en:'Parking on a hill',dz:'上坡有路缘车轮朝外，下坡、没有路缘车轮朝路边；停好再离开',de:'Uphill with a curb, wheels away from it; downhill or no curb, wheels toward the edge. Park, then move off'},
  'parallel':{zh:'平行停车',en:'Parallel parking',dz:'停在参考车旁边 1 米、后保险杠对齐，倒车右打、45° 回正、左打，停在车位中间',de:'Stop 1 m beside the reference car with bumpers aligned, reverse with right lock, straighten at 45°, left lock, finish centred'},
  'stall':{zh:'停车场倒车入位',en:'Reverse into a parking stall',dz:'开过空车位，司机对着参考车第 4 个角停住，R＋360° 观察，右打到底，平行时回正，停在两线正中',de:'Drive past the stall, stop with your seat at the reference car’s far corner, 360° check, full right lock, straighten when parallel, finish centred'},
- 'headin':{zh:'停车场头进',en:'Forward into a parking stall',dz:'打灯右转进停车场、让行人，左转进车道让对面的车，车头过第一条线约半米停住，左打到底开进左边车位，平行时回正，停在车位中间',de:'Signal into the plaza, yield to pedestrians and oncoming cars, stop with your bumper half a metre past the first line, full left lock into the stall, straighten when parallel'},
+ 'headin':{zh:'停车场头进',en:'Forward into a parking stall',dz:'打灯右转进停车场、让行人，左转进车道让对面的车；看左后方、往左靠拉开距离，看右边、往右打开进右边车位，平行时回正，停在车位中间',de:'Signal into the plaza, yield to pedestrians and oncoming cars; check left and move left to make room, check right and turn into the stall on the right, straighten when parallel'},
  'exit':{zh:'出车位、出停车场',en:'Leaving a stall and the lot',dz:'放手刹、看镜打灯、挪到车道边左右看，车道里让行人和倒车的车，出口车头停到大路边，等两边空档左转上大路',de:'Release the brake, mirrors and signal, edge out and look both ways, yield to pedestrians and reversing cars, stop at the road edge and turn left in a safe gap'}};
 const GROUPS=[{zh:'路口判断',en:'Intersections',ids:['green-right','red-right','green-left','green-arrow','straight-g','straight-r','stop-left','stop-left-ns','stop-4way']},
  {zh:'行驶中判断',en:'On the road',ids:['lane-change','highway-on','highway-pol','highway-off']},
