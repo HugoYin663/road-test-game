@@ -32,6 +32,7 @@ function signZ(z){const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.05,.0
  const f=mesh(new T.PlaneGeometry(.75,.94),new T.MeshBasicMaterial({map:maxTex}),0,2.35,-.06);f.rotation.y=Math.PI;g.add(f);
  g.add(mesh(new T.PlaneGeometry(.75,.94),M(GRY),0,2.35,-.05));g.position.set(-(hwX+1.7),0,z);scene.add(g);return g}
 // ---------- 每一趟 ----------
+const BBS=(()=>{const g=billboard('straight');placeBB(g,window.BBX||17,window.BBZ||110,window.BBH!=null?BBH:0);return g})();      // 过了路口，右手边草地上的广告牌（起步加速时前方能看到）
 const U0=-330,UEND={green:130,red:175};      // 离停车线约 310 米开始（约 18 秒），有时间先适应自己控制车速
 [U0+70,45].forEach(signZ);
 function setLights(main,cross){R.lt={main,cross};setHeads(HEADS,main);setHeads(CHEADS,cross);setPedSig('M',main==='g'?'walk':'hand');setPedSig('X',cross==='g'?'walk':'hand');
