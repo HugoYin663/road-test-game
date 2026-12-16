@@ -62,7 +62,7 @@ function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout
 // ---------- 提示 ----------
 const TXT={
  noMirA:["接近路口前没有看后视镜","直行通过路口也要知道后面的情况：开始接近路口时（离路口 100 多米），要看一眼中镜。万一前面有情况要急刹，你也知道后车离你多近。"],
- noScan:["过路口前没有左右观察","绿灯直行也要观察路口：车头进入路口前（离路口几十米时），按“观察路口”左右看，确认横向没有闯红灯的车、没有还在过街的行人。"],
+ noScan:["过路口前没有左右观察","绿灯直行也要观察路口：车头过停车线之前，按“观察路口”左右看，确认横向没有闯红灯的车、没有还在过街的行人。看早了可以快到路口时再看一遍。"],
  noMirB:["过了路口没有再看后视镜","开过路口以后要再看一次中镜，掌握后面车流的情况。红灯后起步的，在加速到 60 的过程中看。"],
  fast:["车速超过限速","这段路限速 60。超过限速会扣分；按住减速把车速降回 60 左右。"],
  slow:["车速太慢","这段路限速 60，车流也在 60 左右。没有原因开得太慢（低于约 50），会妨碍后面的车。"],
@@ -106,8 +106,9 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t,red=VAR=
   if(mt<.7){R.yaw+=(MYAW-R.yaw)*k;R.pit+=(MPIT-R.pit)*k;if(mt>.4&&!R.mirDone){R.mirDone=true;R.lastMir=t;R.mirs.push({t,u,v:R.v})}}
   else{R.yaw+=(0-R.yaw)*k;R.pit+=(0-R.pit)*k;if(mt>1.05){R.mirT=-1;R.mirDone=false;R.yaw=0;R.pit=0;mk()}}}
  // 观察路口：左-右-左
- if(R.scT>=0){R.scT+=dt*LOOKK*SCANK*(R.v>6?1.4:1);const sT=R.scT,tg=sT<1.1?-1.1:sT<2.1?.9:0,ok=SACC(R,tg,dt);      /* 左-右：和绿灯右转一样，跳过去、定住 */
-  if(sT>=1.6&&!R.scOK){R.scOK=true;R.scans.push({t,fz})}if(sT>2.1&&ok){R.scT=-1;R.yaw=0;R.sac=null;mk()}}
+ if(R.scT>=0){if(!R.scY){const ez=R.u-.2,cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));R.scY=[cl(Math.atan2(22+LANE,Math.max(3,-4.5-ez)),.35,1.22),cl(Math.atan2(22-LANE,Math.max(3,4.5-ez)),.26,.96)]}      /* 转头角度跟着离路口的远近走：对准横路上离路口约 22 米的车道（左边看从左来的近侧车道、右边看从右来的远侧车道）；越近转得越大：停车线处左约 58°、右约 31°，停车线前 15 米左约 41°、右约 21° */
+  R.scT+=dt*LOOKK*SCANK*1.5*(R.v>6?1.4:1);const sT=R.scT,tg=sT<1.1?-R.scY[0]:sT<2.1?R.scY[1]:0,ok=SACC(R,tg,dt);      /* 左-右：跳过去、定住（停留时间比原来短，整套约 2.4 秒） */
+  if(sT>=1.6&&!R.scOK){R.scOK=true;R.scans.push({t,fz})}if(sT>2.1&&ok){R.scT=-1;R.yaw=0;R.sac=null;R.scY=null;mk()}}
  const mirSince=(a,b)=>R.mirs.some(o=>o.t>=a&&o.t<=(b==null?1e9:b));
  // 车速
  // 车速由系统控制：不再判超速、太慢、跟车太近
@@ -115,7 +116,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t,red=VAR=
  else if(!red){
   if(fz>=-140&&R.tA==null)R.tA=t;      // 开始接近路口（离停车线约 120 米）
   if(!R.chkA&&fz>=SL){R.chkA=true;if(!mirSince(R.tA))ev('noMirA')}
-  if(!R.chkS&&fz>=-15.1){R.chkS=true;if(!R.scans.some(s=>s.fz>=-95))ev('noScan')}}
+  if(!R.chkS&&fz>=SL){R.chkS=true;if(!R.scans.some(s=>s.fz>=-140))ev('noScan')}}      /* 从开始接近路口（约 120 米）到车头过停车线之前，看过一次就算 */
  else{
   // 开始减速时看后视镜：开始踩刹车前 6 秒到之后 2 秒之间看过就行
   if(R.brk0!=null&&!R.chkB&&t>=R.brk0+2){R.chkB=true;if(!mirSince(R.brk0-6,R.brk0+2))ev('noMirSlow')}
