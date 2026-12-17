@@ -120,7 +120,8 @@ function brakeL(g){const ms=[];[-1,1].forEach(sx=>{const m=mesh(new T.BoxGeometr
  const h=mesh(new T.PlaneGeometry(.85,.5),new T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.55,depthWrite:false}),sx*.6,.86,-2.46);h.rotation.y=Math.PI;h.visible=false;g.add(h);ms.push(h)});return ms}      // 刹车灯（和驶出高速一样）
 function add(road,lane,s,v,o){const c=car(C[1+Math.random()*8|0]);live.push(c);const k=Object.assign({c,road,lane,s,vd:v,cv:Math.abs(v),bk:road==='F'?brakeL(c):null,sg:road==='F'?sigLR(c):null},o||{});R.cars.push(k);return k}
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;{const b=document.getElementById('bmc');if(b)b.style.display='none'}R0KEY=null;      /* 只有一个镜子键：换线时是“中、侧镜”，换完线变成“中镜” */
- const Z0=120,u0=uAtZ(Z0),mode=MODEQ||(DIFF==='hard'?'B':'A');R={mode,hard:DIFF==='hard',clP:Math.random()<.65,ciP:Math.random()<.6,t:0,u:UARC0+12,d:0,v:VR,ph:2,lane1:1,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],lc:null,lastDone:-9,q:[],on:'A',hd:0};
+ const Z0=120,u0=uAtZ(Z0),mode=MODEQ||(DIFF==='hard'?'B':'A');if(window.SITUI&&DIFF==='hard'){SITUI.begin();SITUI.refresh()}const SC=window.SITUI&&typeof SITUI.cur==='number'&&SITDEF.when()?SITUI.cur:'mix';      /* 困难：上方菜单可以选只练某一种情况；“综合”和模拟考：几种一起（堵空档、中间车道并入不是每局都有） */
+ R={mode,hard:DIFF==='hard',sc:SC,pcP:SC==='mix'||SC===0,clP:SC==='mix'?Math.random()<.65:SC===1,ciP:SC==='mix'?Math.random()<.6:SC===2,fbP:SC==='mix'||SC===3,t:0,u:UARC0+12,d:0,v:VR,ph:2,lane1:1,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],lc:null,lastDone:-9,q:[],on:'A',hd:0};
  // 城市道路（和换线一样的两条车道）：你在右车道；左车道的车稍快，右车道前后有车，速度和你一样
  const z0=Z0;[12,48,90,140].forEach(d=>add('A',1.75,z0+d+Math.random()*6,18.06));[-20,-55].forEach(d=>add('A',1.75,z0+d,18.06));
  [55,105].forEach(d=>add('A',5.25,z0+d,V0));[-24,-62].forEach(d=>add('A',5.25,z0+d,V0));
@@ -187,9 +188,10 @@ function startChange(){if(onArt()&&(me()[1]<H.L0+30||R.d<1.8))return;if(!onArt()
  if(onAcc()){if(me()[0]<XSOL)ev('solidX')}      /* 车速在并线完成时再判断：并线过程中可以一边并一边把车速调到车流速度 */
  const d1=onArt()?0:3.75;R.vM=R.v*3.6;R.lc={to,d0:R.d,d1,t0:t,T:onAcc()?4.5:5.5,merge:onAcc()};mk()}      /* 空档等压线那一刻再判 */
 function cancelLC(){const L=R.lc;if(!L||L.cancel||L.cross||L.auto)return;R.lc={to:L.to,d0:R.d,d1:L.d0,t0:R.t,T:1.6,cancel:true};flash('取消换线，回到原车道');mk()}
+window.SITDEF={key:'rt_sit_highway-on',item:'hard|',list:['盲点里的车','打灯后有车加速堵空档','中间车道的车也换进同一空档','并入后前车突然减速'],when:()=>DIFF==='hard'&&!window.MOCK};      // 困难的几种情况：上方标题菜单里可以单独选（和绿灯左转一样）
 // 困难模式的几种真实麻烦（每局都有盲点车；堵空档约 2/3 的局有；前车减速每局都有）
 function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
- if(R.ph===3&&!R.pcS&&!R.merged&&p[0]>XJ+10&&R.v>15){      /* 车速到 65 左右、快到虚线：后面来一辆车，开到你左后方的盲点里，跟着你的车速 */
+ if(R.pcP&&R.ph===3&&!R.pcS&&!R.merged&&p[0]>XJ+10&&R.v>15){      /* 车速到 65 左右、快到虚线：后面来一辆车，开到你左后方的盲点里，跟着你的车速 */
   const c=F1.filter(c=>c.s-p[0]<-12&&c.s-p[0]>-70).sort((a,b)=>b.s-a.s)[0];if(c){R.pcS=1;Object.assign(c,{pace:1,pT:t,po:-7,v0:c.vd})}}      /* 从后面已有的车里挑一辆（不凭空出现） */
  if(R.ph===3&&R.clP&&!R.clS&&R.sig==='L'&&t-R.sigT>1&&!R.lc){const c=F1.filter(c=>!c.pace&&c.s-p[0]>-45&&c.s-p[0]<-12).sort((a,b)=>b.s-a.s)[0];if(c){R.clS=1;c.cls=t;c.v0=c.vd;c.vd=Math.min(31,c.cv+5)}}      /* 你打了左灯：后面那辆车加速，想在你并进去之前先过去（要在后视镜里看出来，等它过去） */
  if(R.ph===3&&R.ciP&&!R.ciS&&!R.merged&&!R.lc&&R.sig==='L'&&t-R.sigT>.8&&R.v>16){      /* 中间车道的车也要换进你正想并入的空档：它先开到你右前方旁边一点，打右灯，再往右挪；要让它先进，再找下一个空档 */
@@ -200,7 +202,7 @@ function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
    if(Math.abs(e)<5&&!F1.some(o=>Math.abs(o.s-c.s)<13)&&!R.merged)L.t0=t;else if(t-L.tA>14||R.merged){c.ci=null;c.vd=c.v0;return}}
   if(!L.t0)return;const k=Math.min(1,Math.max(0,(t-L.t0-1.6)/3.4)),e=k*k*(3-2*k);c.lane=ZF2+(ZF1-ZF2)*e;c.vd=Math.max(c.v0,R.v+1);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&(t*1.6%1)<.55);      /* 打灯 1.6 秒，再用 3.4 秒换过去 */
   if(k>=1){c.lane=ZF1;c.ci=null;c.vd=c.v0}});
- if(R.merged&&!R.fbS&&t-R.mgT>3){const c=F1.filter(c=>c.s>p[0]&&c.s-p[0]<85).sort((a,b)=>a.s-b.s)[0];if(c){R.fbS=1;c.fb=t;c.v0=c.vd;c.vd=19.4}}}      /* 并入 3 秒后：前车突然减速到 70（刹车灯亮），要松油门、点刹车保持车距 */
+ if(R.fbP&&R.merged&&!R.fbS&&t-R.mgT>3){const c=F1.filter(c=>c.s>p[0]&&c.s-p[0]<85).sort((a,b)=>a.s-b.s)[0];if(c){R.fbS=1;c.fb=t;c.v0=c.vd;c.vd=19.4}}}      /* 并入 3 秒后：前车突然减速到 70（刹车灯亮），要松油门、点刹车保持车距 */
 // ---------- 每一帧 ----------
 function occ(c){const p=me();if(c.road==='A')return onArt()||R.u<UDIV+30?Math.abs(p[0]-c.lane)<2.7&&c.lane>0:false;if(c.road==='F')return onAcc()&&Math.abs(p[1]-c.lane)<2.7;return false}
 let R0KEY=null;function mirKey(){const k=GSTD()&&R.ph>=4?'mirC':'mir';if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
@@ -274,6 +276,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
 function finish(){if(R.over)return;if(GSTD()&&!R.g5&&(R.g5m||0)>7.5){R.g5=1;ev('gMir5')}R.over=true;setSig(null);const o=$('ov');let h;
  if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提前换到右车道进入匝道，在加速车道里提速、找空档，打灯、看后视镜、看盲点后顺利并入高速，做得很好。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p><div class="cards">'+R.ev.map(e=>`<div class="card">${e.img?`<img src="${e.img}">`:''}<b>${e.title}${SER.includes(e.key)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>';
+ if(R.hard&&window.SITUI&&SITUI.cur!=null){if(typeof SITUI.cur==='number')SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
  o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // ================= 渲染循环 =================
