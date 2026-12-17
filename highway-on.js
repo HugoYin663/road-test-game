@@ -109,7 +109,7 @@ const TXT={
  hardBrake:["并入后冲到前车后面，只能急刹","比车流快很多并入不是问题，前提是前面的空档够大。如果并进去以后要急刹才不撞前车，说明速度太快或空档太小。"],
  noMerge:["加速车道走完了还没并入","加速车道约 380 米，要一边提速一边看后视镜和盲点，看到合适的空档就果断并入。走到尽头只能停车，非常危险。"],
  crash:["和旁边的车相撞","换线、并线前一定要看后视镜和回头看盲点，确认有足够的空档。"],
- lowSpd:["车流顺畅时开得太慢","高速上前面车距足够（2 秒以上）时，车速不要比能开的速度低 10% 以上：前面没车就按限速 110，前面有车就按前车的速度（比如车流 95，你开 85 就太慢）。开得太慢，后面的车只能急刹或频繁换线。"],
+ lowSpd:["车流顺畅时开得太慢","高速上前面车距很充足（3 秒以上）时，车速不要长时间（8 秒以上）比能开的速度低 15% 以上：前面没车就按限速 110，前面有车就按前车的速度（比如车流 100，你一直开 85 以下就太慢）。开得太慢，后面的车只能急刹或频繁换线。"],
  cutSlow:["车速太慢就换线，后车很快逼近（抢了后车的路权）","换进去的时候车速比这条车道的车流慢，后车很快追到你后面不到 2 秒的距离，只能刹车让你。换线前要先把车速调到和目标车道差不多，换过去后后车离你至少 2 秒。"],
  speedF:["高速上超速","这段高速限速 110。并入以后跟上车流就可以，不要超过限速。"]};
 const SER=['unsafeB','unsafeR','unsafeF','crash','missRamp','noMerge'];
@@ -217,8 +217,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(R.crash)vt=0;
  const v0=R.v;
  if(R.ph<2||R.ph===9){const vs=R.mz!=null||R.u<UDIV?V0:R.u<UARC0?Math.max(VR,V0-(R.u-UDIV)*.08):VR;R.v=R.v>vs?Math.max(vs,R.v-3*dt):Math.min(vs,R.v+1.5*dt)}      /* 匝道结束前：系统控制车速（城市 60 → 匝道 50） */
- else{PED.step(dt);R.v=Math.max(0,Math.min(40,R.v+PED.acc(R.v,grade(R.u))*dt));if(PED.b>.05&&R.v<.3)R.v=0}      /* 匝道起：你用油门、刹车踏板控制；不踩油门车速会慢慢掉 */
- if(R.v>vt)R.v=Math.max(vt,Math.min(R.v,v0)-(R.crash?9:8)*dt);      /* 前面车太近、加速车道到头：系统帮你刹车（防止追尾） */
+ else{PED.step(dt);R.v=Math.max(0,Math.min(70,R.v+PED.acc(R.v,grade(R.u))*dt));if(PED.b>.05&&R.v<.3)R.v=0}      /* 匝道起：你用油门、刹车踏板控制；不踩油门车速会慢慢掉 */
+ if(R.crash)R.v=R.crash.c?Math.min(R.crash.c.cv,Math.max(0,v0-6*dt)):0;else if(R.v>vt)R.v=Math.max(vt,Math.min(R.v,v0)-8*dt);      /* 前面车太近、加速车道到头：系统帮你刹车（防止追尾） */
  // 并入后（或并线后半段）的前车：车距 FG 米、前车速度 FV
  let FG=1e9,FV=0;if(R.merged||(R.lc&&R.lc.merge&&t-R.lc.t0>1.5))R.cars.forEach(c=>{if(c.road==='F'&&c.lane===ZF1&&c.s>p[0]&&c.s-p[0]-4.6<FG){FG=c.s-p[0]-4.6;FV=c.cv}});
  // 像真人开车一样：两个键都没按、正在追近前车时，自动松油门／轻点刹车（最多 1.5 m/s²），把车距保持在约 2 秒；一直按着加速往前冲，就不帮你
@@ -226,7 +226,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  // 车速判断：城市道路限速 60、匝道建议 50、高速限速 110
  const kmh=R.v*3.6;R.rf=R.u<UARC1-8&&kmh>65?(R.rf||0)+dt:0;if(R.rf>1)ev('rampFast');      /* 弯道上太快 */
  if(R.merged){R.spF=kmh>122?(R.spF||0)+dt:0;if(R.spF>2)ev('speedF');
-  {const fv=FG<150?Math.min(FV,30.56):30.56,safe=FG>=2*R.v||FG>=150;R.sF=t-R.mgT>3&&safe&&!R.lc&&R.v<.9*fv?(R.sF||0)+dt:0;if(R.sF>4)ev('lowSpd',{add:`（你 ${Math.round(kmh)} km/h，${FG<150?'前车':'限速'}约 ${Math.round(fv*3.6)} km/h，低于 ${Math.round(fv*3.6*.9)} 就算慢）`})}      /* 车距够时，比能开的速度（前车速度或限速 110）低 10% 以上，持续 4 秒 */
+  {const fv=FG<150?Math.min(FV,30.56):30.56,safe=FG>=3*R.v||FG>=150;R.sF=t-R.mgT>5&&safe&&!R.lc&&R.v<.85*fv?(R.sF||0)+dt:0;if(R.sF>8)ev('lowSpd',{add:`（你 ${Math.round(kmh)} km/h，${FG<150?'前车':'限速'}约 ${Math.round(fv*3.6)} km/h，低于 ${Math.round(fv*3.6*.85)} 并持续 8 秒就算慢）`})}      /* 车距够时，比能开的速度（前车速度或限速 110）低 10% 以上，持续 4 秒 */
   if(t-R.mgT<6&&!R.ev.some(e=>e.key==='unsafeR')){const bk=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1&&c.s<p[0]).sort((a,b)=>b.s-a.s)[0];if(bk){const g=p[0]-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv-R.v>2&&g/(bk.cv-R.v)<8)ev('cutSlow',{ah:-g-4.6,add:`（你 ${Math.round(kmh)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 并入后 6 秒内：后车比你快、追到你后面不到 2 秒 */
   }
  if(R.merged||(R.lc&&R.lc.merge&&t-R.lc.t0>1.5)){const g=FG,lv=FV;      /* 前车：g＝车距（米），车距÷你的车速＝几秒 */
@@ -236,7 +236,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(R.lc){const L=R.lc,k=Math.min(1,(t-L.t0)/L.T),s=k*k*k*(10-15*k+6*k*k),dd=(L.d1-L.d0)*30*k*k*(1-k)*(1-k)/L.T;R.d=L.d0+(L.d1-L.d0)*s;R.hd=-Math.atan2(dd,Math.max(1,R.v));
   if(!L.cancel&&!L.auto&&!L.cross&&Math.abs(R.d-L.d0)>.8){L.cross=1;const T2=targetCars(L.to),why=gapWhy(T2.L,T2.S);if(why)ev(why);mk()}      /* 车轮压到车道线：判空档，之后不能取消 */
   if(k>=1&&L.cancel){R.lc=null;R.hd=0;R.d=L.d1;mk()}else
-  if(k>=1){R.lc=null;R.hd=0;R.d=L.d1;if(L.auto)setSig(null);else R.lastDone=t;if(L.merge){R.merged=true;R.mgT=t;setSig(null);const kh=R.v*3.6;if(R.mode==='A'){if(kh<99)ev('slowA')}else if(kh<72)ev('slowB')}mk()}}
+  if(k>=1){R.lc=null;R.hd=0;R.d=L.d1;if(L.auto)setSig(null);else R.lastDone=t;if(L.merge){R.merged=true;R.mgT=t;setSig(null);const kh=R.v*3.6;if(R.mode==='A'){if(kh<94)ev('slowA')}else if(kh<72)ev('slowB')}mk()}}
  if(!R.lc&&R.sig&&R.lastDone>0&&t-R.lastDone>5&&R.sigT<R.lastDone)ev('sigOn');
  // 看后视镜／看盲点
  if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;if(R.hk&&R.t-(R.hkT||0)>4)R.hk=null;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
@@ -248,7 +248,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
   else{if(L.t<.95){R.yaw+=((sd<0?-2.2:2.25)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT[L.side]=t}
    else{R.yaw+=(0-R.yaw)*Math.min(1,dt*12);R.pit+=(0-R.pit)*k9;if(L.t>1.3){R.oT[L.side]=t;R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}}
  // 其他车：保持速度、跟前车；你在它车道上时把你当前车；你切到它前面太近时它刹车、按喇叭
- R.cars.forEach(c=>{if(c.crash){c.cv*=Math.max(0,1-3*dt);c.s+=c.cv*dt;return}
+ R.cars.forEach(c=>{if(c.crash){c.cv=Math.max(0,c.cv-6*dt);c.s+=c.cv*dt;return}
   const sg=Math.sign(c.vd)||1;let vt=Math.abs(c.vd);
   R.cars.forEach(o=>{if(o===c||o.road!==c.road||o.lane!==c.lane)return;const g=(o.s-c.s)*sg-4.6;if(g>-1&&g<80)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*2.5*Math.max(0,g-Math.max(7,FGAP(o.cv)))))});
   if(occ(c)){const g=((c.road==='A'?p[1]:p[0])-c.s)-4.6;if(g>-1&&g<80){const need=Math.sqrt(R.v*R.v+2*4*Math.max(0,g-6));if(need<vt){vt=need;if(c.cv-R.v>.5&&(c.cv*c.cv-R.v*R.v)/(2*Math.max(.5,g-2))>3.2&&!c.hk&&(R.lc||t-R.lastDone<3)){c.hk=true;honk()}}}}
@@ -260,7 +260,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
    if(c.s!==s0){const d=Math.sign(c.s-s0);for(let k=0;k<30&&R.cars.some(o=>o!==c&&o.road===c.road&&o.lane===c.lane&&Math.abs(o.s-c.s)<14);k++)c.s+=d*15}}});      /* 车流循环回到远处时，不会刚好叠在别的车上 */
  // 相撞
  if(!R.crash){const mm=[p[0],p[1],p[2],2.3,.95];const H=R.cars.find(c=>{if(c.gone)return false;const q=carPos(c);if(Math.abs(q[0]-p[0])>8||Math.abs(q[1]-p[1])>8)return false;if(Math.abs(carY(c)-myY())>2)return false;return obbHit(mm,[q[0],q[1],q[2],2.3,.95])});
-  if(H){H.crash=true;H.spin=.3;R.crash={t};crashSnd();ev('crash')}}
+  if(H){H.crash=true;H.spin=.3;R.crash={t,c:H};{const vm=(R.v+H.cv)/2;R.v=vm;H.cv=vm}{const q=carPos(H),dx=(H.road==='P'?H.s-R.u:H.road==='F'?q[0]-p[0]:-1);if(dx>0&&dx<5.4)(H.s+=5.4-dx)}R.lc=null;R.hd=0;      /* 追尾时把前车挪到刚好贴着你的车头（不嵌进去）；撞上：两车速度合在一起、一起减速停下，不会穿过去；换线也停在原地 */crashSnd();ev('crash')}}
  if(R.crash&&t-R.crash.t>3){finish();return}}
 function finish(){if(R.over)return;if(GSTD()&&!R.g5&&(R.g5m||0)>7.5){R.g5=1;ev('gMir5')}R.over=true;setSig(null);const o=$('ov');let h;
  if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提前换到右车道进入匝道，在加速车道里提速、找空档，打灯、看后视镜、看盲点后顺利并入高速，做得很好。</p>';
