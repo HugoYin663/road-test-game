@@ -136,7 +136,7 @@ function spawnF1(){let u=R.u,v=R.v,t=0,tA=null;const xs=[];for(let i=0;i<900;i++
   if(tA==null&&u>=UARC1)tA=t;if(tA!=null&&i%2===0)xs.push([t-tA,P(u)[0]])}
  const xA=P(UARC1)[0],at=(xr,vc)=>add('F',ZF1,xA+xr-vc*tA,vc);      /* xr：你刚到加速车道起点时，这辆车在你前面（＋）／后面（－）多少米 */
  if(R.mode==='A'){at(-5-Math.random()*20,31.5);at(-650,30.6);at(650,30.6)}      /* 情况 1：右道车很少（约 110）：先有一辆从旁边过去，后面空空 */
- else{let v=VR,a=0,xp=0,tt=0;while(v<23.6&&tt<30){a+=(accN(v)-a)*.2;v+=a*.05;xp+=v*.05;tt+=.05}const c0=-(23.6*tt-xp)+4+(Math.random()-.5)*16,hw=44+Math.random()*6,sp=()=>21+Math.random()*5,gp=()=>80+Math.random()*15;      /* 情况 2：右道车多、约 85：一串车，每 3～5 辆一个空档；按时加速到 85 时，正好有一个空档在你旁边 */
+ else{let v=VR,a=0,xp=0,tt=0;while(v<23.6&&tt<30){a+=(accN(v)-a)*.2;v+=a*.05;xp+=v*.05;tt+=.05}const c0=-(23.6*tt-xp)+4+(Math.random()-.5)*16,hw=44+Math.random()*6,sp=()=>21+Math.random()*5,gp=()=>R.hard?(Math.random()<.4?60+Math.random()*15:100+Math.random()*30):100+Math.random()*25;      /* 空档：前后都要留约 2 秒，至少要 100 米左右；困难时有的空档太小（60～75 米），要等下一个 */      /* 情况 2：右道车多、约 85：一串车，每 3～5 辆一个空档；按时加速到 85 时，正好有一个空档在你旁边 */
   let x=c0+hw,k=0,n=3+(Math.random()*3|0);while(x<560){at(x,23.6);if(++k===n){x+=gp();k=0;n=3+(Math.random()*3|0)}else x+=sp()}
   x=c0-hw;k=0;n=3+(Math.random()*3|0);while(x>-460){at(x,23.6);if(++k===n){x-=gp();k=0;n=3+(Math.random()*3|0)}else x-=sp()}}}
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
@@ -188,9 +188,8 @@ function startChange(){if(onArt()&&(me()[1]<H.L0+30||R.d<1.8))return;if(!onArt()
 function cancelLC(){const L=R.lc;if(!L||L.cancel||L.cross||L.auto)return;R.lc={to:L.to,d0:R.d,d1:L.d0,t0:R.t,T:1.6,cancel:true};flash('取消换线，回到原车道');mk()}
 // 困难模式的几种真实麻烦（每局都有盲点车；堵空档约 2/3 的局有；前车减速每局都有）
 function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
- if(R.ph===3&&!R.pcS&&!R.merged&&p[0]>XJ+10&&R.v>15){R.pcS=1;const x0=p[0]-40;      /* 车速到 65 左右、快到虚线：后面来一辆车，开到你左后方的盲点里，跟着你的车速 */
-  R.cars=R.cars.filter(c=>{const k=c.road==='F'&&c.lane===ZF1&&Math.abs(c.s-x0)<14;if(k){scene.remove(c.c);freeObj(c.c)}return!k});
-  add('F',ZF1,x0,R.v+7,{pace:1,pT:t,po:-7,v0:23.6})}
+ if(R.ph===3&&!R.pcS&&!R.merged&&p[0]>XJ+10&&R.v>15){      /* 车速到 65 左右、快到虚线：后面来一辆车，开到你左后方的盲点里，跟着你的车速 */
+  const c=F1.filter(c=>c.s-p[0]<-12&&c.s-p[0]>-70).sort((a,b)=>b.s-a.s)[0];if(c){R.pcS=1;Object.assign(c,{pace:1,pT:t,po:-7,v0:c.vd})}}      /* 从后面已有的车里挑一辆（不凭空出现） */
  if(R.ph===3&&R.clP&&!R.clS&&R.sig==='L'&&t-R.sigT>1&&!R.lc){const c=F1.filter(c=>!c.pace&&c.s-p[0]>-45&&c.s-p[0]<-12).sort((a,b)=>b.s-a.s)[0];if(c){R.clS=1;c.cls=t;c.v0=c.vd;c.vd=Math.min(31,c.cv+5)}}      /* 你打了左灯：后面那辆车加速，想在你并进去之前先过去（要在后视镜里看出来，等它过去） */
  if(R.merged&&!R.fbS&&t-R.mgT>3){const c=F1.filter(c=>c.s>p[0]&&c.s-p[0]<85).sort((a,b)=>a.s-b.s)[0];if(c){R.fbS=1;c.fb=t;c.v0=c.vd;c.vd=19.4}}}      /* 并入 3 秒后：前车突然减速到 70（刹车灯亮），要松油门、点刹车保持车距 */
 // ---------- 每一帧 ----------
@@ -228,7 +227,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  const kmh=R.v*3.6;R.rf=R.u<UARC1-8&&kmh>65?(R.rf||0)+dt:0;if(R.rf>1)ev('rampFast');      /* 弯道上太快 */
  if(R.merged){R.spF=kmh>122?(R.spF||0)+dt:0;if(R.spF>2)ev('speedF');
   {const fv=FG<150?Math.min(FV,30.56):30.56,safe=FG>=2*R.v||FG>=150;R.sF=t-R.mgT>3&&safe&&!R.lc&&R.v<.9*fv?(R.sF||0)+dt:0;if(R.sF>4)ev('lowSpd',{add:`（你 ${Math.round(kmh)} km/h，${FG<150?'前车':'限速'}约 ${Math.round(fv*3.6)} km/h，低于 ${Math.round(fv*3.6*.9)} 就算慢）`})}      /* 车距够时，比能开的速度（前车速度或限速 110）低 10% 以上，持续 4 秒 */
-  if(t-R.mgT<6&&!R.ev.some(e=>e.key==='unsafeR')){const bk=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1&&c.s<p[0]).sort((a,b)=>b.s-a.s)[0];if(bk){const g=p[0]-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv>R.v+1&&g<60)ev('cutSlow',{ah:-g-4.6,add:`（你 ${Math.round(kmh)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 并入后 6 秒内：后车比你快、追到你后面不到 2 秒 */
+  if(t-R.mgT<6&&!R.ev.some(e=>e.key==='unsafeR')){const bk=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1&&c.s<p[0]).sort((a,b)=>b.s-a.s)[0];if(bk){const g=p[0]-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv-R.v>2&&g/(bk.cv-R.v)<8)ev('cutSlow',{ah:-g-4.6,add:`（你 ${Math.round(kmh)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 并入后 6 秒内：后车比你快、追到你后面不到 2 秒 */
   }
  if(R.merged||(R.lc&&R.lc.merge&&t-R.lc.t0>1.5)){const g=FG,lv=FV;      /* 前车：g＝车距（米），车距÷你的车速＝几秒 */
   if(R.v>lv+.5&&(R.v*R.v-lv*lv)/(2*Math.max(1,g-4))>4.5)ev('hardBrake',{ah:g+4.6,add:`（当时你 ${Math.round(R.v*3.6)} km/h，前车 ${Math.round(lv*3.6)} km/h，车距约 ${Math.max(0,Math.round(g))} 米）`});      /* 要比 3.5 m/s² 更猛地刹车才不撞：算急刹 */

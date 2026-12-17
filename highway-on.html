@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>进入高速 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1216c"></script>
+<script src="lib/mockfx.js?v=1216d"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -85,26 +85,26 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
 <h2>进入高速 · 3D</h2>
-<p>你已经在去高速往东的匝道弯道里（建议速度 50）。弯道由系统转；你负责<b>车速</b>：右下角<b>刹车</b>、<b>油门</b>：按住时键上的进度条慢慢涨满（油门约 2 秒到底），松开慢慢退回；<b>不踩油门车速会慢慢掉</b>，保持 110 大约要让油门条停在一半，一下一下点就行（右上角可以换成“滑条”踏板）；左边：<b>转向灯</b>（并入前自己打左灯）、<b>中、侧镜</b>（中镜、左镜）、<b>盲点</b>（回头看左盲点）和<b>换线</b>。挡风玻璃上的<b>车距秒数</b>前面有车才显示，不到 2 秒变红。</p>
+<p>你已经在去高速往东的匝道弯道里（建议速度 50）。弯道由系统转；你负责<b>车速</b>：右下角<b>刹车</b>、<b>油门</b>：按住时键上方的小进度条慢慢涨满（油门约 3 秒到底），松开慢慢退回；<b>不踩油门车速会慢慢掉</b>，保持 110 大约要让油门条停在一半，一下一下点就行（右上角可以换成“滑条”踏板）；左边：<b>转向灯</b>（并入前自己打左灯）、<b>中、侧镜</b>（中镜、左镜）、<b>盲点</b>（回头看左盲点）和<b>换线</b>。挡风玻璃上的<b>车距秒数</b>前面有车才显示，不到 2 秒变红。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>容易</b><span>高速车少，随时可以并入；但要先在加速车道把车速加到 110 左右</span></button><button class="md" data-diff="hard"><b>困难</b><span>车流约 85、空档不等距；有车卡在你盲点里、有车看你打灯就加速堵空档，并入后前车会突然减速</span></button></div>
 <details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>车速：<b>油门</b>、<b>刹车</b>踏板</li><li><b>转向灯</b>、<b>中·侧镜</b>、<b>盲点</b>、<b>换线</b>（并入高速）</li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：匝道弯道、并线过程</li><li>快撞上时紧急刹车（会扣分）</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1216c"></script>
-<script src="lib/en.js?v=1216c"></script>
-<script src="lib/actors.js?v=1216c"></script>
-<script src="lib/mirgeo.js?v=1216c"></script>
-<script src="lib/cockpit.js?v=1216c"></script>
-<script src="lib/hq.js?v=1216c"></script>
-<script src="lib/ui.js?v=1216c"></script>
-<script src="lib/pedals.js?v=1216c"></script>
-<script src="lib/hwy-opt.js?v=1216c"></script>
-<script src="lib/ads.js?v=1216c"></script>
-<script src="lib/billboard.js?v=1216c"></script>
-<script src="lib/road2.js?v=1216c"></script>
-<script src="highway-on.js?v=1216c"></script>
-<script src="lib/voice.js?v=1216c"></script>
-<script src="lib/mock.js?v=1216c"></script>
-<script src="lib/sit.js?v=1216c"></script>
+<script src="lib/core.js?v=1216d"></script>
+<script src="lib/en.js?v=1216d"></script>
+<script src="lib/actors.js?v=1216d"></script>
+<script src="lib/mirgeo.js?v=1216d"></script>
+<script src="lib/cockpit.js?v=1216d"></script>
+<script src="lib/hq.js?v=1216d"></script>
+<script src="lib/ui.js?v=1216d"></script>
+<script src="lib/pedals.js?v=1216d"></script>
+<script src="lib/hwy-opt.js?v=1216d"></script>
+<script src="lib/ads.js?v=1216d"></script>
+<script src="lib/billboard.js?v=1216d"></script>
+<script src="lib/road2.js?v=1216d"></script>
+<script src="highway-on.js?v=1216d"></script>
+<script src="lib/voice.js?v=1216d"></script>
+<script src="lib/mock.js?v=1216d"></script>
+<script src="lib/sit.js?v=1216d"></script>
 </body></html>
