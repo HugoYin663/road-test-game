@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>驶出高速 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1216b"></script>
+<script src="lib/mockfx.js?v=1216c"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -85,27 +85,27 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <div class="ov" id="ov"><div class="pn">
 <a class="back" href="index.html#practice">← 全部项目</a>
 <h2>驶出高速 · 3D</h2>
-<p>你在高速往东的<b>右数第二条车道</b>，这条车道车多，大家只开 80 左右。考官会让你从下一个出口（EXIT 342 G One Plus Rd）驶出高速。画面是<b>全屏驾驶视角</b>。左边按键：<b>转向灯</b>、<b>中、侧镜</b>（中镜 → 右镜）、<b>盲点</b>（回头看右盲点）、<b>换线</b>；<b>车速</b>：右边两个竖条踏板（左边刹车、右边油门），手指按住往下越深踩得越深，踏板有阻力、要慢慢踩下去；<b>不踩油门车速会慢慢掉</b>，保持 110 大约要踩一半。挡风玻璃上的<b>车距秒数</b>前面有车才显示，不到 2 秒变红。</p>
+<p>你在高速往东的<b>右数第二条车道</b>，这条车道车多，大家只开 80 左右。考官会让你从下一个出口（EXIT 342 G One Plus Rd）驶出高速。画面是<b>全屏驾驶视角</b>。左边按键：<b>转向灯</b>、<b>中、侧镜</b>（中镜 → 右镜）、<b>盲点</b>（回头看右盲点）、<b>换线</b>；<b>车速</b>：右下角<b>刹车</b>、<b>油门</b>：按住时键上的进度条慢慢涨满（油门约 2 秒到底），松开慢慢退回；<b>不踩油门车速会慢慢掉</b>，保持 110 大约要让油门条停在一半，一下一下点就行（右上角可以换成“滑条”踏板）。挡风玻璃上的<b>车距秒数</b>前面有车才显示，不到 2 秒变红。</p>
 <div class="modes"><button class="md" data-diff="easy"><b>容易</b><span>换一次线进最右车道（出口专用道）→ 加速到 110 → 快到出口再减速 → 匝道弯道</span></button><button class="md" data-diff="hard"><b>困难</b><span>出口车道车多、空档小；有一辆车一直卡在你右后方盲点里，要加速或减速甩开它再换</span></button></div>
 <details><summary>本局说明</summary><div style="text-align:left"><p><b>你来操作</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li><b>转向灯</b>、<b>中·侧镜</b>、<b>盲点</b>、<b>换线</b></li><li>车速：<b>油门</b>、<b>刹车</b>踏板</li></ul><p><b>系统自动</b></p><ul style="margin:4px 0 10px;padding-left:20px"><li>方向盘：保持车道、换线过程</li><li>换完线自动关转向灯</li><li>快撞上时紧急刹车（会扣分）</li></ul></div></details>
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1216b"></script>
-<script src="lib/en.js?v=1216b"></script>
-<script src="lib/actors.js?v=1216b"></script>
-<script src="lib/mirgeo.js?v=1216b"></script>
-<script src="lib/cockpit.js?v=1216b"></script>
-<script src="lib/hq.js?v=1216b"></script>
-<script src="lib/ui.js?v=1216b"></script>
-<script src="lib/pedals.js?v=1216b"></script>
-<script src="lib/hwy-opt.js?v=1216b"></script>
+<script src="lib/core.js?v=1216c"></script>
+<script src="lib/en.js?v=1216c"></script>
+<script src="lib/actors.js?v=1216c"></script>
+<script src="lib/mirgeo.js?v=1216c"></script>
+<script src="lib/cockpit.js?v=1216c"></script>
+<script src="lib/hq.js?v=1216c"></script>
+<script src="lib/ui.js?v=1216c"></script>
+<script src="lib/pedals.js?v=1216c"></script>
+<script src="lib/hwy-opt.js?v=1216c"></script>
 <script>ROADOPT.hwy.noRamp=true</script>
-<script src="lib/ads.js?v=1216b"></script>
-<script src="lib/billboard.js?v=1216b"></script>
-<script src="lib/road2.js?v=1216b"></script>
-<script src="highway-off.js?v=1216b"></script>
-<script src="lib/voice.js?v=1216b"></script>
-<script src="lib/mock.js?v=1216b"></script>
-<script src="lib/sit.js?v=1216b"></script>
+<script src="lib/ads.js?v=1216c"></script>
+<script src="lib/billboard.js?v=1216c"></script>
+<script src="lib/road2.js?v=1216c"></script>
+<script src="highway-off.js?v=1216c"></script>
+<script src="lib/voice.js?v=1216c"></script>
+<script src="lib/mock.js?v=1216c"></script>
+<script src="lib/sit.js?v=1216c"></script>
 </body></html>
