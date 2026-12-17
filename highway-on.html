@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>进入高速 · 3D 路考练习</title>
-<script src="lib/mockfx.js?v=1216e"></script>
+<script src="lib/mockfx.js?v=1216f"></script>
 <style>
 :root{--pn:rgba(255,255,255,.97);--tx:#1c2430;--mu:#5a6676;--cd:#eef1f5;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:rgba(28,34,44,.97);--tx:#eef2f7;--mu:#a5b0c0;--cd:#2a3340}}
@@ -61,14 +61,13 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 #bmc{background:#d98a1f;left:calc(14px + env(safe-area-inset-left,0px));right:auto;bottom:calc(166px + env(safe-area-inset-bottom,0px));position:fixed}
 #bsl,#bsr,#vb{display:none!important}      /* 转向灯由系统打；只有驾驶视角 */
 </style><style>html.sw #ov .pn{visibility:hidden}</style><script>if(!/[?&]mock=/.test(location.search))document.documentElement.classList.add('sw')</script>
-<style id="hwlay">      /* 高速：右边两个竖条踏板（刹车、油门）；左边两列：转向灯、中侧镜／盲点、换线 */
-#bga,#bbr{display:none!important}
-#bsl{display:block!important;position:fixed;left:calc(14px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
-#bsr{display:block!important;position:fixed;left:calc(128px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
-#bmi{position:fixed;left:calc(14px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
-#bsh{position:fixed;left:calc(128px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
-#bmc{left:calc(128px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(166px + env(safe-area-inset-bottom,0px))!important}
-#btns{left:calc(14px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(166px + env(safe-area-inset-bottom,0px))!important}
+<style id="hwlay">      /* 高速：右下角刹车、油门；左边第一列从上到下：中侧镜 → 盲点 → 换线（按顺序往下按，换线最靠近拇指）；转向灯在最上面：转向灯 → 中侧镜 → 盲点 → 换线，一列往下按 */
+#bga,#bbr,#bsr{display:none!important}
+#bsl{display:block!important;position:fixed;left:calc(14px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(242px + env(safe-area-inset-bottom,0px))!important}
+#bmi{position:fixed;left:calc(14px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(166px + env(safe-area-inset-bottom,0px))!important}
+#bsh{position:fixed;left:calc(14px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+#bmc{left:calc(128px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+#btns{left:calc(14px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head><body>
 <div id="hud"><div id="lt" style="display:none"></div><div><b id="sp">60</b> km/h</div><div id="sg" style="display:none;color:#2ee66b;font-size:24px;font-weight:700">⬅</div></div>
@@ -91,20 +90,20 @@ details{margin:8px 0;font-size:14px}summary{cursor:pointer;color:#1f78d8;font-we
 <p class="mu">仅供练习参考，规则请以 MTO Driver’s Handbook 和考官要求为准。</p></div></div>
 <div id="rot"><div style="text-align:center">请把手机横过来玩</div><a href="index.html#practice" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px">退出</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/core.js?v=1216e"></script>
-<script src="lib/en.js?v=1216e"></script>
-<script src="lib/actors.js?v=1216e"></script>
-<script src="lib/mirgeo.js?v=1216e"></script>
-<script src="lib/cockpit.js?v=1216e"></script>
-<script src="lib/hq.js?v=1216e"></script>
-<script src="lib/ui.js?v=1216e"></script>
-<script src="lib/pedals.js?v=1216e"></script>
-<script src="lib/hwy-opt.js?v=1216e"></script>
-<script src="lib/ads.js?v=1216e"></script>
-<script src="lib/billboard.js?v=1216e"></script>
-<script src="lib/road2.js?v=1216e"></script>
-<script src="highway-on.js?v=1216e"></script>
-<script src="lib/voice.js?v=1216e"></script>
-<script src="lib/mock.js?v=1216e"></script>
-<script src="lib/sit.js?v=1216e"></script>
+<script src="lib/core.js?v=1216f"></script>
+<script src="lib/en.js?v=1216f"></script>
+<script src="lib/actors.js?v=1216f"></script>
+<script src="lib/mirgeo.js?v=1216f"></script>
+<script src="lib/cockpit.js?v=1216f"></script>
+<script src="lib/hq.js?v=1216f"></script>
+<script src="lib/ui.js?v=1216f"></script>
+<script src="lib/pedals.js?v=1216f"></script>
+<script src="lib/hwy-opt.js?v=1216f"></script>
+<script src="lib/ads.js?v=1216f"></script>
+<script src="lib/billboard.js?v=1216f"></script>
+<script src="lib/road2.js?v=1216f"></script>
+<script src="highway-on.js?v=1216f"></script>
+<script src="lib/voice.js?v=1216f"></script>
+<script src="lib/mock.js?v=1216f"></script>
+<script src="lib/sit.js?v=1216f"></script>
 </body></html>
