@@ -54,7 +54,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}      // big：考官指令先在屏幕中间大字闪几下，再缩回上方
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 function setSig(s){R.sig=s;R.sigT=R.t;const e=$('sg');e.style.display=s?'block':'none';e.textContent=s==='L'?'⬅':'➡';if(s)tick(true);mk()}
-function mk(){const on={sigL:R.sig==='L',sigR:R.sig==='R',obs:!!R.look,mir:(R.look&&R.look.k==='M')||R.q.includes('mir'),sho:(R.look&&R.look.k==='O')||R.q.includes('sho'),go:!!R.lc||R.q.includes('go')};const lb=(id,c)=>{const b=document.getElementById(id);if(!b)return;const h=c?'取消换线<small>Cancel</small>':R.q.includes('go')?'换线<small>已按 · 稍等</small>':'换线<small>Go</small>';if(b.innerHTML!==h)b.innerHTML=h};lb('bgo',R.lc&&!R.lc.cancel&&!R.lc.cross);
+function mk(){const on={sigL:R.sig==='L',sigR:R.sig==='R',obs:!!R.look,mir:(R.look&&R.look.k==='M')||R.q.includes('mir'),mirC:(R.look&&R.look.k==='C')||R.q.includes('mirC'),sho:(R.look&&R.look.k==='O')||R.q.includes('sho'),go:!!R.lc||R.q.includes('go')};const lb=(id,c)=>{const b=document.getElementById(id);if(!b)return;const h=c?'取消换线<small>Cancel</small>':R.q.includes('go')?'换线<small>已按 · 稍等</small>':'换线<small>Go</small>';if(b.innerHTML!==h)b.innerHTML=h};lb('bgo',R.lc&&!R.lc.cancel&&!R.lc.cross);
  {const b=$('bmi'),sd=(R.lc?R.lc.to:other());if(b&&b.dataset.m==='obs'){const h=sd==='L'?'左侧观察<small>中镜·左镜·左盲点</small>':'右侧观察<small>中镜·右镜·右盲点</small>';if(b.innerHTML!==h)b.innerHTML=h}}document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',!!on[b.dataset.m]))}
 const other=()=>R.lane==='R'?'L':'R';      // 只有两条车道：能换的只有另一条
 // 错误卡片的配图：出错那一刻从正上方拍一张
@@ -69,8 +69,9 @@ function cmd(m){if((m==='mir'||m==='sho')&&R){R.hk=m;R.hkT=R.t}if(!R||R.over||!p
  if(m==='obs'){if(R.look||R.q.length)return;doAct('mir');R.q.push('sho');return}      // 侧面观察：中镜＋外后视镜，接着回头看盲点
  if(m==='go'&&R.lc){cancelLC();return}      // 换线中再按一下：取消
  if(m==='mir'&&R.lc&&R.look){R.look=null;R.q=R.q.filter(x=>x==='go');doAct('mir');return}      // 换线中再按中、侧镜：马上重新看（不排队）
+ if(m==='mirC'){if(R.look||R.q.length){if(R.q.length<3&&!R.q.includes('mirC'))R.q.push(m);mk();return}doAct(m);return}      // 换完线、正常行驶：只看中镜
  if(m==='mir'||m==='sho'||m==='go'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='go'&&R.q.includes('go')))R.q.push(m);mk();return}      /* 换线键只记一次：多按也不会变成“取消换线” */doAct(m)}}      // 手快的玩家：前一个动作（看镜子、看盲点）还没做完就按下一个，记下来，做完一个接着做下一个
-function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mir'?'M':'O',t:0,side:R.lc?((m==='mir'&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?(R.lc.to==='L'?'R':'L'):R.lc.to):other()};      /* 换线中（G2、G 都一样）：车身过半之前看要去的那一侧，过半以后看原来那一侧 */mk()}
+function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mirC'?'C':m==='mir'?'M':'O',t:0,side:R.lc?((m==='mir'&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?(R.lc.to==='L'?'R':'L'):R.lc.to):other()};      /* 换线中（G2、G 都一样）：车身过半之前看要去的那一侧，过半以后看原来那一侧 */mk()}
 function nextAct(){while(R.q.length&&!R.look){const m=R.q.shift();doAct(m)}mk()}      /* 排着的动作一个接一个做完（“换线”不是转头动作，做完要接着做下一个，否则后面的键会一直亮着、按什么都没反应） */
 function cmdUp(m){if(R&&(m==='mir'||m==='sho')&&R.hk===m)R.hk=null}
 // 空档够不够：旁边／盲区里有车不行；后车比你快、换过去会逼它刹车不行；前车比你慢、离得太近不行（前车比你快、正在开远就没关系）
@@ -90,7 +91,8 @@ function startChange(){const to=other(),t=R.t,X1=LX[to];
 function cancelLC(){const L=R.lc;if(!L||L.cancel||L.cross)return;R.lc={from:L.from,to:L.from,x0:R.x,x1:LX[L.from],t0:R.t,T:1.6,cancel:true};flash('取消换线，回到原车道');mk()}
 // ---------- 每一帧 ----------
 function occ(lane){return Math.abs(R.x-LX[lane])<2.7}      // 你的车身占着这条车道
-function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
+let R0KEY=null;function mirKey(){const k=R.lastDone>0&&!R.lc&&!R.sig?'mirC':'mir';if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}      /* 换完线、正常行驶时镜子键是“中镜”；一打转向灯（准备下一次换线）又变回“中、侧镜” */
+function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();
  // 考官指令（右车道到头：没有指令，一开始就算在“该换线”这一段）
  if(ENDV&&R.ph===0){R.ph=1;R.p1=t}
  if(R.ph===0&&t>=3&&R.z>BB1.position.z+2){      /* 先开过第一块广告牌，考官再发指令 */R.ph=1;R.p1=t;banner('考官：当安全时，换到左车道','#ffe27a',1)}
@@ -111,7 +113,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  if(!R.lc&&R.sig&&R.lastDone>0&&t-R.lastDone>5&&R.sigT<R.lastDone)ev('sigOn');
  // 看后视镜／回头看盲区
  if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;if(R.hk&&R.t-(R.hkT||0)>4)R.hk=null;      /* 按住最多算 4 秒：手机上偶尔收不到松手，不能让头一直定住、后面的动作全卡住 */L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
-  if(L.k==='M'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){{const hm=R.hk==='mir'&&L.t>=1.1,ty=sd<0?MLYAW:MRYAW,tp=sd<0?MLPIT:MRPIT;R.yaw+=((hm?(ty+MYAW)/2:ty)-R.yaw)*k9;R.pit+=((hm?(tp+MPIT)/2:tp)-R.pit)*k9}      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */      /* 视线落在外后视镜上，镜子完整地出现在画面偏左（或偏右）一点，不被按钮挡住 */if(L.t>1)R.mT[L.side]=t}
+  if(L.k==='C'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>.95){R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}      /* 只看中镜 */
+  else if(L.k==='M'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){{const hm=R.hk==='mir'&&L.t>=1.1,ty=sd<0?MLYAW:MRYAW,tp=sd<0?MLPIT:MRPIT;R.yaw+=((hm?(ty+MYAW)/2:ty)-R.yaw)*k9;R.pit+=((hm?(tp+MPIT)/2:tp)-R.pit)*k9}      /* 左侧观察：中镜、左镜、左盲点都转得少一点，总的转动量和右侧观察一样 */      /* 视线落在外后视镜上，镜子完整地出现在画面偏左（或偏右）一点，不被按钮挡住 */if(L.t>1)R.mT[L.side]=t}
    else if(R.q[0]==='sho'){R.look=null;mk();nextAct()}      /* 侧面观察：看完外后视镜直接转头看盲点，中间不回到前方 */
    else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>1.7){R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}
   else{if(L.t<.95){R.yaw+=((sd<0?-2.2:2.25)-R.yaw)*Math.min(1,dt*10);R.pit+=(-.03-R.pit)*k9;if(L.t>.6)R.oT[L.side]=t}
