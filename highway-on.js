@@ -139,7 +139,7 @@ function spawnF1(){let u=R.u,v=R.v,t=0,tA=null;const xs=[];for(let i=0;i<900;i++
  const xA=P(UARC1)[0],at=(xr,vc)=>add('F',ZF1,xA+xr-vc*tA,vc);      /* xr：你刚到加速车道起点时，这辆车在你前面（＋）／后面（－）多少米 */
  if(R.mode==='A'){at(-5-Math.random()*20,31.5);at(-650,30.6);at(650,30.6)}      /* 情况 1：右道车很少（约 110）：先有一辆从旁边过去，后面空空 */
  else{const hd=()=>{const r=Math.random();return R.hard?(r<.2?1.1+Math.random()*.4:r<.75?2+Math.random()*1.4:3.6+Math.random()*1.6):(r<.6?2.2+Math.random()*1.2:3.6+Math.random()*1.4)};const hdm=()=>hd()*23.6+4.6;      /* 情况 2：右道车多、约 85：车距大多 2～3.5 秒，不时有 4～5 秒的大空档（几个都能选）；困难时还夹着 1.1～1.5 秒的紧车距 */
-  let x=(Math.random()-.5)*60;while(x<560){at(x,23.6);x+=hdm()}x=-hdm()+(Math.random()-.5)*10;while(x>-460){at(x,23.6);x-=hdm()}}}
+    let x=(Math.random()-.5)*60;while(x<560){at(x,23.6);x+=hdm()}x=-hdm()+(Math.random()-.5)*10;while(x>-460){at(x,23.6);x-=hdm()}}}
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 function setSig(s){R.sig=s;R.sigT=R.t;const e=$('sg');e.style.display=s?'block':'none';e.textContent=s==='L'?'⬅':'➡';if(s)tick(true);mk()}
@@ -178,7 +178,7 @@ function gapWhy(L,S){let w=null;L.forEach(c=>{if(w)return;const dz=c.s-S,dv=c.cv
   if(dz<5.6&&dz>-12)w='unsafeB';
   else if(dz<0){const g=-dz-4.6;if(g<Math.max(6,.6*c.cv)+Math.max(0,dv)**2/4)w='unsafeR'}
   else{const g=dz-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='unsafeF'}});return w}
-function targetCars(to){const p=me();if(onArt())return{L:R.cars.filter(c=>c.road==='Q'),S:p[1]};return{L:R.cars.filter(c=>c.road==='F'&&(c.lane===ZF1||c.ci)),S:p[0]}}      /* 正从中间车道换进右车道的车也算目标车道上的车 */
+function targetCars(to){const p=me();if(onArt())return{L:R.cars.filter(c=>c.road==='Q'),S:p[1]};return{L:R.cars.filter(c=>c.road==='F'&&(c.lane===ZF1||(c.ci&&c.ci.t0))),S:p[0]}}      /* 正从中间车道换进右车道的车也算目标车道上的车 */
 function startChange(){if(onArt()&&(me()[1]<H.L0+30||R.d<1.8))return;if(!onArt()&&!onAcc())return;if(onAcc()&&me()[0]<XJ-5){flash('还没到加速车道');return}      // 城市道路上：匝道车道出现以后，从右车道换进去；匝道弯道上不能换；加速车道上并入高速
  if(onAcc()&&R.d>1)return;      // 已经并进高速了
  const to=other(),t=R.t;
@@ -194,13 +194,14 @@ function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
  if(R.pcP&&R.ph===3&&!R.pcS&&!R.merged&&p[0]>XJ+10&&R.v>15){      /* 车速到 65 左右、快到虚线：后面来一辆车，开到你左后方的盲点里，跟着你的车速 */
   const c=F1.filter(c=>c.s-p[0]<-12&&c.s-p[0]>-70).sort((a,b)=>b.s-a.s)[0];if(c){R.pcS=1;Object.assign(c,{pace:1,pT:t,po:-7,v0:c.vd})}}      /* 从后面已有的车里挑一辆（不凭空出现） */
  if(R.ph===3&&R.clP&&!R.clS&&!R.merged&&R.sig==='L'&&t-R.sigT>.6){const c=F1.filter(c=>!c.pace&&!c.ci&&c.s-p[0]>-120&&c.s-p[0]<2).sort((a,b)=>b.s-a.s)[0];if(c){R.clS=1;c.cls=t;c.v0=c.vd;c.vd=Math.min(35,Math.max(c.cv,R.v)+8);c.tg=1}}      /* 你打左灯后：旁边空档后面那辆车明显加速（比你快约 30 km/h），紧贴着前车把空档堵上；在后视镜里看到它冲上来，就等它过去再并 */      
- if(R.ph===3&&R.ciP&&!R.ciS&&!R.merged&&!R.lc&&R.sig==='L'&&t-R.sigT>.8&&R.v>16){      /* 中间车道的车也要换进你正想并入的空档：它先开到你右前方旁边一点，打右灯，再往右挪；要让它先进，再找下一个空档 */
-  const cs=R.cars.filter(c=>c.road==='F'&&c.lane===ZF2),c=cs.filter(c=>c.s-p[0]>-12&&c.s-p[0]<70).sort((a,b)=>a.s-b.s)[0]||cs.filter(c=>c.s-p[0]>-45&&c.s-p[0]<=-12).sort((a,b)=>b.s-a.s)[0];      /* 优先挑你前面一点的车（减速等你），没有再挑后面的 */
+ if(R.ph===3&&R.ciP&&!R.ciE){R.ciE=1;if(!R.cars.some(c=>c.road==='F'&&c.lane===ZF2&&c.s-p[0]>-90&&c.s-p[0]<-10)){const xs=p[0]-50;R.cars=R.cars.filter(c=>{const k=c.road==='F'&&c.lane===ZF2&&Math.abs(c.s-xs)<30;if(k){scene.remove(c.c);freeObj(c.c)}return!k});add('F',ZF2,xs,R.v+10)}}      /* 刚进加速车道：中间车道你左后方 10～90 米没车的话，在 50 米外安排一辆（比你快约 35 km/h 追上来） */
+ if(R.ph===3&&R.ciP&&!R.ciS&&!R.merged&&R.sig==='L'&&t-R.sigT>.6&&R.v>16){      /* 中间车道（从加速车道数是第 3 道）的车比你稍快、早早打着右转灯，从你左后方开上来，超过你一段后才慢慢换进右车道——正好占了你想并入的位置；你要稍微慢一点让出距离，再观察、再并 */
+  const c=R.cars.filter(c=>c.road==='F'&&c.lane===ZF2&&c.s-p[0]>-110&&c.s-p[0]<30).sort((a,b)=>Math.abs(a.s-p[0]+15)-Math.abs(b.s-p[0]+15))[0];      /* 挑离你左后方 15 米最近的那辆（最远 110 米） */
   if(c){R.ciS=1;Object.assign(c,{ci:{t0:0,tA:t},v0:c.vd})}}
- R.cars.forEach(c=>{if(!c.ci)return;const L=c.ci;
-  if(!L.t0){const e=p[0]+14-c.s;c.vd=Math.max(14,Math.min(35,R.v+Math.max(-5,Math.min(5,.35*e))));      /* 先调车速，开到你左前方约 14 米（往前看得到它） */
-   if(Math.abs(e)<5&&!F1.some(o=>Math.abs(o.s-c.s)<13)&&!R.merged)L.t0=t;else if(t-L.tA>14||R.merged){c.ci=null;c.vd=c.v0;return}}
-  if(!L.t0)return;const k=Math.min(1,Math.max(0,(t-L.t0-1.6)/3.4)),e=k*k*(3-2*k);c.lane=ZF2+(ZF1-ZF2)*e;c.vd=Math.max(c.v0,R.v+1);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&(t*1.6%1)<.55);      /* 打灯 1.6 秒，再用 3.4 秒换过去 */
+ R.cars.forEach(c=>{if(!c.ci)return;const L=c.ci,bl=(t*1.6%1)<.55;
+  if(!L.t0){c.vd=Math.min(38,R.v+(c.s-p[0]<-20?10:4));      /* 离你远时先追上来，到你左后方约 20 米后只比你快约 15 km/h */if(c.sg)c.sg.forEach(m=>m.visible=bl);      /* 一直打着右灯 */
+   if(c.s-p[0]>12&&!F1.some(o=>Math.abs(o.s-c.s)<9.5))L.t0=t;else if(t-L.tA>25){c.ci=null;c.vd=c.v0;if(c.sg)c.sg.forEach(m=>m.visible=false)}return}      /* 车头超过你 12 米以上、右车道那里有空，才开始往右挪 */
+  const k=Math.min(1,(t-L.t0)/4),e=k*k*(3-2*k);c.lane=ZF2+(ZF1-ZF2)*e;c.vd=Math.max(c.v0,R.v+1.5);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);      /* 用 4 秒平稳地换过去 */
   if(k>=1){c.lane=ZF1;c.ci=null;c.vd=c.v0}});
  if(R.fbP&&R.merged&&!R.fbS&&t-R.mgT>3){const c=F1.filter(c=>c.s>p[0]&&c.s-p[0]<85).sort((a,b)=>a.s-b.s)[0];if(c){R.fbS=1;c.fb=t;c.v0=c.vd;c.vd=19.4}}}      /* 并入 3 秒后：前车突然减速到 70（刹车灯亮），要松油门、点刹车保持车距 */
 // ---------- 每一帧 ----------
@@ -215,7 +216,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(R.ph===9&&t>R.miss+3){finish();return}
  if(R.ph===2&&R.u>=UARC1){R.ph=3;banner('加速车道：打左转灯，提速找空档，看后视镜 → 看盲点 → 换线','#ffe27a')}      /* 转向灯自己打 */
  if(R.ph===3&&R.merged){R.ph=4;R.p4=t;banner('已并入高速','');{const p=me();placeBB(BB2,p[0]+175,ZA-9,Math.PI/2,HY-.6);BB2.fadeT=R.t;BB2.children.forEach(m=>{m.material.transparent=true;m.material.opacity=0})}}      /* 并进去以后：前面 160 米、右边路外慢慢出现一块广告牌 */      /* 并进去以后：前面右边出现一块广告牌 */
- if(R.ph===4&&GSTD())R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,R.p4));      /* G 牌：并入高速后一路记着最长多久没看中镜，快结束时再判（每 5 秒左右一次，多给 2.5 秒反应） */      /* G 牌：并入高速后，每 5 秒左右要看一次中镜（多给 2.5 秒反应） */
+ if(R.ph===4&&GSTD()&&!R.lc)R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,R.p4,R.mgT||0,R.lastDone||0));      /* 只算换线完成后正常行驶的时间（换线期间不算） */      /* G 牌：并入高速后一路记着最长多久没看中镜，快结束时再判（每 5 秒左右一次，多给 2.5 秒反应） */      /* G 牌：并入高速后，每 5 秒左右要看一次中镜（多给 2.5 秒反应） */
  if(R.ph===4&&t>R.p4+(GSTD()?22:R.hard?12:8)){finish();return}      /* G2：并入后再开 8 秒（困难 12 秒：前车可能突然减速），看车速和车距 */      /* G 牌：并入后在高速上多开 22 秒（要定时看中镜）；G2 并入 4 秒后结束 */      /* 并入 4 秒后结束：广告牌还在前面 */
  {const q=me();if(R.ph===3&&!R.merged&&q[0]>XEND&&q[1]-.95<ZA-1.8+3.6*Math.min(1,(q[0]-XEND)/(XTAP-XEND)))ev('onShoulder')}      /* 收窄段可以并线，但车身右边不能压过右边线进到路肩 */
  if(R.ph===3&&!R.lc&&me()[0]>XTAP-24){if(R.v<.2&&!R.stopT)R.stopT=t;if(R.stopT&&t>R.stopT+1.5){ev('noMerge');finish();return}}
