@@ -193,7 +193,7 @@ function cancelLC(){const L=R.lc;if(!L||L.cancel||L.cross||L.auto)return;R.lc={t
 window.SITDEF={key:'rt_sit_highway-on',item:'hard|',list:['盲点里的车','前半段车速还慢：后车加速不让','高速上换线：再左边车道的车也并进同一空档','并入后前车突然减速'],when:()=>DIFF==='hard'&&!window.MOCK};      // 困难的几种情况：上方标题菜单里可以单独选（和绿灯左转一样）
 // 困难 · 第 3 种（单独的一局）：开局就在高速最右车道（100 km/h），考官让你换到左边车道；你观察时，再左边一条车道有车很快地打着右灯并进你想去的空档——要放弃这次换线，让它进来，再观察、再换
 function lcmSetup(){R.cars.filter(c=>c.road==='F').forEach(c=>{scene.remove(c.c);freeObj(c.c)});R.cars=R.cars.filter(c=>c.road!=='F');
- Object.assign(R,{u:uAtX(XTAP+120),d:3.75,v:27.8,ph:4,p4:0,merged:true,mgT:-99,on:'F'});const x0=me()[0];
+ Object.assign(R,{u:uAtX(XTAP+30),d:3.75,v:27.8,ph:4,p4:0,merged:true,mgT:-99,on:'F'});const x0=me()[0];
  [62,120,185,250,-55,-120,-190].forEach(d=>add('F',ZF1,x0+d+Math.random()*8,27.8));      /* 最右车道：100 */
  [170,250,-75,-140,-210].forEach(d=>add('F',ZF2,x0+d+Math.random()*8,29.5));      /* 左边车道：约 106，你旁边和前面留一大段空档（那辆快车换进来后前面没车，不用刹车） */
  [40,120,200,-90,-170,-260].forEach(d=>add('F',ZF3,x0+d+Math.random()*10,31));add('F',ZF3,x0-24,27.8,{cin:1});      /* 再左边一条：约 112；有一辆一直跟在你左后方约 24 米（左镜里看得到） */
@@ -245,8 +245,9 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(R.ph===2&&R.u>=UARC1){R.ph=3}      /* 进加速车道（不再弹提示字） */
  if(R.ph===3&&R.merged){R.ph=4;R.p4=t;{const p=me();placeBB(BB2,p[0]+175,ZA-9,Math.PI/2,HY-.6);BB2.fadeT=R.t;BB2.children.forEach(m=>{m.material.transparent=true;m.material.opacity=0})}}      /* 并进去以后：前面 160 米、右边路外慢慢出现一块广告牌 */      /* 并进去以后：前面右边出现一块广告牌 */
  if(R.ph===4&&GSTD()&&!R.lc)R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,R.p4,R.mgT||0,R.lastDone||0));      /* 只算换线完成后正常行驶的时间（换线期间不算） */      /* G 牌：并入高速后一路记着最长多久没看中镜，快结束时再判（每 5 秒左右一次，多给 2.5 秒反应） */      /* G 牌：并入高速后，每 5 秒左右要看一次中镜（多给 2.5 秒反应） */
- if(R.lcm){if(R.lastDone>0&&R.d>5&&t>R.lastDone+6){finish();return}if(t>55&&!R.lc){if(R.d<5)ev('noLC');finish();return}}
+ if(R.lcm){if(R.lastDone>0&&R.d>5&&t>R.lastDone+6){finish();return}if((t>45||me()[0]>1420)&&!R.lc){if(R.d<5)ev('noLC');finish();return}}
  else if(R.ph===4&&t>R.p4+(GSTD()?22:R.hard?12:8)){finish();return}      /* G2：并入后再开 8 秒（困难 12 秒：前车可能突然减速），看车速和车距 */      /* G 牌：并入后在高速上多开 22 秒（要定时看中镜）；G2 并入 4 秒后结束 */      /* 并入 4 秒后结束：广告牌还在前面 */
+ if(R.ph>=3&&me()[0]>1450&&!R.over){if(R.lcm&&R.d<5)ev('noLC');finish();return}      /* 高速这段路只建到约 1600 米：任何情况下开到 1450 米前都要结束，不会开出路的尽头 */
  {const q=me();if(R.ph===3&&!R.merged&&q[0]>XEND&&q[1]-.95<ZA-1.8+3.6*Math.min(1,(q[0]-XEND)/(XTAP-XEND)))ev('onShoulder')}      /* 收窄段可以并线，但车身右边不能压过右边线进到路肩 */
  if(R.ph===3&&!R.lc&&me()[0]>XTAP-24){if(R.v<.2&&!R.stopT)R.stopT=t;if(R.stopT&&t>R.stopT+1.5){ev('noMerge');finish();return}}
  // 你的车速：城市道路 60（前面有车跟车）；匝道减到 50；加速车道提速到 100；没并进去就在加速车道尽头停下
