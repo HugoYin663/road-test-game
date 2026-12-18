@@ -145,7 +145,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
   x=c0-55-Math.random()*10;k=0;n=2+(Math.random()*2|0);while(x>X0-900){add('P',0,uX(x),VR1);if(++k===n){x-=gp();k=0;n=2+(Math.random()*2|0)}else x-=sp()}}
  for(let k=0;k<30;k++)add('F',ZF3,XW+k*115+Math.random()*30,30.5+Math.random()*2);      // 左车道快一些
  for(let k=0;k<36;k++)add('W',[ZW1,ZW2,ZW3][k%3],XW+k*95+Math.random()*40,-(29+Math.random()*3));
- if(window.PED){PED.mount();PED.reset();PED.show(true)}
+ if(window.PED){PED.mount();PED.reset();PED.g=PED.tg=.36;PED.show(true)}      /* 开局油门停在保持 80 的位置 */
  mine.visible=false;setSig(null);banner('高速往东','');mk();$('sp').textContent='80'}
 const accN=v=>Math.max(.6,2.37-.045*v);      // 和进入高速一样：50→100 约 10 秒
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
@@ -192,7 +192,7 @@ function startChange(){if(!canRight())return;const x=me()[0],t=R.t,toExit=R.d<5;
  if(!(R.mT.R!=null&&t-R.mT.R<10))ev('noMirror');
  if(!(R.oT.R!=null&&t-R.oT.R<10))ev('noShoulder');else if(t-R.oT.R>2.5)ev('oldShoulder');
  const tz=ZA+R.d-3.75,why=gapWhy(R.cars.filter(c=>c.road==='P'?tz<ZA+.5&&!c.gone:c.road==='F'&&Math.abs(c.lane-tz)<.5).map(c=>({s:carPos(c)[0],cv:c.cv})),x);if(why)ev(why);
- R.lc={to:'R',d0:R.d,d1:R.d-3.75,t0:t,T:5};mk()}
+ R.lc={to:'R',d0:R.d,d1:R.d-3.75,t0:t,T:4};mk()}      /* 横向换过去约 4 秒 */
 // ---------- 紧急车辆（POL） ----------
 let PCAR=null;
 function polRun(){
@@ -271,7 +271,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(R.lc){const L=R.lc,k=Math.min(1,(t-L.t0)/L.T),s=k*k*k*(10-15*k+6*k*k),dd=(L.d1-L.d0)*30*k*k*(1-k)*(1-k)/L.T;R.d=L.d0+(L.d1-L.d0)*s;R.hd=-Math.atan2(dd,Math.max(1,R.v));
   if(k>=1){R.lc=null;R.hd=0;R.d=L.d1;R.lastDone=t;setSig(null);mk()}}
  // 看后视镜／看盲点（右边）
- if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;if(R.hk&&R.t-(R.hkT||0)>4)R.hk=null;L.t+=dt*LOOKK*(L.k==='M'&&L.t<1.35?MSLOW:1);if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
+ if(R.look){const L=R.look,k9=Math.min(1,dt*12),sd=L.side==='L'?-1:1;if(R.hk&&R.t-(R.hkT||0)>4)R.hk=null;L.t+=dt*LOOKK*(POL?1:1.7)*(L.k==='M'&&L.t<1.35?MSLOW:1);      /* 高速上观察是快速一瞥 */if(L.k==='M'&&R.hk==='mir'&&L.t>1.2)L.t=1.2;if(L.k==='O'&&R.hk==='sho'&&L.t>.9)L.t=.9;      /* 按住“中、侧镜”：头停在中镜和侧镜之间，两面镜子都看得到；按住“盲点”：一直回头看着 */
   if((L.k==='M'||L.k==='C')&&L.t>.3)R.mCt=t;      // 看到中镜的时间（G 牌高速：每 5 秒左右看一次）
   if(L.k==='C'){if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else{R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(L.t>.95){R.look=null;R.yaw=0;R.pit=0;mk();nextAct()}}}
   else if(L.k==='M'){if(R.lc&&!R.pend&&L.t<.55)L.side=lcSide();if(L.t<.55){R.yaw+=(MYAW-R.yaw)*k9;R.pit+=(MPIT-R.pit)*k9}else if(L.t<1.35){const hm=R.hk==='mir'&&L.t>=1.1,ty=L.side==='L'?MLYAW:MRYAW,tp=L.side==='L'?MLPIT:MRPIT;R.yaw+=((hm?(ty+MYAW)/2:ty)-R.yaw)*k9;R.pit+=((hm?(tp+MPIT)/2:tp)-R.pit)*k9;if(L.t>1&&L.side!=='L')R.mT.R=t}
