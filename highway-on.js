@@ -90,7 +90,7 @@ const TXT={
  noSig:["换线（并线）前没有打转向灯","换线和并入高速都要先打转向灯（Signal），让旁边车道和后面的车知道你要过去，再看后视镜、回头看盲点，最后才动。"],
  wrongSig:["转向灯打错了方向","你要往哪边换线、并线，就打哪边的转向灯。"],
  sigShort:["转向灯打得太晚","转向灯要提前打，至少闪 3 秒左右再开始换线或并线，给别人反应的时间。"],
- gMir5:["高速上没有经常看中镜","G 牌路考：在高速上行驶时，大约每 5 秒要看一次中镜（按“中镜”），随时掌握后面车流的情况。隔了很久都没看，考官会扣分。"],
+ gMir5:["高速上没有经常看中镜","G 牌路考：在高速上正常行驶时，大约每 5～10 秒要看一次中镜（按“中镜”），随时掌握后面车流的情况。超过 12 秒一次都没看，考官会扣分（换线过程中的时间不算）。"],
  noMirror:["换线（并线）前没有看后视镜","打灯后要看中间后视镜和要过去那一侧的外后视镜，看清后面和旁边车道的车流。"],
  noShoulder:["没有回头看盲点","后视镜看不到车身侧后方的盲区。换线、并入高速前一定要回头看一眼要过去那一侧的盲点。"],
  oldShoulder:["看完盲点隔太久才动","看盲点要在动之前的最后一刻做，看完马上换线（并线）。隔了几秒，盲区里可能已经有车开进来了。"],
@@ -302,7 +302,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(!R.crash){const mm=[p[0],p[1],p[2],2.3,.95];const H=R.cars.find(c=>{if(c.gone)return false;const q=carPos(c);if(Math.abs(q[0]-p[0])>8||Math.abs(q[1]-p[1])>8)return false;if(Math.abs(carY(c)-myY())>2)return false;return obbHit(mm,[q[0],q[1],q[2],2.3,.95])});
   if(H){H.crash=true;H.spin=.3;R.crash={t,c:H};{const vm=(R.v+H.cv)/2;R.v=vm;H.cv=vm}{const q=carPos(H),dx=(H.road==='P'?H.s-R.u:H.road==='F'?q[0]-p[0]:-1);if(dx>0&&dx<5.4)(H.s+=5.4-dx)}R.lc=null;R.hd=0;      /* 追尾时把前车挪到刚好贴着你的车头（不嵌进去）；撞上：两车速度合在一起、一起减速停下，不会穿过去；换线也停在原地 */crashSnd();ev('crash')}}
  if(R.crash&&t-R.crash.t>3){finish();return}}
-function finish(){if(R.over)return;if(GSTD()&&!R.g5&&(R.g5m||0)>7.5){R.g5=1;ev('gMir5')}R.over=true;setSig(null);const o=$('ov');let h;
+function finish(){if(R.over)return;if(GSTD()&&!R.g5&&(R.g5m||0)>12){R.g5=1;ev('gMir5')}R.over=true;setSig(null);const o=$('ov');let h;
  if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提前换到右车道进入匝道，在加速车道里提速、找空档，打灯、看后视镜、看盲点后顺利并入高速，做得很好。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p><div class="cards">'+R.ev.map(e=>`<div class="card">${e.img?`<img src="${e.img}">`:''}<b>${e.title}${SER.includes(e.key)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>';
  if(R.hard&&window.SITUI&&SITUI.cur!=null){if(typeof SITUI.cur==='number')SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
