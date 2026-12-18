@@ -91,7 +91,7 @@ function startChange(){const to=other(),t=R.t,X1=LX[to];
 function cancelLC(){const L=R.lc;if(!L||L.cancel||L.cross)return;R.lc={from:L.from,to:L.from,x0:R.x,x1:LX[L.from],t0:R.t,T:1.6,cancel:true};flash('取消换线，回到原车道');mk()}
 // ---------- 每一帧 ----------
 function occ(lane){return Math.abs(R.x-LX[lane])<2.7}      // 你的车身占着这条车道
-let R0KEY=null;function mirKey(){const k=R.lastDone>0&&!R.lc&&!R.sig?'mirC':'mir';if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}      /* 换完线、正常行驶时镜子键是“中镜”；一打转向灯（准备下一次换线）又变回“中、侧镜” */
+let R0KEY=null;function mirKey(){const lp=R.lc&&!R.lc.cancel?(R.t-R.lc.t0)/R.lc.T:0,k=lp>=.5||(!R.lc&&R.lastDone>0&&!(R.sig&&R.sigT>R.lastDone))?'mirC':'mir';      /* 换线过了一半就算换完；换完后再打转向灯（准备下一次）才变回中、侧镜 */if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}      /* 换完线、正常行驶时镜子键是“中镜”；一打转向灯（准备下一次换线）又变回“中、侧镜” */
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();
  // 考官指令（右车道到头：没有指令，一开始就算在“该换线”这一段）
  if(ENDV&&R.ph===0){R.ph=1;R.p1=t}

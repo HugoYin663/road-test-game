@@ -228,7 +228,8 @@ function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
  if(R.fbP&&R.merged&&!R.fbS&&t-R.mgT>3){const c=F1.filter(c=>c.s>p[0]&&c.s-p[0]<85).sort((a,b)=>a.s-b.s)[0];if(c){R.fbS=1;c.fb=t;c.v0=c.vd;c.vd=19.4}}}      /* 并入 3 秒后：前车突然减速到 70（刹车灯亮），要松油门、点刹车保持车距 */
 // ---------- 每一帧 ----------
 function occ(c){const p=me();if(c.road==='A')return onArt()||R.u<UDIV+30?Math.abs(p[0]-c.lane)<2.7&&c.lane>0:false;if(c.road==='F')return onAcc()&&Math.abs(p[1]-c.lane)<2.7;return false}
-let R0KEY=null;function mirKey(){const k=R.ph>=4&&!R.lc&&(!R.lcm||R.d>5.6)&&!(R.lcm&&R.sig)?'mirC':'mir';      /* 高速上换线（并入）一完成，镜子键就变成“中镜” */if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
+let R0KEY=null;function mirKey(){const lp=R.lc&&!R.lc.cancel?(R.t-R.lc.t0)/R.lc.T:0,nl=lp>=.5&&(R.lc.merge||(R.lcm&&R.lc.d1>5));      /* 换线过了一半（车身基本进了新车道）就算换完 */
+ const k=(R.ph>=4&&!R.lc&&(!R.lcm||R.d>5.6)&&!(R.lcm&&R.sig&&R.sigT>(R.lastDone||0)))||nl?'mirC':'mir';      /* 高速上换线（并入）一完成，镜子键就变成“中镜” */if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();
  // 指令和阶段
  if(R.ph===2&&!R.b0&&t>=.6){R.b0=1;banner('考官：上高速往东','#ffe27a',1)}
@@ -237,7 +238,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  if(R.ph<=1&&R.u>=UDIV){if(R.d>1.8&&!(R.lc&&R.lc.d1<1)){ev('missRamp');R.ph=9;R.miss=t;const q=me();R.mx=q[0];R.mz=q[1];R.lc=null;R.hd=0}else{R.ph=2;banner('匝道','');spawnF1()}}
  if(R.ph===9&&t>R.miss+3){finish();return}
  if(R.ph===2&&R.u>=UARC1){R.ph=3;banner('加速车道：打左转灯，提速找空档，看后视镜 → 看盲点 → 换线','#ffe27a')}      /* 转向灯自己打 */
- if(R.ph===3&&R.merged){R.ph=4;R.p4=t;banner('已并入高速','');{const p=me();placeBB(BB2,p[0]+175,ZA-9,Math.PI/2,HY-.6);BB2.fadeT=R.t;BB2.children.forEach(m=>{m.material.transparent=true;m.material.opacity=0})}}      /* 并进去以后：前面 160 米、右边路外慢慢出现一块广告牌 */      /* 并进去以后：前面右边出现一块广告牌 */
+ if(R.ph===3&&R.merged){R.ph=4;R.p4=t;{const p=me();placeBB(BB2,p[0]+175,ZA-9,Math.PI/2,HY-.6);BB2.fadeT=R.t;BB2.children.forEach(m=>{m.material.transparent=true;m.material.opacity=0})}}      /* 并进去以后：前面 160 米、右边路外慢慢出现一块广告牌 */      /* 并进去以后：前面右边出现一块广告牌 */
  if(R.ph===4&&GSTD()&&!R.lc)R.g5m=Math.max(R.g5m||0,t-Math.max(R.mCt||0,R.p4,R.mgT||0,R.lastDone||0));      /* 只算换线完成后正常行驶的时间（换线期间不算） */      /* G 牌：并入高速后一路记着最长多久没看中镜，快结束时再判（每 5 秒左右一次，多给 2.5 秒反应） */      /* G 牌：并入高速后，每 5 秒左右要看一次中镜（多给 2.5 秒反应） */
  if(R.lcm){if(R.lastDone>0&&R.d>5&&t>R.lastDone+6){finish();return}if(t>55&&!R.lc){if(R.d<5)ev('noLC');finish();return}}
  else if(R.ph===4&&t>R.p4+(GSTD()?22:R.hard?12:8)){finish();return}      /* G2：并入后再开 8 秒（困难 12 秒：前车可能突然减速），看车速和车距 */      /* G 牌：并入后在高速上多开 22 秒（要定时看中镜）；G2 并入 4 秒后结束 */      /* 并入 4 秒后结束：广告牌还在前面 */
