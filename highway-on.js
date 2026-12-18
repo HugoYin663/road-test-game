@@ -195,17 +195,22 @@ window.SITDEF={key:'rt_sit_highway-on',item:'hard|',list:['盲点里的车','打
 function lcmSetup(){R.cars.filter(c=>c.road==='F').forEach(c=>{scene.remove(c.c);freeObj(c.c)});R.cars=R.cars.filter(c=>c.road!=='F');
  Object.assign(R,{u:uAtX(XTAP+120),d:3.75,v:27.8,ph:4,p4:0,merged:true,mgT:-99,on:'F'});const x0=me()[0];
  [62,120,185,250,-55,-120,-190].forEach(d=>add('F',ZF1,x0+d+Math.random()*8,27.8));      /* 最右车道：100 */
- [60,120,175,-75,-140,-210].forEach(d=>add('F',ZF2,x0+d+Math.random()*8,28.6));      /* 左边车道：约 103，你旁边留一个大空档 */
- [30,110,190,-170,-260].forEach(d=>add('F',ZF3,x0+d+Math.random()*10,31));add('F',ZF3,x0-45,33,{cin:1});      /* 再左边一条：约 112；有一辆在你左后方 45 米、更快（约 120） */
+ [170,250,-75,-140,-210].forEach(d=>add('F',ZF2,x0+d+Math.random()*8,29.5));      /* 左边车道：约 106，你旁边和前面留一大段空档（那辆快车换进来后前面没车，不用刹车） */
+ [40,120,200,-90,-170,-260].forEach(d=>add('F',ZF3,x0+d+Math.random()*10,31));add('F',ZF3,x0-24,27.8,{cin:1});      /* 再左边一条：约 112；有一辆一直跟在你左后方约 24 米（左镜里看得到） */
  banner('高速最右车道 · 保持车速','');PED.g=.6;$('sp').textContent='100'}
 function lcmStep(p,t){if(!R.lcm)return;
  if(!R.lcmCmd&&t>2){R.lcmCmd=1;banner('考官：请换到左边车道','#ffe27a',true)}
- if(!R.ciS&&R.sig==='L'&&t-R.sigT>.4){const c=R.cars.find(c=>c.cin&&c.lane===ZF3)||R.cars.filter(c=>c.road==='F'&&c.lane===ZF3&&c.s-p[0]>-90&&c.s-p[0]<-5).sort((a,b)=>b.s-a.s)[0];if(c){R.ciS=1;Object.assign(c,{ci:{t0:0,tA:t},v0:c.vd})}}      /* 你一打左灯：再左边那辆快车也打右灯、冲上来 */
- R.cars.forEach(c=>{if(!c.ci)return;const L=c.ci,bl=(t*1.6%1)<.55;
-  if(!L.t0){c.vd=Math.min(38,R.v+(c.s-p[0]<-15?7:5));if(c.sg)c.sg.forEach(m=>m.visible=bl);
-   if(c.s-p[0]>-2&&!R.cars.some(o=>o!==c&&o.road==='F'&&o.lane===ZF2&&Math.abs(o.s-c.s)<9))L.t0=t;else if(t-L.tA>20){c.ci=null;c.vd=c.v0;if(c.sg)c.sg.forEach(m=>m.visible=false)}return}      /* 开到和你差不多并排、稍前一点，就往左车道换 */
-  const k=Math.min(1,(t-L.t0)/2.6),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=Math.max(c.v0,R.v+4);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);      /* 2.6 秒就换过去（比较猛） */
-  if(k>=1){c.lane=ZF2;c.ci=null;c.vd=30}})}
+ const c=R.cars.find(c=>c.cin);if(!c)return;let rel=c.s-p[0];const bl=(t*1.6%1)<.55,lk=R.look&&R.look.side==='L'?R.look.k:'';
+ if(!c.ph){c.vd=Math.max(20,Math.min(34,R.v+.6*(-24-rel)));if(c.sg)c.sg.forEach(m=>m.visible=R.lcmCmd&&bl);      /* 等着：跟在你左后方约 24 米（左镜里看得到）；考官下指令后它就开始打右灯 */
+  if(R.lcmCmd&&(lk==='M'||lk==='O'||(R.sig==='L'&&t-R.sigT>3)||R.lc)){c.ph=1;R.ciS=1;if(lk==='M'){c.s=p[0]-22;c.cv=R.v+1.5}}return}      /* 你一看左镜：它在左镜里（约 22 米后）闪着右灯 */
+ if(c.ph===1){if(c.sg)c.sg.forEach(m=>m.visible=bl);
+  if(lk==='O'&&!c.pT&&rel<-10){c.s=p[0]-9;c.cv=R.v+.8;rel=-9}      /* 你回头看盲点：它正好在你左后方的盲区里（以你按键的时机安排位置） */
+  if(!c.pT){c.vd=lk==='M'?R.v+1.5:Math.min(38,R.v+Math.max(-1,Math.min(9,1.1*(-8-rel))));if(rel>-10)c.pT=t}      /* 你看镜子时它留在镜子里；看完镜子才冲上来 */
+  else{const sh=lk==='O';c.vd=(t-c.pT<1.6||sh)&&t-c.pT<4?R.v+Math.max(-1,Math.min(3,.8*(-8-rel))):Math.min(38,R.v+6)}      /* 在盲区跟 1.6 秒（你正在回头看就多跟一会儿，最多 4 秒），然后加速超过 */
+  if(rel>2&&!R.cars.some(o=>o!==c&&o.road==='F'&&o.lane===ZF2&&Math.abs(o.s-c.s)<12)){c.ph=2;c.ci={t0:t}}return}      /* 车头超过你，就往左车道换 */
+ if(c.ph===2){const k=Math.min(1,(t-c.ci.t0)/2.6),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=Math.min(38,R.v+8);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);
+  if(k>=1){c.lane=ZF2;c.ci=null;c.ph=3;c.vd=34}return}      /* 换过去后不刹车，前面没车，继续开远 */
+ c.vd=34}
 // 困难模式的几种真实麻烦（每局都有盲点车；堵空档约 2/3 的局有；前车减速每局都有）
 function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
  if(R.pcP&&R.ph===3&&!R.pcS&&!R.merged&&p[0]>XJ+10&&R.v>15){      /* 车速到 65 左右、快到虚线：后面来一辆车，开到你左后方的盲点里，跟着你的车速 */
@@ -223,7 +228,7 @@ function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
  if(R.fbP&&R.merged&&!R.fbS&&t-R.mgT>3){const c=F1.filter(c=>c.s>p[0]&&c.s-p[0]<85).sort((a,b)=>a.s-b.s)[0];if(c){R.fbS=1;c.fb=t;c.v0=c.vd;c.vd=19.4}}}      /* 并入 3 秒后：前车突然减速到 70（刹车灯亮），要松油门、点刹车保持车距 */
 // ---------- 每一帧 ----------
 function occ(c){const p=me();if(c.road==='A')return onArt()||R.u<UDIV+30?Math.abs(p[0]-c.lane)<2.7&&c.lane>0:false;if(c.road==='F')return onAcc()&&Math.abs(p[1]-c.lane)<2.7;return false}
-let R0KEY=null;function mirKey(){const k=GSTD()&&R.ph>=4?'mirC':'mir';if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
+let R0KEY=null;function mirKey(){const k=R.ph>=4&&!R.lc&&(!R.lcm||R.d>5.6)?'mirC':'mir';      /* 高速上换线（并入）一完成，镜子键就变成“中镜” */if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();
  // 指令和阶段
  if(R.ph===2&&!R.b0&&t>=.6){R.b0=1;banner('考官：上高速往东','#ffe27a',1)}

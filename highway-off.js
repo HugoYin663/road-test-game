@@ -223,7 +223,7 @@ function polStep(t,p,dt){const x=p[0];
  if(x>=XPEND&&!R.lc)finish()}
 // ---------- 每一帧 ----------
 function occ(c){const p=me();if(c.road==='P')return R.mz==null&&!c.gone&&Math.abs(R.d)<2.7;if(c.road==='F')return onHwy()&&Math.abs(p[1]-c.lane)<2.7;if(c.road==='A')return R.u>US-5&&Math.abs(p[0]-c.lane)<2.7;return false}
-let R0KEY=null;function mirKey(){const k=POL||GSTD()&&R.ph>=2?'mirC':'mir';if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
+let R0KEY=null;function mirKey(){const k=POL||R.ph>=2&&!R.lc?'mirC':'mir';      /* 换进出口车道一完成，镜子键就变成“中镜” */if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();const p=me();
  // 指令和阶段
  if(POL)polStep(t,p,dt);
