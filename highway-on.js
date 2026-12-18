@@ -202,13 +202,13 @@ function lcmStep(p,t){if(!R.lcm)return;
  if(!R.lcmCmd&&t>2){R.lcmCmd=1;banner('考官：请换到左边车道','#ffe27a',true)}
  const c=R.cars.find(c=>c.cin);if(!c)return;let rel=c.s-p[0];const bl=(t*1.6%1)<.55,lk=R.look&&R.look.side==='L'?R.look.k:'';
  if(!c.ph){c.vd=Math.max(20,Math.min(34,R.v+.6*(-24-rel)));if(c.sg)c.sg.forEach(m=>m.visible=R.lcmCmd&&bl);      /* 等着：跟在你左后方约 24 米（左镜里看得到）；考官下指令后它就开始打右灯 */
-  if(R.lcmCmd&&(lk==='M'||lk==='O'||(R.sig==='L'&&t-R.sigT>3)||R.lc)){c.ph=1;R.ciS=1;if(lk==='M'){c.s=p[0]-22;c.cv=R.v+1.5}}return}      /* 你一看左镜：它在左镜里（约 22 米后）闪着右灯 */
+  if(R.lcmCmd&&(lk==='M'||lk==='O'||(R.sig==='L'&&t-R.sigT>3)||R.lc)){c.ph=1;R.ciS=1;if(lk==='M'){c.s=p[0]-22;c.cv=R.v+1.5}else if(R.lc){c.s=p[0]-7;c.cv=R.v+3;rel=-7}}return}      /* 你没观察就直接换线：它马上出现在你左后方 */      /* 你一看左镜：它在左镜里（约 22 米后）闪着右灯 */
  if(c.ph===1){if(c.sg)c.sg.forEach(m=>m.visible=bl);
   if(lk==='O'&&!c.pT&&rel<-10){c.s=p[0]-9;c.cv=R.v+.8;rel=-9}      /* 你回头看盲点：它正好在你左后方的盲区里（以你按键的时机安排位置） */
   if(!c.pT){c.vd=lk==='M'?R.v+1.5:Math.min(38,R.v+Math.max(-1,Math.min(9,1.1*(-8-rel))));if(rel>-10)c.pT=t}      /* 你看镜子时它留在镜子里；看完镜子才冲上来 */
-  else{const sh=lk==='O';c.vd=(t-c.pT<1.6||sh)&&t-c.pT<4?R.v+Math.max(-1,Math.min(3,.8*(-8-rel))):Math.min(38,R.v+6)}      /* 在盲区跟 1.6 秒（你正在回头看就多跟一会儿，最多 4 秒），然后加速超过 */
-  if(rel>2&&!R.cars.some(o=>o!==c&&o.road==='F'&&o.lane===ZF2&&Math.abs(o.s-c.s)<12)){c.ph=2;c.ci={t0:t}}return}      /* 车头超过你，就往左车道换 */
- if(c.ph===2){const k=Math.min(1,(t-c.ci.t0)/2.6),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=Math.min(38,R.v+8);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);
+  else{const sh=lk==='O';c.vd=sh&&t-c.pT<4?R.v+Math.max(-1,Math.min(3,.8*(-8-rel))):Math.min(38,R.v+6)}      /* 你回头看盲点时它在盲区里跟着（最多 4 秒） */
+  if((c.pT&&lk!=='O'&&t-c.pT>.3)||(R.lc&&!R.lc.cancel)){c.ph=2;c.ci={t0:t}}return}      /* 你一看完盲点（或者你已经开始换线）：它马上往左车道换，一定比你先进去——你要么取消换线，要么来不及就和它冲突 */
+ if(c.ph===2){const k=Math.min(1,(t-c.ci.t0)/2),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=Math.min(38,R.v+7);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);
   if(k>=1){c.lane=ZF2;c.ci=null;c.ph=3;c.vd=34}return}      /* 换过去后不刹车，前面没车，继续开远 */
  c.vd=34}
 // 困难模式的几种真实麻烦（每局都有盲点车；堵空档约 2/3 的局有；前车减速每局都有）
