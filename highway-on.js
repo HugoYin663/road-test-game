@@ -110,7 +110,7 @@ const TXT={
  noMerge:["加速车道走完了还没并入","加速车道约 380 米，要一边提速一边看后视镜和盲点，看到合适的空档就果断并入。走到尽头只能停车，非常危险。"],
  crash:["和旁边的车相撞","换线、并线前一定要看后视镜和回头看盲点，确认有足够的空档。"],
  lowSpd:["车流顺畅时开得太慢","高速上前面车距很充足（3 秒以上）时，车速不要长时间（8 秒以上）比能开的速度低 15% 以上：前面没车就按限速 110，前面有车就按前车的速度（比如车流 100，你一直开 85 以下就太慢）。开得太慢，后面的车只能急刹或频繁换线。"],
- cutSlow:["车速太慢就换线，后车很快逼近（抢了后车的路权）","换进去的时候车速比这条车道的车流慢，后车很快追到你后面不到 2 秒的距离，只能刹车让你。换线前要先把车速调到和目标车道差不多，换过去后后车离你至少 2 秒。"],
+ cutSlow:["车速太慢就换线，后车很快逼近（抢了后车的路权）","换进去的时候车速比这条车道的车流慢，后车很快追到你后面不到 2 秒的距离，只能刹车让你。换线前要先把车速调到和目标车道差不多，换过去后后车离你至少 2 秒。（如果前面的车本来就慢、你只是跟着前车的速度，不算你的错。）"],
  noLC:["没有按考官指令换到左车道","考官让你换线后，要在安全的时候尽快完成：观察、打灯、找空档、换过去。等太久也算没完成指令。"],
  ciConflict:["没注意到再隔一条车道的车也在换进同一个位置","换线前除了看目标车道，还要看再隔一条车道的车：它打着转向灯、往你要去的车道靠，就要放弃这次换线（不换或取消），让它先进，然后再观察、再换。"],
  speedF:["高速上超速","这段高速限速 110。并入以后跟上车流就可以，不要超过限速。"]};
@@ -264,14 +264,14 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  let FG=1e9,FV=0;if(R.merged||(R.lc&&R.lc.merge&&t-R.lc.t0>1.5)){const myL=R.lcm?(R.d>5.6?ZF2:ZF1):ZF1;R.cars.forEach(c=>{if(c.road==='F'&&Math.abs(c.lane-myL)<1.6&&c.s>p[0]&&c.s-p[0]-4.6<FG){FG=c.s-p[0]-4.6;FV=c.cv}})}      /* 前车：你所在车道里最近的那辆（换线的车压过来一半也算） */
  // 像真人开车一样：两个键都没按、正在追近前车时，自动松油门／轻点刹车（最多 1.5 m/s²），把车距保持在约 2 秒；一直按着加速往前冲，就不帮你
  window.GAPS=R.merged&&FG<150&&R.v>3?FG/R.v:null;
- if(R.lcm&&R.d>5.6&&R.lastDone>0&&t-R.lastDone<6&&!R.ev.some(e=>e.key==='unsafeR'||e.key==='ciConflict')){const bk=R.cars.filter(c=>c.road==='F'&&Math.abs(c.lane-ZF2)<1.6&&c.s<p[0]).sort((a,b)=>b.s-a.s)[0];if(bk){const g=p[0]-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv-R.v>2&&g/(bk.cv-R.v)<8)ev('cutSlow',{add:`（你 ${Math.round(R.v*3.6)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 换进左车道后 6 秒内：后车比你快、追到你后面不到 2 秒 */
- {const zl=R.merged?ZF2:ZF1,hit=c=>{if(c.road!=='F'||c.crash)return false;const rel=c.s-p[0],dv=c.cv-R.v;return rel>-11&&rel<1.5||(rel<=-11&&rel>-45&&dv>3&&(-rel-4.6)/dv<3.5)};      /* 盲点监测：左边车道（并入前是右车道，并入后是中间车道）在你车旁到后面约 11 米有车，或后车很快逼近（3.5 秒内到），左镜的灯就亮；往那边打灯时闪 */
+ if(R.lcm&&R.d>5.6&&R.lastDone>0&&t-R.lastDone<6&&!R.ev.some(e=>e.key==='unsafeR'||e.key==='ciConflict')){const bk=R.cars.filter(c=>c.road==='F'&&Math.abs(c.lane-ZF2)<1.6&&c.s<p[0]).sort((a,b)=>b.s-a.s)[0];if(bk){const g=p[0]-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv-R.v>2&&g/(bk.cv-R.v)<8&&!(FG<120&&R.v>=FV-1.5))ev('cutSlow',{add:`（你 ${Math.round(R.v*3.6)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 换进左车道后 6 秒内：后车比你快、追到你后面不到 2 秒 */
+ {const zl=R.merged?ZF2:ZF1,hit=c=>{if(c.road!=='F'||c.crash)return false;const rel=c.s-p[0],dv=c.cv-R.v;return rel>-11&&rel<1.5||(rel<=-11&&rel>-45&&dv>1.5&&(-rel-4.6)/dv<4)};      /* 盲点监测：左边车道（并入前是右车道，并入后是中间车道）在你车旁到后面约 11 米有车，或后车很快逼近（3.5 秒内到），左镜的灯就亮；往那边打灯时闪 */
   const zl2=R.lcm&&R.d>5?ZF3:zl,L=R.cars.some(c=>Math.abs(c.lane-zl2)<1.2&&hit(c));window.BSM={L:L?(R.sig==='L'?2:1):0,R:0}}
  // 车速判断：城市道路限速 60、匝道建议 50、高速限速 110
  const kmh=R.v*3.6;R.rf=R.u<UARC1-8&&kmh>65?(R.rf||0)+dt:0;if(R.rf>1)ev('rampFast');      /* 弯道上太快 */
  if(R.merged){R.spF=kmh>122?(R.spF||0)+dt:0;if(R.spF>2)ev('speedF');
   {const fv=FG<150?Math.min(FV,30.56):30.56,safe=FG>=3*R.v||FG>=150;R.sF=t-R.mgT>5&&safe&&!R.lc&&R.v<.85*fv?(R.sF||0)+dt:0;if(R.sF>8)ev('lowSpd',{add:`（你 ${Math.round(kmh)} km/h，${FG<150?'前车':'限速'}约 ${Math.round(fv*3.6)} km/h，低于 ${Math.round(fv*3.6*.85)} 并持续 8 秒就算慢）`})}      /* 车距够时，比能开的速度（前车速度或限速 110）低 10% 以上，持续 4 秒 */
-  if(t-R.mgT<6&&!R.ev.some(e=>e.key==='unsafeR')){const bk=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1&&c.s<p[0]).sort((a,b)=>b.s-a.s)[0];if(bk){const g=p[0]-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv-R.v>2&&g/(bk.cv-R.v)<8)ev('cutSlow',{ah:-g-4.6,add:`（你 ${Math.round(kmh)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 并入后 6 秒内：后车比你快、追到你后面不到 2 秒 */
+  if(t-R.mgT<6&&!R.ev.some(e=>e.key==='unsafeR')){const bk=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1&&c.s<p[0]).sort((a,b)=>b.s-a.s)[0];if(bk){const g=p[0]-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv-R.v>2&&g/(bk.cv-R.v)<8&&!(FG<120&&R.v>=FV-1.5))ev('cutSlow',{ah:-g-4.6,add:`（你 ${Math.round(kmh)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 并入后 6 秒内：后车比你快、追到你后面不到 2 秒 */
   }
  if(R.merged||(R.lc&&R.lc.merge&&t-R.lc.t0>1.5)){const g=FG,lv=FV;      /* 前车：g＝车距（米），车距÷你的车速＝几秒 */
   if(R.v>lv+.5&&(R.v*R.v-lv*lv)/(2*Math.max(1,g-4))>4.5)ev('hardBrake',{ah:g+4.6,add:`（当时你 ${Math.round(R.v*3.6)} km/h，前车 ${Math.round(lv*3.6)} km/h，车距约 ${Math.max(0,Math.round(g))} 米）`});      /* 要比 3.5 m/s² 更猛地刹车才不撞：算急刹 */

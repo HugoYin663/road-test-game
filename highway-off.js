@@ -117,7 +117,7 @@ const TXT={
  crash:["和别的车相撞","换线前一定要看后视镜和回头看盲点，确认有足够的空档。"],
  speedF:["高速上超速","这段高速限速 110，不要超过限速。"],
  lowSpd:["车流顺畅时开得太慢","高速上前面车距很充足（3 秒以上）时，车速不要长时间（8 秒以上）比能开的速度低 15% 以上：前面没车就按限速 110，前面有车就按前车的速度。开得太慢，后面的车只能急刹或频繁换线。"],
- cutSlow:["车速太慢就换线，后车很快逼近（抢了后车的路权）","换进去的时候车速比这条车道的车流慢，后车很快追到你后面不到 2 秒的距离，只能刹车让你。换线前要先把车速调到和目标车道差不多，换过去后后车离你至少 2 秒。"],
+ cutSlow:["车速太慢就换线，后车很快逼近（抢了后车的路权）","换进去的时候车速比这条车道的车流慢，后车很快追到你后面不到 2 秒的距离，只能刹车让你。换线前要先把车速调到和目标车道差不多，换过去后后车离你至少 2 秒。（如果前面的车本来就慢、你只是跟着前车的速度，不算你的错。）"],
  stay80:["换到最右车道后一直只开 80","原来的车道车多才开 80；换进最右车道时离出口还很远，前面也没有慢车，应该跟上车流加速到 110 左右，快到出口（看到带箭头的 EXIT 牌）再减速。一直只开 80，后面的车只能跟着你或者急着超你。"],
 noMove:["经过路边停着的警车时没有隔开一条车道","安省法规（Slow Down, Move Over）：路肩上停着闪灯的警车、救护车、消防车、拖车（2027 年 1 月 1 日起还包括闪黄灯的公路养护车、公用事业车、垃圾车、道路救援车）时，要减速、小心经过；条件允许时要安全地换到旁边一条车道，和它隔开一整条车道再经过。警察、工作人员可能就站在车旁边。"],
  lateMove:["离警车太近才换道","远远看到路肩上闪灯的警车，就要提早准备、安全时换到左边一条车道。离得太近才动，换道过程中还是贴着警车开过去。"],
@@ -252,11 +252,11 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  let FG=1e9,FV=0;if(R.mz==null&&!R.lc&&R.d<.5)R.cars.forEach(c=>{if(c.road==='P'&&!c.gone&&c.s>R.u&&c.s-R.u-4.6<FG){FG=c.s-R.u-4.6;FV=c.cv}});if(onHwy()&&!R.lc)R.cars.forEach(c=>{if(c.road==='F'&&Math.abs(c.lane-p[1])<1.9&&c.s>p[0]&&c.s-p[0]-4.6<FG){FG=c.s-p[0]-4.6;FV=c.cv}});
  if(POL){if(FG<200&&!R.acc&&!R.dec&&!R.crash){const want=Math.max(FV-2.5,FV+(FG-2*R.v)/4);if(R.v>want)R.v=Math.max(want,R.v-1.5*dt)}}      /* 警车场景：车速还是系统帮你跟车 */
  window.GAPS=!POL&&FG<150&&R.v>3?FG/R.v:null;
- if(!POL){const inP=R.d<1.8,hit=(rel,cv)=>{const dv=cv-R.v;return rel>-11&&rel<1.5||(rel<=-11&&rel>-45&&dv>3&&(-rel-4.6)/dv<3.5)};      /* 盲点监测：左右车道在你车旁到后面约 11 米有车，或后车很快逼近，对应那边镜子上的灯亮；往那边打灯时闪 */
+ if(!POL){const inP=R.d<1.8,hit=(rel,cv)=>{const dv=cv-R.v;return rel>-11&&rel<1.5||(rel<=-11&&rel>-45&&dv>1.5&&(-rel-4.6)/dv<4)};      /* 盲点监测：左右车道在你车旁到后面约 11 米有车，或后车很快逼近，对应那边镜子上的灯亮；往那边打灯时闪 */
   const L=R.cars.some(c=>c.road==='F'&&!c.gone&&!c.crash&&c.lane===(inP?ZF1:ZF2)&&hit(c.s-p[0],c.cv)),Rt=!inP&&R.cars.some(c=>c.road==='P'&&!c.gone&&!c.crash&&hit(c.s-R.u,c.cv));
   window.BSM={L:L?(R.sig==='L'?2:1):0,R:Rt?(R.sig==='R'?2:1):0}}
  if(!POL&&R.ph===1&&R.d>1.8&&!R.lc&&t>8){const fv=FG<150?Math.min(FV,30.56):30.56;R.sL=(FG>=3*R.v||FG>=150)&&R.v<.85*fv?(R.sL||0)+dt:0;if(R.sL>8)ev('lowSpd',{add:`（你 ${Math.round(R.v*3.6)} km/h，${FG<150?'前车':'限速'}约 ${Math.round(fv*3.6)} km/h）`})}      /* 还在主路上：车距够却比能开的速度低 10% 以上 */
- if(!POL&&R.lastDone>0&&t-R.lastDone<6&&R.d<.5&&!R.ev.some(e=>e.key==='unsafeR')){const bk=R.cars.filter(c=>c.road==='P'&&!c.gone&&c.s<R.u).sort((a,b)=>b.s-a.s)[0];if(bk){const g=R.u-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv-R.v>2&&g/(bk.cv-R.v)<8)ev('cutSlow',{add:`（你 ${Math.round(R.v*3.6)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 换进出口车道后 6 秒内：后车比你快、追到你后面不到 2 秒 */
+ if(!POL&&R.lastDone>0&&t-R.lastDone<6&&R.d<.5&&!R.ev.some(e=>e.key==='unsafeR')){const bk=R.cars.filter(c=>c.road==='P'&&!c.gone&&c.s<R.u).sort((a,b)=>b.s-a.s)[0];if(bk){const g=R.u-bk.s-4.6,h=g/Math.max(1,bk.cv);if(h<2&&bk.cv-R.v>2&&g/(bk.cv-R.v)<8&&!(FG<120&&R.v>=FV-1.5))ev('cutSlow',{add:`（你 ${Math.round(R.v*3.6)} km/h，后车 ${Math.round(bk.cv*3.6)} km/h，只隔 ${h.toFixed(1)} 秒）`})}}      /* 换进出口车道后 6 秒内：后车比你快、追到你后面不到 2 秒 */
  if(!POL&&R.hard&&!R.pcS&&R.ph===1&&t>3&&!R.lc){const c=R.cars.filter(c=>c.road==='P'&&!c.gone&&c.s-R.u<-12&&c.s-R.u>-90).sort((a,b)=>b.s-a.s)[0];if(c){R.pcS=1;Object.assign(c,{pace:1,pT:t,po:-7,v0:c.vd})}}      /* 从出口车道后面已有的车里挑一辆（不凭空出现） */      /* 困难：出口车道上一辆车开到你右后方盲点里，跟着你的车速 */
  // 车速判断
  const kmh=R.v*3.6;
