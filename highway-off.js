@@ -145,7 +145,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
   x=c0-55-Math.random()*10;k=0;n=2+(Math.random()*2|0);while(x>X0-900){add('P',0,uX(x),VR1);if(++k===n){x-=gp();k=0;n=2+(Math.random()*2|0)}else x-=sp()}}
  for(let k=0;k<30;k++)add('F',ZF3,XW+k*115+Math.random()*30,30.5+Math.random()*2);      // 左车道快一些
  for(let k=0;k<36;k++)add('W',[ZW1,ZW2,ZW3][k%3],XW+k*95+Math.random()*40,-(29+Math.random()*3));
- if(window.PED){PED.mount();PED.reset();PED.g=PED.tg=.36;PED.show(true)}      /* 开局油门停在保持 80 的位置 */
+ if(window.PED){PED.mount();PED.reset();PED.show(true)}      /* 开局油门停在保持 80 的位置 */
  mine.visible=false;setSig(null);banner('高速往东','');mk();$('sp').textContent='80'}
 const accN=v=>Math.max(.6,2.37-.045*v);      // 和进入高速一样：50→100 约 10 秒
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}

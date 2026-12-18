@@ -130,7 +130,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  for(let k=0;k<26;k++)add('F',k%2?ZF2:ZF3,-550+k*80+Math.random()*30,(mode==='A'?(k%2?30.5:32):(k%2?26:28))+Math.random()*2);
  for(let k=0;k<30;k++)add('W',[ZW1,ZW2,ZW3][k%3],-550+k*100+Math.random()*40,-(29+Math.random()*3));
  for(let k=0;k<5;k++)add('F',ZF1,700+k*140,29.5);      // 远处前方的右道车
- mine.visible=view===2;setSig(null);banner('匝道','');mk();$('sp').textContent='50';PED.mount();PED.reset();PED.g=PED.tg=.5;PED.show(true);spawnF1()}      /* 从匝道弯道里开始：弯道由系统转，车速由你控制 */
+ mine.visible=view===2;setSig(null);banner('匝道','');mk();$('sp').textContent='50';PED.mount();PED.reset();PED.show(true);spawnF1()}      /* 从匝道弯道里开始：弯道由系统转，车速由你控制 */
 const MODEQ=((typeof location!=='undefined'?location.search:'').match(/mode=([AB])/)||[])[1];
 // 进入匝道时，按你接下来的车速，在很远的地方（看不到）安排高速右道的车流：先有 1～3 辆从你旁边过去，然后一个空档，再后面又有车
 const accN=v=>Math.max(.6,2.37-.045*v);      /* 普通汽油车正常（不是一脚到底）踩油门的加速度：50 km/h 时约 1.7 m/s²，越快越小；50→100 约 10 秒、210 米，50→110 约 12.6 秒、290 米 */
