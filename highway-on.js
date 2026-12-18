@@ -190,7 +190,7 @@ function startChange(){if(onArt()&&(me()[1]<H.L0+30||R.d<1.8))return;if(!onArt()
  if(onAcc()){if(me()[0]<XSOL)ev('solidX')}      /* 车速在并线完成时再判断：并线过程中可以一边并一边把车速调到车流速度 */
  const d1=onArt()?0:R.lcm&&R.d>1?7.5:3.75;R.vM=R.v*3.6;R.lc={to,d0:R.d,d1,t0:t,T:R.merged?4:onAcc()?3:4,merge:onAcc()&&!R.merged};      /* 横向并过去约 3 秒 */mk()}      /* 空档等压线那一刻再判 */
 function cancelLC(){const L=R.lc;if(!L||L.cancel||L.cross||L.auto)return;R.lc={to:L.to,d0:R.d,d1:L.d0,t0:R.t,T:1.6,cancel:true};flash('取消换线，回到原车道');mk()}
-window.SITDEF={key:'rt_sit_highway-on',item:'hard|',list:['盲点里的车','前半段车速还慢就打灯：后车加速不让','高速上换线：再左边车道的车也并进同一空档','并入后前车突然减速'],when:()=>DIFF==='hard'&&!window.MOCK};      // 困难的几种情况：上方标题菜单里可以单独选（和绿灯左转一样）
+window.SITDEF={key:'rt_sit_highway-on',item:'hard|',list:['盲点里的车','前半段车速还慢：后车加速不让','高速上换线：再左边车道的车也并进同一空档','并入后前车突然减速'],when:()=>DIFF==='hard'&&!window.MOCK};      // 困难的几种情况：上方标题菜单里可以单独选（和绿灯左转一样）
 // 困难 · 第 3 种（单独的一局）：开局就在高速最右车道（100 km/h），考官让你换到左边车道；你观察时，再左边一条车道有车很快地打着右灯并进你想去的空档——要放弃这次换线，让它进来，再观察、再换
 function lcmSetup(){R.cars.filter(c=>c.road==='F').forEach(c=>{scene.remove(c.c);freeObj(c.c)});R.cars=R.cars.filter(c=>c.road!=='F');
  Object.assign(R,{u:uAtX(XTAP+120),d:3.75,v:27.8,ph:4,p4:0,merged:true,mgT:-99,on:'F'});const x0=me()[0];
