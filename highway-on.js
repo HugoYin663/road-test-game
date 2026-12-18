@@ -190,7 +190,7 @@ function startChange(){if(onArt()&&(me()[1]<H.L0+30||R.d<1.8))return;if(!onArt()
  if(onAcc()){if(me()[0]<XSOL)ev('solidX')}      /* 车速在并线完成时再判断：并线过程中可以一边并一边把车速调到车流速度 */
  const d1=onArt()?0:R.lcm&&R.d>1?7.5:3.75;R.vM=R.v*3.6;R.lc={to,d0:R.d,d1,t0:t,T:R.merged?4:onAcc()?3:4,merge:onAcc()&&!R.merged};      /* 横向并过去约 3 秒 */mk()}      /* 空档等压线那一刻再判 */
 function cancelLC(){const L=R.lc;if(!L||L.cancel||L.cross||L.auto)return;R.lc={to:L.to,d0:R.d,d1:L.d0,t0:R.t,T:1.6,cancel:true};flash('取消换线，回到原车道');mk()}
-window.SITDEF={key:'rt_sit_highway-on',item:'hard|',list:['盲点里的车','打灯后有车加速堵空档','高速上换线：再左边车道的车也并进同一空档','并入后前车突然减速'],when:()=>DIFF==='hard'&&!window.MOCK};      // 困难的几种情况：上方标题菜单里可以单独选（和绿灯左转一样）
+window.SITDEF={key:'rt_sit_highway-on',item:'hard|',list:['盲点里的车','前半段车速还慢就打灯：后车加速不让','高速上换线：再左边车道的车也并进同一空档','并入后前车突然减速'],when:()=>DIFF==='hard'&&!window.MOCK};      // 困难的几种情况：上方标题菜单里可以单独选（和绿灯左转一样）
 // 困难 · 第 3 种（单独的一局）：开局就在高速最右车道（100 km/h），考官让你换到左边车道；你观察时，再左边一条车道有车很快地打着右灯并进你想去的空档——要放弃这次换线，让它进来，再观察、再换
 function lcmSetup(){R.cars.filter(c=>c.road==='F').forEach(c=>{scene.remove(c.c);freeObj(c.c)});R.cars=R.cars.filter(c=>c.road!=='F');
  Object.assign(R,{u:uAtX(XTAP+120),d:3.75,v:27.8,ph:4,p4:0,merged:true,mgT:-99,on:'F'});const x0=me()[0];
@@ -211,11 +211,16 @@ function lcmStep(p,t){if(!R.lcm)return;
  if(c.ph===2){const k=Math.min(1,(t-c.ci.t0)/2),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=Math.min(38,R.v+7);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);
   if(k>=1){c.lane=ZF2;c.ci=null;c.ph=3;c.vd=34}return}      /* 换过去后不刹车，前面没车，继续开远 */
  c.vd=34}
+// 加速车道后半段、你车速合适（不低于车流约 8 km/h）并且打了左灯：旁边后面那辆车按规矩稍微松油门让你（不用急刹的前提下）
+function yieldStep(p,t){if(R.ph!==3||R.merged||R.sig!=='L'||t-R.sigT<.8||p[0]<(XE+XEND)/2||R.v<20.5)return;
+ R.cars.forEach(c=>{if(c.road!=='F'||c.lane!==ZF1||c.cls||c.pace||c.yd)return;const rel=c.s-p[0];if(rel<-45||rel>-2)return;const g=-rel-4.6;if(g<4)return;      /* 已经贴得太近的不算（那是你自己没选好空档） */
+  if(c.yn)return;c.yd=t;c.yn=1;c.v0y=c.vd;c.vd=Math.max(15,Math.min(c.vd,R.v)-2.5)})}      /* 每辆车只让一次，松油门约 9 km/h */
 // 困难模式的几种真实麻烦（每局都有盲点车；堵空档约 2/3 的局有；前车减速每局都有）
 function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
  if(R.pcP&&R.ph===3&&!R.pcS&&!R.merged&&p[0]>XJ+10&&R.v>15){      /* 车速到 65 左右、快到虚线：后面来一辆车，开到你左后方的盲点里，跟着你的车速 */
   const c=F1.filter(c=>c.s-p[0]<-12&&c.s-p[0]>-70).sort((a,b)=>b.s-a.s)[0];if(c){R.pcS=1;Object.assign(c,{pace:1,pT:t,po:-7,v0:c.vd})}}      /* 从后面已有的车里挑一辆（不凭空出现） */
- if(R.ph===3&&R.clP&&!R.clS&&!R.merged&&R.sig==='L'&&t-R.sigT>.6){const c=F1.filter(c=>!c.pace&&!c.ci&&c.s-p[0]>-120&&c.s-p[0]<2).sort((a,b)=>b.s-a.s)[0];if(c){R.clS=1;c.cls=t;c.v0=c.vd;c.vd=Math.min(35,Math.max(c.cv,R.v)+8);c.tg=1}}      /* 你打左灯后：旁边空档后面那辆车明显加速（比你快约 30 km/h），紧贴着前车把空档堵上；在后视镜里看到它冲上来，就等它过去再并 */      
+ const half=p[0]<(XE+XEND)/2,slow=R.v<21;      /* 加速车道前半段、你车速还没加起来（低于约 75）：后车才可能不让 */
+ if(R.ph===3&&R.clP&&!R.clS&&!R.merged&&R.sig==='L'&&t-R.sigT>.6&&half&&slow){const c=F1.filter(c=>!c.pace&&!c.ci&&c.s-p[0]>-120&&c.s-p[0]<2).sort((a,b)=>b.s-a.s)[0];if(c){R.clS=1;c.cls=t;c.v0=c.vd;c.vd=Math.min(35,Math.max(c.cv,R.v)+8);c.tg=1}}      /* 你打左灯后：旁边空档后面那辆车明显加速（比你快约 30 km/h），紧贴着前车把空档堵上；在后视镜里看到它冲上来，就等它过去再并 */      
  if(R.ph===3&&R.ciP&&!R.ciE){R.ciE=1;if(!R.cars.some(c=>c.road==='F'&&c.lane===ZF2&&c.s-p[0]>-90&&c.s-p[0]<-10)){const xs=p[0]-50;R.cars=R.cars.filter(c=>{const k=c.road==='F'&&c.lane===ZF2&&Math.abs(c.s-xs)<30;if(k){scene.remove(c.c);freeObj(c.c)}return!k});add('F',ZF2,xs,R.v+10)}}      /* 刚进加速车道：中间车道你左后方 10～90 米没车的话，在 50 米外安排一辆（比你快约 35 km/h 追上来） */
  if(R.ph===3&&R.ciP&&!R.ciS&&!R.merged&&R.sig==='L'&&t-R.sigT>.6&&R.v>16){      /* 中间车道（从加速车道数是第 3 道）的车比你稍快、早早打着右转灯，从你左后方开上来，超过你一段后才慢慢换进右车道——正好占了你想并入的位置；你要稍微慢一点让出距离，再观察、再并 */
   const c=R.cars.filter(c=>c.road==='F'&&c.lane===ZF2&&c.s-p[0]>-110&&c.s-p[0]<30).sort((a,b)=>Math.abs(a.s-p[0]+15)-Math.abs(b.s-p[0]+15))[0];      /* 挑离你左后方 15 米最近的那辆（最远 110 米） */
@@ -247,7 +252,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  // 你的车速：城市道路 60（前面有车跟车）；匝道减到 50；加速车道提速到 100；没并进去就在加速车道尽头停下
  // 车速由你用踏板控制：按住油门加速，按住刹车减速，都不按就保持现在的车速
  const p=me();let vt=99;
- if(R.hard&&!R.lcm)hardEv(p,t);if(R.lcm)lcmStep(p,t);      /* 困难：盲点里跟着你的车、打灯后加速堵空档的车、并入后突然减速的前车 */
+ if(R.hard&&!R.lcm)hardEv(p,t);if(!R.lcm)yieldStep(p,t);if(R.lcm)lcmStep(p,t);      /* 困难：盲点里跟着你的车、打灯后加速堵空档的车、并入后突然减速的前车 */
  /* 不再自动帮你和前车保持距离：车距由你自己用油门、刹车控制（追尾就算撞车） */
  if(onAcc()&&!R.merged&&!(R.lc&&R.lc.merge))vt=Math.min(vt,Math.sqrt(2*7*Math.max(0,XTAP-9-p[0])));      /* 加速车道快到头还没并进去：只能刹车停下 */
  if(R.crash)vt=0;
@@ -294,7 +299,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
   if(occ(c)){const g=((c.road==='A'?p[1]:p[0])-c.s)-4.6;if(g>-1&&g<80){const need=Math.sqrt(R.v*R.v+2*4*Math.max(0,g-6));if(need<vt){vt=need;if(c.cv-R.v>.5&&(c.cv*c.cv-R.v*R.v)/(2*Math.max(.5,g-2))>3.2&&!c.hk&&(R.lc||t-R.lastDone<3)){c.hk=true;honk()}}}}
   if(c.pace){const e=(c.s-p[0])-c.po;if(Math.abs(e)<3)c.got=1;if((c.got&&Math.abs(e)>10)||t-c.pT>16||R.merged||(R.lc&&R.lc.cross)){c.pace=0;c.vd=c.v0}      /* 盲点里的车：跟着你的车速，一直待在你左后方盲点；你明显加速或减速把它甩开（差 10 米），或 16 秒后，它才恢复自己的车速 */
    else{vt=Math.min(vt,Math.max(15,Math.min(32,R.v-.6*e)));const pv=c.cv;c.cv=c.cv>vt?Math.max(vt,c.cv-(c.got?1.2:4)*dt):Math.min(vt,c.cv+(c.got?.8:2)*dt);      /* 开过来时正常加减速；到了盲点以后跟着你的车速（变速慢一些） */c.bOn=pv-c.cv>.7*dt;c.s+=c.cv*dt;return}}
-  if(c.cls&&(t-c.cls>14||c.s>me()[0]+12)){c.vd=c.v0;c.cls=0;c.tg=0}if(c.fb&&t-c.fb>4){c.vd=c.v0;c.fb=0}      /* 加速堵空档的车 7 秒后、突然减速的前车 4 秒后恢复 */
+  if(c.cls&&(t-c.cls>14||c.s>me()[0]+12)){c.vd=c.v0;c.cls=0;c.tg=0}if(c.yd&&t-c.yd>8){c.vd=c.v0y;c.yd=0}      /* 让了 8 秒后恢复车速 */if(c.fb&&t-c.fb>4){c.vd=c.v0;c.fb=0}      /* 加速堵空档的车 7 秒后、突然减速的前车 4 秒后恢复 */
   {const pv=c.cv;c.cv=c.cv>vt?Math.max(vt,c.cv-(c.cv-vt>4?6:2.5)*dt):Math.min(vt,c.cv+1.2*dt);      /* 别的车：加减速都比较均匀（一般减速约 2.5、加速约 1.2 m/s²，只有快撞上才急刹） */const de=(pv-c.cv)/Math.max(dt,1e-3);c.bOn=de>.7||(c.bOn&&de>.15)}c.s+=c.cv*sg*dt;      /* 在减速：刹车灯亮 */
   {const s0=c.s;if(c.road==='A'&&c.vd<0&&c.s<-300)c.s+=1000;if(c.road==='W'&&c.s<-550)c.s+=2100;if(c.road==='F'&&c.lane!==ZF1&&c.s>1550)c.s-=2100;
    if(c.s!==s0){const d=Math.sign(c.s-s0);for(let k=0;k<30&&R.cars.some(o=>o!==c&&o.road===c.road&&o.lane===c.lane&&Math.abs(o.s-c.s)<14);k++)c.s+=d*15}}});      /* 车流循环回到远处时，不会刚好叠在别的车上 */
