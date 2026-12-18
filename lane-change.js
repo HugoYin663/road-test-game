@@ -71,9 +71,9 @@ function cmd(m){if((m==='mir'||m==='sho')&&R){R.hk=m;R.hkT=R.t}if(!R||R.over||!p
  if(m==='mir'&&R.lc&&R.look){R.look=null;R.q=R.q.filter(x=>x==='go');doAct('mir');return}      // 换线中再按中、侧镜：马上重新看（不排队）
  if(m==='mirC'){if(R.look||R.q.length){if(R.q.length<3&&!R.q.includes('mirC'))R.q.push(m);mk();return}doAct(m);return}      // 换完线、正常行驶：只看中镜
  if(m==='mir'||m==='sho'||m==='go'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='go'&&R.q.includes('go')))R.q.push(m);mk();return}      /* 换线键只记一次：多按也不会变成“取消换线” */doAct(m)}}      // 手快的玩家：前一个动作（看镜子、看盲点）还没做完就按下一个，记下来，做完一个接着做下一个
-function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}R.look={k:m==='mirC'?'C':m==='mir'?'M':'O',t:0,side:R.lc?((m==='mir'&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?(R.lc.to==='L'?'R':'L'):R.lc.to):other()};      /* 换线中（G2、G 都一样）：车身过半之前看要去的那一侧，过半以后看原来那一侧 */mk()}
+function doAct(m){if(m==='go'){if(!R.lc)startChange();else cancelLC();return}if(m==='mir'&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)m='mirC';      /* 换线过了一半：按镜子键只看中镜（不再看另一侧的外后视镜） */R.look={k:m==='mirC'?'C':m==='mir'?'M':'O',t:0,side:R.lc?((m==='mir'&&R.lc&&!R.lc.cancel&&(R.t-R.lc.t0)/R.lc.T>=.5)?(R.lc.to==='L'?'R':'L'):R.lc.to):other()};      /* 换线中（G2、G 都一样）：车身过半之前看要去的那一侧，过半以后看原来那一侧 */mk()}
 function nextAct(){while(R.q.length&&!R.look){const m=R.q.shift();doAct(m)}mk()}      /* 排着的动作一个接一个做完（“换线”不是转头动作，做完要接着做下一个，否则后面的键会一直亮着、按什么都没反应） */
-function cmdUp(m){if(R&&(m==='mir'||m==='sho')&&R.hk===m)R.hk=null}
+function cmdUp(m){if(R&&(m==='mir'||m==='mirC'||m==='sho')&&(R.hk===m||(m==='mirC'&&R.hk==='mir')))R.hk=null}
 // 空档够不够：旁边／盲区里有车不行；后车比你快、换过去会逼它刹车不行；前车比你慢、离得太近不行（前车比你快、正在开远就没关系）
 function gapWhy(to){let w=null;R.cars.forEach(c=>{if(c.lane!==to||w)return;const dz=c.z-R.z,dv=c.cv-R.v;
   if(dz<5.6&&dz>-12)w='unsafeB';      /* 并排或在侧后方盲区里 */
@@ -91,7 +91,7 @@ function startChange(){const to=other(),t=R.t,X1=LX[to];
 function cancelLC(){const L=R.lc;if(!L||L.cancel||L.cross)return;R.lc={from:L.from,to:L.from,x0:R.x,x1:LX[L.from],t0:R.t,T:1.6,cancel:true};flash('取消换线，回到原车道');mk()}
 // ---------- 每一帧 ----------
 function occ(lane){return Math.abs(R.x-LX[lane])<2.7}      // 你的车身占着这条车道
-let R0KEY=null;function mirKey(){const lp=R.lc&&!R.lc.cancel?(R.t-R.lc.t0)/R.lc.T:0,k=lp>=.5||(!R.lc&&R.lastDone>0&&!(R.sig&&R.sigT>R.lastDone))?'mirC':'mir';      /* 换线过了一半就算换完；换完后再打转向灯（准备下一次）才变回中、侧镜 */if(k===R0KEY)return;R0KEY=k;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}      /* 换完线、正常行驶时镜子键是“中镜”；一打转向灯（准备下一次换线）又变回“中、侧镜” */
+let R0KEY=null;function mirKey(){const lp=R.lc&&!R.lc.cancel?(R.t-R.lc.t0)/R.lc.T:0,k=lp>=.5||(!R.lc&&R.lastDone>0&&!(R.sig&&R.sigT>R.lastDone))?'mirC':'mir';      /* 换线过了一半就算换完；换完后再打转向灯（准备下一次）才变回中、侧镜 */if(k===R0KEY)return;R0KEY=k;if(R.hk==='mir')R.hk=null;const b=document.getElementById('bmi');if(!b)return;b.dataset.m=k;b.innerHTML=k==='mirC'?TT('中镜')+'<small>Centre mirror</small>':TT('中、侧镜')+'<small>Mirrors</small>';try{mk()}catch(e){}}      /* 换完线、正常行驶时镜子键是“中镜”；一打转向灯（准备下一次换线）又变回“中、侧镜” */
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey();
  // 考官指令（右车道到头：没有指令，一开始就算在“该换线”这一段）
  if(ENDV&&R.ph===0){R.ph=1;R.p1=t}
