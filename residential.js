@@ -132,9 +132,10 @@ function hpDone(){const wantLeft=HP.k==='upC',ok=wantLeft?R.w<-.05:R.w>.05;if(!o
 function rsBound(R){if(R.over||R.cruise||R.auto||R.autoGo||R.crawl)return false;
  const deep=Math.max(...corners().map(q=>Math.abs(q[0])))>HRW+3.75+1;
  let far=false;if(R.task==='tp'&&R.ph>=1&&R.z0!=null)far=Math.abs(R.z-R.z0)>30;else if(R.task==='tp'&&R.ph===0&&!R.tpWait&&SCN.exam&&SCN.exam.missZ!=null)far=R.z>SCN.exam.missZ;else if(R.task==='pk'&&R.ph>=1)far=R.z<PZA-30||R.z>PZB+30;
- if(R.task==='hp'&&deep){E('offRoad');hpAbort();return true}
+ if(deep){E('offRoad');banner('危险动作：车开出了路面，本次练习结束','#ff8a7a',1);tagEv();finish();return true}      /* 开过人行道进了别人家的车道、草地或房子：危险动作，直接结束整次练习 */
+ if(R.task==='hp'&&R.z0!=null&&Math.abs(R.z-R.z0)>40)far=true;
  if(!deep&&!far)return false;
- if(deep)E('offRoad');
+ if(R.task==='hp'){hpAbort();return true}
  if(R.task==='tp'){if(far)E('noFinish');tpAbort();return true}
  if(R.task==='pk'){if(far)E('gone');tagEv();finish();return true}
  return false}

@@ -14,7 +14,7 @@ const HP_INSTXT='考官：安全的时候靠右停车（pull over），做'+HP_I
 const HPG=HP.up?.06:-.06,HZ0=60,HZ1=90;      // 坡：每 100 米升（降）6 米（缓一些）。z<60 是坡，60～90 慢慢变平，90 以北是平路（一直不停车的人开到平路上，不会从下坡溜到上坡）
 const HYF=z=>z<=HZ0?HPG*z:z<=HZ1?HPG*HZ0+HPG*(z-HZ0)-HPG*(z-HZ0)*(z-HZ0)/(2*(HZ1-HZ0)):HPG*(HZ0+HZ1)/2,HGF=z=>z<=HZ0?HPG:z<=HZ1?HPG*(HZ1-z)/(HZ1-HZ0):0;
 const HOOD=buildHood({g:HYF,curbR:!!HP.curb,curbL:!!HP.curb});      // 没有路缘的路：两边都没有路缘、没有人行道，路面直接接草地      // 每栋房子都有车道：停车时不能挡住车道口
-const HP_TXT={
+const HP_TXT={offRoad:["危险动作：车开到了路外面很远","车开过了人行道，开进别人家的车道或草地。做项目时车要留在路上。"],
  noSigR:["靠边前没有打右转灯","听到指令后，先打右转灯、做右侧观察，再踩刹车靠边。"],
  noMirror:["没有看后视镜","靠边、离开之前都要先看后视镜（左侧观察、右侧观察里都有）。"],
  noShoulderR:["靠边前没有看右边盲点","踩刹车靠边之前，要做右侧观察：中镜、右镜、右盲点。"],
@@ -27,7 +27,7 @@ const HP_TXT={
  noRest:["车轮没有抵住路缘","有路缘：方向打好以后，让车轻轻溜到车轮抵住路缘，停稳后再挂 P。可以挂 N 点一下松刹车让车溜过去；也可以下坡挂 D 往前溜一点、上坡挂 R 往后倒一点。"],
  rollAway:["车往路中间溜了","车轮方向不对，松开刹车后车往路中间溜。坡道停车要先把车轮转对方向，再松刹车。"],
  noP:["没有挂 P 停好","停车的最后一步要挂 P（再熄火、拉手刹）。"]};
-const SCENE={Y:HYF,TXT:HP_TXT,SER:['wrongWheels','rollAway'],vmax:2.2,noSplit:true,
+const SCENE={Y:HYF,TXT:HP_TXT,SER:['wrongWheels','rollAway','offRoad'],vmax:2.2,noSplit:true,
  curbs:[{side:1,x:HRW,soft:!HP.curb,gaps:HOOD.drives.filter(d=>d.side>0)},{side:-1,x:-HRW,soft:!HP.curb,gaps:HOOD.drives.filter(d=>d.side<0)}],
  alwaysExam:true,keepIns:true,noBackCheck:true,      // 总是从行驶中开始，考官的指令一直留在上方
  stpLabel:'刹车<small>点一下<br>减速靠边</small>',
@@ -41,6 +41,7 @@ const SCENE={Y:HYF,TXT:HP_TXT,SER:['wrongWheels','rollAway'],vmax:2.2,noSplit:tr
  onGear(g){if(R.ph===0&&!R.cruise&&(g==='N'||g==='P')){const cg=curbGap(1);parked(cg||{front:9,rear:9})}
   R.gT=R.t;if(R.ph===2&&g==='P'){R.ph=2.5;R.pT=R.t;R.hb=false;$('bgas').style.visibility='hidden';mk()}else if(R.ph===2.5&&g!=='P'){R.ph=2;$('bgas').style.visibility='';mk()}},      /* 挂 P 又马上换掉：当作误操作，继续 */
  step(R,dt){const t=R.t;
+  if(!R.over&&!R.cruise&&!R.auto&&!R.autoGo&&!R.crawl&&Math.max(...corners().map(q=>Math.abs(q[0])))>HRW+3.75+1){ev('offRoad');banner('危险动作：车开出了路面，本次练习结束','#ff8a7a',1);finish();return}      /* 边界：开过人行道进了别人家的车道、草地或房子＝危险动作，结束 */
   // 1：自己靠到右边路缘停好（停住、车身摆正、离路缘 70 厘米以内）
   // 靠边以后还可以按油门前后挪（比如挡住了车道口）；挂 N 或挂 P 时才算停好
   // 2：空档松开刹车，车顺着坡溜
