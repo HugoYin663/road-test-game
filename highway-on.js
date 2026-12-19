@@ -207,10 +207,10 @@ function lcmStep(p,t){if(!R.lcm)return;
   if(lk==='O'&&!c.pT&&rel<-10){c.s=p[0]-9;c.cv=R.v+.8;rel=-9}      /* 你回头看盲点：它正好在你左后方的盲区里（以你按键的时机安排位置） */
   if(!c.pT){c.vd=lk==='M'?R.v+1.5:Math.min(38,R.v+Math.max(-1,Math.min(9,1.1*(-8-rel))));if(rel>-10)c.pT=t}      /* 你看镜子时它留在镜子里；看完镜子才冲上来 */
   else{const sh=lk==='O';c.vd=sh&&t-c.pT<4?R.v+Math.max(-1,Math.min(3,.8*(-8-rel))):Math.min(38,R.v+6)}      /* 你回头看盲点时它在盲区里跟着（最多 4 秒） */
-  if((c.pT&&lk!=='O'&&t-c.pT>.3)||(R.lc&&!R.lc.cancel)){c.ph=2;c.ci={t0:t}}return}      /* 你一看完盲点（或者你已经开始换线）：它马上往左车道换，一定比你先进去——你要么取消换线，要么来不及就和它冲突 */
- if(c.ph===2){const k=Math.min(1,(t-c.ci.t0)/2),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=Math.min(38,R.v+7);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);
-  if(k>=1){c.lane=ZF2;c.ci=null;c.ph=3;c.vd=34}return}      /* 换过去后不刹车，前面没车，继续开远 */
- c.vd=34}
+  if((c.pT&&lk!=='O'&&t-c.pT>.3)||(R.lc&&!R.lc.cancel)){c.ph=2;c.ci={t0:t};c.cv=Math.max(c.cv,R.v+10)}return}      /* 你一看完盲点（或你已开始换线）：它猛加速（比你快约 36 km/h）——等你压线时它已经在你前方换进中间车道；你要么取消换线，要么来不及就和它冲突 */      /* 你一看完盲点（或者你已经开始换线）：它马上往左车道换，一定比你先进去——你要么取消换线，要么来不及就和它冲突 */
+ if(c.ph===2){const k=Math.min(1,(t-c.ci.t0)/1.6),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=Math.min(44,R.v+10);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);
+  if(k>=1){c.lane=ZF2;c.ci=null;c.ph=3;c.vd=Math.max(36,R.v+7)}return}      /* 换进你前方后不刹车，继续快速开远 */
+ c.vd=Math.max(36,R.v+7)}
 // 加速车道后半段、你车速合适（不低于车流约 8 km/h）并且打了左灯：旁边后面那辆车按规矩稍微松油门让你（不用急刹的前提下）
 function yieldStep(p,t){if(R.ph!==3||R.merged||R.sig!=='L'||t-R.sigT<.8||p[0]<(XE+XEND)/2||R.v<20.5)return;
  R.cars.forEach(c=>{if(c.road!=='F'||c.lane!==ZF1||c.cls||c.pace||c.yd)return;const rel=c.s-p[0];if(rel<-45||rel>-2)return;const g=-rel-4.6;if(g<4)return;      /* 已经贴得太近的不算（那是你自己没选好空档） */
