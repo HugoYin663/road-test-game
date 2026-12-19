@@ -221,6 +221,12 @@ details.route summary{cursor:pointer}
   <div class="view" id="v-practice" hidden>
     <div><h2><span class="zh">单项练习</span><span class="en">Practice by Skill</span></h2>
       <p class="sub"><span class="zh">每个项目一个练习场景，做错当场提示，结束后有总结卡片。</span><span class="en">Each skill has its own scene, instant feedback when you make a mistake and a summary at the end.</span></p></div>
+    <details class="howto" style="margin:4px 0 12px;font-size:14px;line-height:1.55"><summary style="cursor:pointer;font-weight:700"><span class="zh">玩法说明</span><span class="en">How it works</span></summary>
+      <ul style="margin:6px 0 0;padding-left:20px">
+        <li><span class="zh"><b>简单</b>：车少、人少。<b>困难</b>：车多、人多，还会遇到更复杂的情况；有的项目可以点游戏上方的标题，选具体练哪一种。</span><span class="en"><b>Easy</b>: light traffic, few pedestrians. <b>Hard</b>: busy traffic and trickier situations; in some skills you can tap the title at the top to pick a specific situation.</span></li>
+        <li><span class="zh"><b>按键</b>：屏幕上有什么键，就由你控制什么。比如没有油门、刹车键，车速就由系统控制；转弯的方向盘一般由系统完成。</span><span class="en"><b>Buttons</b>: you control whatever has a button on screen. No gas/brake buttons means the system handles speed; steering through turns is usually done for you.</span></li>
+        <li><span class="zh">每个项目开始前的<b>本局说明</b>，讲这一项要遵守的交规和路权，评分就按这些规则。</span><span class="en">Each skill's <b>Rules for this skill</b> lists the traffic rules and right-of-way it is scored on.</span></li>
+      </ul></details>
     <div class="licbar"><span class="lb"><span class="zh">按哪种路考标准练</span><span class="en">Practise to the</span></span>
       <div class="seg" id="licPick" role="radiogroup"><button data-lic="g2" role="radio"><span class="zh">G2 标准</span><span class="en">G2 standard</span></button><button data-lic="g" role="radio"><span class="zh">G 牌标准</span><span class="en">G standard</span></button></div></div>
     <p class="lichint" id="licHint"></p>
@@ -229,12 +235,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1218n"></script>
-<script src="lib/voice.js?v=1218n"></script>
-<script src="lib/sheet.js?v=1218n"></script>
+<script src="lib/mockfx.js?v=1218o"></script>
+<script src="lib/voice.js?v=1218o"></script>
+<script src="lib/sheet.js?v=1218o"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1218n';
+const V='1218o';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==V){let k='';try{k=sessionStorage.getItem('rt_rl')||''}catch(e){}if(k!==v){try{sessionStorage.setItem('rt_rl',v)}catch(e){}location.replace(location.pathname+'?r='+v+location.hash)}}}).catch(()=>{})}catch(e){}      /* 手机（尤其加到主屏幕的）常常还在用旧的首页：发现有新版本就自动重新载入一次 */
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
