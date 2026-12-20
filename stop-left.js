@@ -168,7 +168,7 @@ const TXT={
  unsafeO:["对面来车太近还左转","你这条路没有停牌，对面的直行车也不停：左转要让它。离得太近（几秒内就到路口）时转过去，会挡在它前面，逼它急刹甚至撞上。要等它过去、或者等到足够大的空档再转。"],
  gLookRN:["左转前没有看右边","右边横路上有车和你同时到路口。它有停牌、要让你，但 G 牌路考左转前也要转头看右边（按“右侧观察”），确认它真的停下来让你。"],
  noLookN:["左转前没有观察","没有停牌的路口左转：转之前要看清对面的来车、你要转进去那条路上的行人（左侧观察），也要看一眼右边。"],
- yieldW:["该走不走，阻碍交通","横路有停牌、你这条路没有：停牌后的车必须让你，哪怕你是左转、它是直行。对面没车、没有行人时就该果断转弯；停在路口等它，它不知道该不该走，后面的车也被你挡住了。"],
+ yieldW:["延误交通：路权没弄清","横路两边有停牌、你这条路没有：停牌后的车必须让你，哪怕你是左转、它是直行。对面没车、没有行人时就该果断转弯。停在路口一直等，后面的车按喇叭，横路的车也不知道该不该走——这就是延误交通，根源是路权没弄清。"],
  hesitateN:["对面没有车却一直不转","没有停牌、对面也没有来车的时候，要果断左转。停在路口等太久，后面的车会被你挡住，也算犹豫不决。"],
  crash:["和别的车相撞","左转要让横路两个方向的车。看不清就慢慢前移再看，确认两边都有足够的空档再走。"]};
 if(AW4){TXT.stopOnCross=["停车压到了停车线","有停车线时，车头要停在粗白停车线后面，不要压线，更不能停到人行横道上。"];TXT.stopFar=["停车离停车线太远","车头要停在接近停车线的地方（1～2 米内）。停得太远，别的车看不出你已经停好在等。"];
@@ -287,6 +287,17 @@ function eStep(dt,p,fz){const E=R.E,t=R.t;      // 右边横路的直行车：�
  if(E.st==='go'){let vt=E.crash?0:10;const ah=[];if(R.mode==='turn'&&Math.abs(p[1]-ZWB)<1.5&&p[0]<E.x)ah.push(p[0]);if(R.RT&&!R.RT.gone){const q=rtP(R.RT.u);if(Math.abs(q[1]-ZWB)<1.5&&q[0]<E.x)ah.push(q[0])}
   if(ah.length){const g=E.x-Math.max(...ah)-4.6;vt=Math.min(vt,Math.max(0,(g-6)*1))}
   E.v=E.v>vt?Math.max(vt,E.v-5*dt):Math.min(vt,E.v+2*dt);E.x-=E.v*dt;place(E.c,E.x,ZWB,-Math.PI/2,0);if(E.x<-160){E.c.visible=false;E.st='gone'}}}
+function idleStep(dt,fz){      // 没东西要让还一直不走：7 秒后车按喇叭（从这里起算延误交通）→ 左边横路的车先走 → 再按喇叭 → 右边横路的车走 → 还不走，本次练习结束
+ const W=R.W,E=R.E,t=R.t;if(R.mode==='turn'||R.over){return}
+ const wX=W&&W.st==='go'&&W.x<RW+4,eX=E&&E.st==='go'&&E.x>-RW-6;      // 横路的车正在过路口：这段时间不计
+ const ok=R.v<.05&&fz>SL-8&&!predO()&&!pedNear()&&!ped2In()&&!rtNear()&&!wX&&!eX;
+ if(ok)R.idT=(R.idT||0)+dt;else if(!R.idS)R.idT=0;const T=R.idT||0;R.idS=R.idS||0;
+ const hk=()=>{if(R.F&&!R.F.gone&&R.F.z>-40)R.F.hk=1;honk()};
+ if(R.idS===0&&T>7){R.idS=1;hk();if(!R.ev.some(e=>e.key==='yieldW'))ev('yieldW')}
+ else if(R.idS===1&&T>10&&W&&W.st==='wait'){R.idS=2;W.st='go'}
+ else if(R.idS===2&&T>14&&(!W||W.st!=='wait')){R.idS=3;hk()}
+ else if(R.idS===3&&T>17&&E&&E.st==='wait'){R.idS=4;E.st='go'}
+ else if(R.idS===4&&T>23){R.idS=5;banner('一直停着不走，本次练习结束','#ff8a7a',1);finish()}}
 function rtStep(dt,p,fz){let K=R.RT;const t=R.t;
  if(!K){if(!R.rtS)return;
   const c=car(C[2+Math.random()*7|0]);live.push(c);let u=RTCZ-250;while(R.onc.some(o=>Math.abs(o.z-(RTCZ-u))<20))u-=25;
@@ -333,7 +344,6 @@ function wStep(dt,p,fz){const W=R.W,t=R.t;
   W.v=dW<.05?0:Math.min(14,2*dW/tA,W.v+2*dt);W.x+=W.v*dt;if(dW<.05||W.v<.05&&dW<.6){W.x=W.xs;W.v=0;W.st='wait'}place(W.c,W.x,ZE,Math.PI/2,0);return}
  if(W.st==='wait'){
   const near=R.mode!=='turn'&&fz>SL-45;      /* 你快到路口了：它等你 */
-  if(R.mode!=='turn'&&R.v<.05&&fz>SL-8&&!predO()&&!pedNear()&&!ped2In()&&!rtNear()){W.yT+=dt;if(W.yT>5&&!R.ev.some(e=>e.key==='yieldW'))ev('yieldW');if(W.yT>7&&R.F&&!R.F.gone&&!R.F.hk){R.F.hk=1;honk()}if(W.yT>9&&!oncNear&&!inPath&&!(R.F&&!R.F.gone&&R.F.z>-50&&R.F.z<6&&R.F.v>1))W.st='go'}else W.yT=0;      /* 没东西要让还一直停着等它：5 秒判阻碍交通、7 秒后车才按喇叭（困难：后面的车按喇叭）；再等它也只好先走 */
   const gone=R.mode==='turn'&&!inPath&&p[0]<XL-1;      /* 你已经转过去、离开了它的路线 */
   const fNear=R.F&&!R.F.gone&&R.F.z>-50&&R.F.z<6;      /* 后面那辆直行车快到／正在过路口：它先等 */
   if(gone){W.clrT=W.clrT==null?t:W.clrT;if(t-W.clrT>.8&&!oncNear&&!fNear)W.st='go'}
@@ -426,6 +436,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   c.cv=c.cv>vt?Math.max(vt,c.cv-7*dt):Math.min(vt,c.cv+1.8*dt);c.x+=c.dir*c.cv*dt;
   if(c.dir>0&&c.x>240)Object.assign(c,{x:-240-Math.random()*60,hk:false});if(c.dir<0&&c.x<-240)Object.assign(c,{x:240+Math.random()*60,hk:false})});
  if(NOSTOP)rtStep(dt,p,fz);
+ if(NOSTOP)idleStep(dt,fz);
  if(NOSTOP&&R.E&&R.E.st!=='gone')eStep(dt,p,fz);
  if(NOSTOP&&R.W&&R.W.st!=='gone')wStep(dt,p,fz);
  if(NOSTOP&&R.F&&!R.F.gone){const F=R.F,cs=bc4([p[0],p[1],p[2],2.3,.95]),inL=cs.filter(q=>Math.abs(q[0]-XL)<1.6);      /* 后面跟的车：保持约 10 米；你转走了它就直行过路口 */
