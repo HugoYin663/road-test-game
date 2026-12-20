@@ -117,7 +117,7 @@ Object.defineProperty(SCENE,'g',{get(){return GF(R?R.z:0)}});      // 坡度随�
 function hpGear(g){if(R.ph===0&&!R.cruise&&(g==='N'||g==='P')){const cg=curbGap(1);hpParked(cg||{front:9,rear:9})}
  R.gT=R.t;if(R.ph===2&&g==='P'){R.ph=2.5;R.pT=R.t;R.hb=false;$('bgas').style.visibility='hidden';mk()}else if(R.ph===2.5&&g!=='P'){R.ph=2;$('bgas').style.visibility='';mk()}}
 function hpParked(g){R.ph=2;R.rollD=0;R.gas=false;if(R.curbT!=null&&R.t-R.curbT<15)R.rested=true;      /* 下坡挂 D 往前溜一点、上坡挂 R 往后倒一点，车轮已经抵住路缘：也算（不一定要挂 N 溜） */if(Math.min(g.front,g.rear)>1)E('farCurb');else if(Math.max(g.front,g.rear)>.45)E('farCurb');if(Math.abs(R.h)>.1)E('notPar');{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}
- R.hb=true;gasMode('hb');tip('刹车踩着。方向盘打好以后，点一下“松刹车”让车溜到车轮抵住路缘，停稳后挂 P');mk()}
+ R.hb=true;gasMode('hb');tip('你来控制方向盘和松刹车的时机');mk()}
 function hpStep(R,dt){const t=R.t;
  if(R.ph===2&&R.gear==='N'&&!R.hb){if(R.stuck)R.v=0;else R.rollD+=Math.abs(R.v)*dt;
   if(R.curbT!=null&&t-R.curbT<.2)R.rested=true;
@@ -150,18 +150,18 @@ function startTP(){tagEv();R.task='tp';resumeCruise();const cz=PZB+40;SCN.exam={
 // ---------------- 2. 三点调头（和“三点调头”一样） ----------------
 function tpSeg(dir,n){if(R.ph<1)return;if(dir<0&&R.ph>=2&&(R.oT.A==null||R.t-R.oT.A>30))E('no360');
  if(R.ph===1&&dir>0)return;      /* 停好后往前（不打方向）：只是在调整位置，不算开始调头 */
- if(R.ph===2&&dir<0){R.ph=3;if(R.sig!=='R')sigLate('R',R.task+'_noSigR2');if(!sawMir(12))E('noMirror');tip('第二步：倒车，方向盘往右打到底，一直观察，停在路缘前')}
- else if(R.ph===3&&dir>0){R.ph=4;if(R.sig!=='L')sigLate('L',R.task+'_noSigL3');tip('第三步：往前开，回到右边车道')}
+ if(R.ph===2&&dir<0){R.ph=3;if(R.sig!=='R')sigLate('R',R.task+'_noSigR2');if(!sawMir(12))E('noMirror');0}
+ else if(R.ph===3&&dir>0){R.ph=4;if(R.sig!=='L')sigLate('L',R.task+'_noSigL3');0}
  else if(R.ph>=4&&dir<0)E('tooMany')}
 function tpStep(R,dt){const t=R.t;
  if(R.ph===0&&!R.cruise&&R.x>2.45&&!R.c0){R.c0=1;msb('R',{sig:'tp_noSigR',mir:'tp_noMirror',sh:'tp_noShoulderR'})}
- if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD&&Math.random()<.5)R.trT=R.t+.3;      /* 对面来车：一半的概率出现 */tip('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始')}}
+ if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD&&Math.random()<.5)R.trT=R.t+.3;      /* 对面来车：一半的概率出现 */tip('你来控制挂挡、方向盘和车的走停')}}
  // 往前、方向盘往左打：这时才算开始调头。停的位置（挡没挡车道口、离路缘多远）也在这时候判——停下后还可以往前后调整
- if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)E('farCurb')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});tip('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前')}
+ if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)E('farCurb')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});0}
  if(!R.tr&&t>R.trT&&R.ph<3&&(!R.fo||R.fo.gone||R.fo.back&&t-(R.fo.backT||0)>5))trSpawn(R);      /* 后面跟的车超过去 5 秒以后，对面才来车（不会和它迎面撞上，也不会一辆刚过去马上又来一辆） */
  if(HARD){tpFollow(R,dt,()=>E('unsafe'));tpBike(R,dt,()=>E('tpBike'),R.tr)}
  if(R.tr)trafficStep(R,dt);
- if(!R.autoGo&&!R.cruise&&Math.cos(R.h)<-.94&&R.revDist>.5){if(R.v>.1&&R.gear==='D'){R.autoGo=true;R.wl=R.wr=false;SCN.onGo(R);gasMode('go');mk()}else if(!R.goShown&&R.gear==='D'){R.goShown=1;R.gas=false;gasMode('go');tip('车头调过来了：按右下角“行驶”，系统开走')}}
+ if(!R.autoGo&&!R.cruise&&Math.cos(R.h)<-.94&&R.revDist>.5){if(R.v>.1&&R.gear==='D'){R.autoGo=true;R.wl=R.wr=false;SCN.onGo(R);gasMode('go');mk()}else if(!R.goShown&&R.gear==='D'){R.goShown=1;R.gas=false;gasMode('go');tip('你来控制起步时机')}}
  if(R.autoGo){R.gear='D';SCN.vmax=4.5;R.gas=true;R.v=Math.min(4.5,R.v+1.5*dt);const hd=Math.atan2(-2.1-R.x,-6);let e=hd-R.h;while(e>Math.PI)e-=2*Math.PI;while(e<-Math.PI)e+=2*Math.PI;
   R.w+=Math.max(-dt/.6,Math.min(dt/.6,Math.max(-1,Math.min(1,e*1.8))-R.w));R.goT=(R.goT||0)+dt;if(R.goT>3)startPK()}}
 // 路上开过来的车（和“三点调头”一样）
@@ -211,9 +211,9 @@ function pkSeg(dir,n){if(HARD&&!R.bk&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))bik
 function pkFar(){const g=pkGap(),a=Math.abs(Math.sin(R.h));return Math.max(g.front,g.rear)>1.1||a>.26||-R.x<HRW-3}
 function pkStep(R,dt){const t=R.t;
  // 系统沿车道往南开；你点“停车”停在参考车旁边，然后自己倒车
- if(R.auto&&R.stopReq&&R.v===0){R.auto=null;R.w=0;cruiseUI(false);R.gas=false;mk();tip('停住了，现在自己开：按住“缓慢移动”慢慢走（松手就停），按 ⟲ ⟳ 打方向时车也会自己微微挪动，P R D 换挡')}
+ if(R.auto&&R.stopReq&&R.v===0){R.auto=null;R.w=0;cruiseUI(false);R.gas=false;mk();tip('你来控制挂挡、方向盘和车的走停')}
  if(R.auto&&R.ph===0&&R.z<PZA-8){ev('missed');finish();return}
- if(R.ph===0&&!R.auto&&R.v===0&&R.z>PZA-4&&R.z<PZA+6){R.ph=1;R.n360b=R.n360||0;R.bkK=1;obsLbl(1);tip('挂 R，做后方观察，慢慢倒进车位（倒车时一直观察）')}
+ if(R.ph===0&&!R.auto&&R.v===0&&R.z>PZA-4&&R.z<PZA+6){R.ph=1;R.n360b=R.n360||0;R.bkK=1;obsLbl(1);0}
  if(R.ph===1&&R.v<-.05){R.ph=2;R.moves=0;R.segD=0}
  if(HARD)bikeStep(R,dt);
  if(R.ph===2)R.segD=(R.segD||0)+Math.abs(R.v)*dt;

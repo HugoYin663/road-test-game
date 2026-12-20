@@ -150,10 +150,10 @@ function finish(){if(R.over)return;
 // 车速提示：开头几秒告诉你车速现在由你控制；练习时车速偏离 60 再提醒（模拟考只有开头那句）
 function tip(t){const e=$('tp');if(!e)return;if(!t){e.style.opacity=0;tip.c='';return}if(tip.c===t)return;tip.c=t;e.textContent=TT(t);e.style.opacity=1}
 function tipTick(){if(!R||R.over||!playing||R.crash){tip('');return}const t=R.t,red=VAR==='red',mk2=!!window.MOCK;
- if(t<6){tip(red?'车速由系统控制：前面红灯，车会慢慢溜近前车，看准了按“停车”':'车速由系统控制：绿灯，选“保持速度”或“减速慢行”');return}
+ if(t<6){tip(red?'你来控制停车和起步时机':'你来控制车速：保持速度还是减速慢行');return}
  if(mk2){tip('');return}
- if(red&&!R.goP&&!R.stopReq&&R.v>.3&&R.v<2&&gapLead()<14){tip('车在慢慢溜近前车：看准位置按“停车”');return}
- if(red&&R.v<.5&&R.lt.main==='g'&&R.lead.v>.5&&!R.goP){tip('绿灯了，前车已经走了：按“行驶”跟上');return}
+ if(red&&!R.goP&&!R.stopReq&&R.v>.3&&R.v<2&&gapLead()<14){tip('');return}
+ if(red&&R.v<.5&&R.lt.main==='g'&&R.lead.v>.5&&!R.goP){tip('');return}
  tip('')}
 // ================= 渲染循环 =================
 let last=0,fovH=FOVD;

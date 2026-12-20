@@ -239,7 +239,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
  // 指令和阶段
  if(R.ph===2&&!R.b0&&t>=.6){R.b0=1;banner('考官：上高速往东','#ffe27a',1)}
  if(R.ph===0&&t>=2){R.ph=1;banner('考官：前方上高速往东','#ffe27a',1)}
- if(R.ph===1&&!R.lane1&&me()[1]>=H.L0+30){R.lane1=1;banner('右边多出的车道去高速：当安全时换进去','#ffe27a')}      /* 匝道车道出现：由你按 SMOG 换进去 */
+ if(R.ph===1&&!R.lane1&&me()[1]>=H.L0+30){R.lane1=1;banner('你来控制车速和换线时机','#ffe27a')}      /* 匝道车道出现：由你按 SMOG 换进去 */
  if(R.ph<=1&&R.u>=UDIV){if(R.d>1.8&&!(R.lc&&R.lc.d1<1)){ev('missRamp');R.ph=9;R.miss=t;const q=me();R.mx=q[0];R.mz=q[1];R.lc=null;R.hd=0}else{R.ph=2;banner('匝道','');spawnF1()}}
  if(R.ph===9&&t>R.miss+3){finish();return}
  if(R.ph===2&&R.u>=UARC1){R.ph=3}      /* 进加速车道（不再弹提示字） */

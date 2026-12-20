@@ -98,7 +98,7 @@ const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack'
   if(R.ph===1){const fx=frontX();
    if(!R.scanChk&&fx<AW-1.5){R.scanChk=1;if(!sawScan(10))ev('noScanAisle')}
    if(!R.insR&&Math.cos(R.h)<-.8){R.insR=1;banner('考官：前面右转，然后左转上大路（turn right at the end, then left onto the road）','#ffe27a',1);R.insRT=t}      /* 车头一转进车道就说：右转、再左转上大路一起说（右转完离路口很近，再说就来不及打灯）；弹窗在行人出来之前就消失 */
-   if(R.auto.i>=PATH.iS-4){R.ph=2;if(R.sig==='L')setSig(null);tip('进了车道：系统继续慢慢开。看到行人、倒车出来的车，点“停车”让；可以走了点“行驶”。到车道尽头右转：自己打右转灯、看左右')}}
+   if(R.auto.i>=PATH.iS-4){R.ph=2;if(R.sig==='L')setSig(null);tip('你来控制停车和起步时机')}}
   acStep(dt);
   // ---------- 车道里（系统开） ----------
   if(R.ph===2){

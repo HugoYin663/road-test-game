@@ -39,7 +39,7 @@ const SCENE={tpLook:true,backLook:true,creepMode:true,tpObs:R=>tpCross(R),g:0,Y:
  step(R,dt){const t=R.t;
   if(!R.over&&!R.cruise&&!R.auto&&!R.autoGo){const deep=Math.max(...corners().map(q=>Math.abs(q[0])))>HRW+3.75+1,far=R.ph>=1&&R.z0!=null&&Math.abs(R.z-R.z0)>30;if(deep||far){if(deep)ev('offRoad');if(far)ev('tpFar');finish();return}}      /* 边界：开过人行道进别人家车道、草地很深＝危险动作；离开项目的地方很远＝没有完成：结束 */
   if(R.ph===0&&R.x>2.45&&!R.c0){R.c0=1;msb('R')}
-  if(R.ph===0&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if((HARD||EXAM)&&Math.random()<.5)R.trT=R.t+.3;      /* 对面来车：一半的概率出现 */banner('停好了。准备调头：打左转灯、看后视镜、两边看（左右盲点），没有车再开始','#ffe27a')}}
+  if(R.ph===0&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if((HARD||EXAM)&&Math.random()<.5)R.trT=R.t+.3;      /* 对面来车：一半的概率出现 */banner('你来控制挂挡、方向盘和车的走停','#ffe27a')}}
   // 往前、方向盘往左打：这时才算开始调头，停车位置也在这时候判（停下后还可以前后调整）
   if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)ev('farCurb','（后轮离路缘 '+g.rear.toFixed(2)+' 米）')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L');banner('第一步：往前，方向盘往左打到底，过了路中间开始回方向盘，停在左边路缘前','')}
   // 路上开过的车：到时间出现，开过去就没了；你在路中间挡着它的车道时它停下来等

@@ -75,10 +75,10 @@ const SCENE={trMax:1.85,      /* 右侧观察最多回头约 106°（车身斜�
  setup(R){Object.assign(R,{x:LX,z:5.3,h:0,gear:'D',ph:EXAM?0:1});R.ac=null;R.n360b=0;
   {const L=PARKS.map(p=>{const c=car(p[3]);place(c,p[0],p[1],p[2],0);return c});live.push(typeof freezeCars==='function'?freezeCars(L):(L.forEach(c=>live.push(c)),L[0]))}      /* 停着的车合并成几块，转头看时不卡 */
   SCN.obst=PARKS.map(p=>[p[0],p[1],p[2]]);
-  if(!EXAM)banner('挂 R，做后方观察，慢慢往后倒，方向盘往右打到底','#ffe27a',1)},
+  if(!EXAM)banner('你来控制挂挡、方向盘和车的走停','#ffe27a',1)},
  onGear(g){R.gT=R.t;if(R.ph===2&&g==='P'){R.ph=3;R.pT=R.t}else if(R.ph===3&&g!=='P')R.ph=2},      /* 挂 P 又马上换回 R/D：当作误操作，继续 */
  onHandover(R){R.ph=1;R.n360b=R.n360||0;      // 停下的位置不算对错：停早了、停晚了，下一步还可以往前或往后调位置
-  tip('挂 R，做后方观察，慢慢往后倒，方向盘往右打到底')},
+  tip('你来控制挂挡、方向盘和车的走停')},
  // 困难模式：停下以后第一次 后方观察时，车道上有一辆车从后面开过来
  on360Start(R){if(HARD&&!R.ac&&R.ph>=1)acSpawn(R,30,true)},
  onSeg(dir,n){if(HARD&&!R.ac&&R.ph>=1&&(R.oT.A==null||R.t-R.oT.A>30))acSpawn(R,16,false);

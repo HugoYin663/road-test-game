@@ -126,7 +126,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟
   Object.assign(R,{preLX:null,EV:ev0,haz:[],tf:{q:trafPlan(HARD),cars:[]},AC:null,EC:null,PE:null,FC:null,PB:null,moves:0,segD:0,swChk:0,ypChk:0,pbErr:0});
   if(park){Object.assign(R,{x:LXA,z:ZT-9,h:0,gear:'D',ph:3,auto:null,cruise:false});keys(true);
    banner(RT?'考官：右边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your right）':'考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1);
-   tip(RT?'打右转灯，按住“缓慢移动”往前开到合适的位置，松手就停；转头看右边，方向盘往右打到底，慢慢开进去':'打左转灯，按住“缓慢移动”往前开到合适的位置，松手就停；转头看左边，方向盘往左打到底，慢慢开进去')}
+   tip('你来控制挂挡、方向盘和车的走停')}
   else{const p=PATH.P[0];Object.assign(R,{x:p[0],z:p[1]+LW.TX,h:0,v:30/3.6,gear:'D',ph:0,auto:{pts:PATH.P,i:0},stopReq:false});keys(false);
    banner(TURNIN?'考官：前面右转，回考场（turn right into the test centre）':'考官：前面右转，进停车场（turn right into the plaza）','#ffe27a',1);if(TURNIN&&!TINP)ltSpawn()}},
  onGear(g){R.gT=R.t;if(g==='R'&&R.ph>=4&&R.EV&&R.EV.pb&&!R.PB)pbSpawn();if(R.ph===4&&g==='P'){R.ph=5;R.pT=R.t}else if(R.ph===5&&g!=='P')R.ph=4},      /* 挂 P 又马上换回 R/D：当作误操作，继续 */
@@ -140,7 +140,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟
   return v},
  onAutoBtn(R,m){},
  onHandover(R){R.ph=3;keys(true);if(R.EV.ac&&!R.AC)acSpawn(40);      /* 停下准备停车时，车道远处对面有车开过来 */
-  tip(RT?'转头看右边（按住“右侧观察”），按住“缓慢移动”，方向盘往右打到底，慢慢开进车位；和车位线平行时回正':'转头看左边（按住“左侧观察”），按住“缓慢移动”，方向盘往左打到底，慢慢开进车位；和车位线平行时回正')},
+  tip('你来控制挂挡、方向盘和车的走停')},
  onCruiseSteer(R,m){if(!RT||R.ph!==2)return false;const cur=SCN.exam?SCN.exam.laneX:(R.preLX!=null?R.preLX:LXA),nx=Math.max(-1.8,Math.min(LXA,cur+(m==='wl'?-.5:.5)));if(nx===cur)return true;      /* 系统沿车道开：每按一下横着挪约 0.5 米，最多靠到左边停着的车前约 1 米 */
   if(m==='wl'&&!R.swChk){R.swChk=1;if(!sawSh('L',10)&&!(R.oT.XL!=null&&R.t-R.oT.XL<10))ev('noObsSwing')}if(SCN.exam)SCN.exam.laneX=nx;else R.preLX=nx;return true},      /* 刚进车道、系统还在摆正时按的也记着，开始沿车道开时一并靠过去 */
  on360Start(R){},
@@ -164,7 +164,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟
    if(i>=PATH.i4&&TURNIN&&!TINP){R.ph=9;R.endT=R.t+1.5;if(R.sig==='L')setSig(null)}      /* G2 模拟考试：左转进了车道就结束，接倒车入位 */
    else if(i>=PATH.i4){R.ph=2;keys(false);if(R.sig==='L')setSig(null);banner(RT?'考官：右边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your right）':'考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1);if(RT&&R.EV.fc&&!R.FC)fcSpawn()}}
   // ---------- 车道里：系统开，快到车位时减到很慢，玩家点“停车” ----------
-  if(R.ph===2&&R.auto&&!R.stopReq&&Math.abs(R.h)<.04&&Math.abs(R.x-LXA)<.15&&R.z>ZA+1){R.auto=null;R.cruise=true;R.stopReq=false;SCN.exam={laneX:R.preLX!=null?R.preLX:LXA,crawlZ:ZT-11,crawlV:RT?1.0:1.2,vcr:RT?1.6:15/3.6,side:RT?'R':'L',look:RT?5:14};cruiseUI(true);if(RT){keys(false);['bwl','bwr'].forEach(id=>{const e=$(id);if(e)e.style.visibility=''});if(!HARD)tip('右边的车位两边都有车：先看左后方（按住“左侧观察”），再按“往左打”把车往左靠一点，给车位拉开距离')}}      /* 右侧头进：系统沿车道开时可以按“往左打／往右打”横着挪位置 */
+  if(R.ph===2&&R.auto&&!R.stopReq&&Math.abs(R.h)<.04&&Math.abs(R.x-LXA)<.15&&R.z>ZA+1){R.auto=null;R.cruise=true;R.stopReq=false;SCN.exam={laneX:R.preLX!=null?R.preLX:LXA,crawlZ:ZT-11,crawlV:RT?1.0:1.2,vcr:RT?1.6:15/3.6,side:RT?'R':'L',look:RT?5:14};cruiseUI(true);if(RT){keys(false);['bwl','bwr'].forEach(id=>{const e=$(id);if(e)e.style.visibility=''});if(!HARD)tip('你来控制车在车道里的左右位置')}}      /* 右侧头进：系统沿车道开时可以按“往左打／往右打”横着挪位置 */
   if(R.ph===2&&R.cruise&&!R.stopReq&&R.z>ZT+3&&!R.over){ev('missed');finish();return}
   // ---------- 自己开进车位 ----------
   if(R.ph===3&&R.v>.05&&(RT?(R.w>.3||R.h>.12):(R.w<-.3||R.h<-.12))){R.ph=4;      /* 开始往左转进车位（之前直着往前、往后挪位置不算） */

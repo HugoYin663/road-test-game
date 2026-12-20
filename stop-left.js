@@ -405,7 +405,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   R.z+=R.v*dt;
   // 停稳
   if(R.v<.05&&!R.stopped&&R.stopReq){R.stopT=null;R.stopped=true;if(R.stop1==null)R.stop1=t;R.everStop=true;R.lastStop=t;R.v=0;
-   if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3)ev('stopOnCross');}      /* 停得离人行横道（停车线）远不算错：驾驶座上看，车头前面几米的地面被引擎盖挡住，很容易停远；之后可以前移 */if(NOSTOP){}else banner(AW4?'停稳了：左侧观察、右侧观察，先停下的车先走':'停稳了：左侧观察、右侧观察；看不清就前移','#ffe27a')}}
+   if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3)ev('stopOnCross');}      /* 停得离人行横道（停车线）远不算错：驾驶座上看，车头前面几米的地面被引擎盖挡住，很容易停远；之后可以前移 */if(NOSTOP){}else banner(AW4?'你来控制转弯时机':'你来控制前移和转弯时机','#ffe27a')}}
   if(R.creepQ&&R.stopped){R.creepQ=false;if(pedNear())pedEv();R.creep=true;R.stopReq=false;mk()}
   if(R.creep&&R.v>.1)R.stopped=false;
   if(R.sig&&R.sigZ!=null&&!R.ls&&R.sigZ>SL-15){R.ls=1;ev('lateSig')}
