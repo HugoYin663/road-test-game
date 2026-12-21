@@ -175,7 +175,7 @@ if(AW4){TXT.stopOnCross=["停车压到了停车线","有停车线时，车头要
  TXT.noStop=["停牌前没有完全停车","停牌路口必须在停车线前完全停住（车速为 0）。慢慢滑过去（rolling stop）在路考里是严重错误。"];
  TXT.noSig=["右转没有打转向灯","到停牌路口前（约 30 米）就要打右转灯，停车、观察、转弯的整个过程都开着。"];TXT.lateSig=["转向灯打得太晚","右转灯要在停车之前就打好（离路口约 30 米）。"];
  TXT.yield4=[TXT.yield4[0],TXT.yield4[1]+'比你晚停下的车（比如从左边过来、和你转进同一条车道的直行车）要让你先走：轮到你就果断转。']}
-const SER=['noStop','unsafeL','unsafeR','unsafeO','rtYield','crash','pedYield','yield4'];
+const SER=['yieldW','noStop','unsafeL','unsafeR','unsafeO','rtYield','crash','pedYield','yield4'];
 // 横路车流：dir＝+1 往东（从你左边来），-1 往西（从你右边来）
 function add(dir,x,v){const c=car(C[1+Math.random()*8|0]);live.push(c);const k={c,dir,x,v,cv:v,z:dir>0?ZE:ZWB};R.cars.push(k);return k}
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;

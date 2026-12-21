@@ -137,7 +137,7 @@ const TXT=Object.assign({
  yieldL:["没有让行对面左转车","对面亮起左转箭头绿灯时（有时只有对面亮，你这边一直是红灯，看不到箭头，但能看到对面左转车开始转），对面左转车有优先权。你还是红灯，红灯右转要等左转车转完、或者出现明显的空档再转；左转车已经在转、或者马上就要开出来时，不能进入路口。"],
  sig:["转弯前没有打右转灯","右转前一定要打右转灯，一般在停车线前约 30 米就打开。"],
  sigL:["右转灯打得太晚","离停车线不到 15 米才打右转灯，后车和行人来不及反应。"]},GR.TXT);      /* 变绿灯以后：让行人、占用人行横道、右后观察，和绿灯右转同一套（lib/rules.js） */
-const SER=['crash','xwalk','pedA','pedB','yieldL','blockP','noStop','yieldX','yieldP','yieldK','hitP','hitB','noScan'];
+const SER=['delay','crash','xwalk','pedA','pedB','yieldL','blockP','noStop','yieldX','yieldP','yieldK','hitP','hitB','noScan'];
 function snap(){const c=document.createElement('canvas');c.width=280;c.height=200;const x=c.getContext('2d'),X=a=>(a+20)*4.5,Y=a=>(18-a)*4.5;
  x.fillStyle='#7bbf52';x.fillRect(0,0,280,200);x.fillStyle='#6c6c75';x.fillRect(X(-9.5),0,85.5,200);x.fillRect(0,Y(9.5),280,85.5);
  x.fillStyle='#f3f3f3';for(let i=0;i<19;i++){x.fillRect(X(11.5),Y(-9.5+i+.5),15.75,2.25);x.fillRect(X(-9.5+i),Y(-11.5),2.25,15.75)}

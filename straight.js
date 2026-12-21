@@ -76,7 +76,7 @@ const TXT={
  slowGo:["绿灯后起步太慢","变绿灯、前车开走以后，你过了很久才起步，妨碍后面的车。"],
  slowX:["绿灯直行无故减速","绿灯、路口没有危险时，要保持车流速度（60 左右）开过路口；无故减速会妨碍后面的车，也会让后车以为你要转弯。观察靠转头看，不靠减速。"],
  slowAfter:["过路口后没有加速到车流速度","过了路口要平稳地加速到 60 左右，开得太慢会妨碍后面的车。"]};
-const SER=['crash','red'];
+const SER=['crash','red','slowGo'];
 function ev(key){if(R.ev.some(e=>e.key===key))return;const t=TXT[key];R.ev.push({key,tk:key,title:TT(t[0]),text:t[1],img:snap3D()||''});flash(TT(t[0]))}
 // ---------- 操作 ----------
 function cmd(m){if(!playing||!R||R.over||R.crash)return;
