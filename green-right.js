@@ -316,7 +316,7 @@ function finish(){R.over=true;sirenOff();R.sig=false;$('sg').style.display='none
  else if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>这一趟没有违规或危险驾驶，右转处理得很好。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
  if(!EX&&R.yOK)h+='<p style="font-size:14px">灯已经变红：接下来就是「红灯右转」的情况——停稳后看清行人和横向来车，安全时可以右转。可以去练「红灯右转」。</p>';
- if(!EX&&window.SITUI&&SITUI.cur!=null){if(typeof SITUI.cur==='number')SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
+ if(!EX&&window.SITUI&&SITUI.cur!=null){SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
  o.innerHTML=`<div class="pn">${h}<br>${btn}</div>`;o.style.display='flex';
  const go=()=>{o.style.display='none';newRun(true);playing=true};
  if($('next'))$('next').onclick=go;if($('again'))$('again').onclick=()=>{if(MODE!=='free')EX={n:5,i:0,ev:[],used:[]};go()};if($('home'))$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}

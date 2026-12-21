@@ -57,15 +57,17 @@ const SITS=[['行人和自行车',{PW:1,BI:1}],['对面右转车',{RT:1}],['对�
 const SITK='rt_sit_green-left';let SIT=null,CUR=null;      // SIT：玩家指定的（null＝自动选没练过的，'mix'＝综合）；CUR：这一局实际的
 const sitDone=()=>{try{return JSON.parse(localStorage.getItem(SITK)||'[]')}catch(e){return[]}};
 const sitMark=i=>{try{const d=sitDone();if(!d.includes(i)){d.push(i);localStorage.setItem(SITK,JSON.stringify(d))}}catch(e){}};
-function sitPick(){if(SIT!=null)return SIT;const d=sitDone(),L=SITS.map((x,i)=>i).filter(i=>!d.includes(i));return L.length?L[Math.random()*L.length|0]:'mix'}
+function sitPick(){let c;if(SIT!=null)c=SIT;else{const d=sitDone(),O=[...SITS.map((x,i)=>i),'mix'],L=O.filter(i=>!d.includes(i));      /* 随机：没练完时按编号顺序出下一个没打勾的（综合最后）；全练过以后在所有项里真正随机，不连着出同一项 */
+ if(L.length)c=L[0];else{let last=null;try{last=JSON.parse(localStorage.getItem(SITK+'_last'))}catch(e){}const P=O.filter(i=>i!==last);c=P[Math.random()*P.length|0]}}
+ try{localStorage.setItem(SITK+'_last',JSON.stringify(c))}catch(e){}return c}
 const sitOn=()=>!MKP;
 function ttlSet(){const t=$('ttl');if(!t)return;const base=TT(AM?'左转箭头':'绿灯左转');
- if(sitOn()){t.textContent=base+'-'+(DIFF!=='hard'?TT('简单'):AM?TT('困难'):CUR==='mix'?TT('综合'):CUR+1)+(window.LICT?' · '+LICT():'')+' ▾';t.classList.add('dd')}else{t.textContent=base;t.classList.remove('dd')}}
+ if(sitOn()){t.textContent=base+'-'+(DIFF!=='hard'?TT('简单'):AM?TT('困难'):CUR==='mix'?SITS.length+1:CUR+1)+(window.LICT?' · '+LICT():'')+' ▾';t.classList.add('dd')}else{t.textContent=base;t.classList.remove('dd')}}
 function sitMenu(open){const m=$('sitm');if(!m)return;
  if(!open){m.style.display='none';if(sitMenu.was)playing=true;sitMenu.was=false;return}
  sitMenu.was=playing&&R&&!R.over;playing=false;const d=sitDone();
  const it=(v,label,on)=>`<button data-v="${v}" class="${on?'cur':''}">${label}</button>`;
- const H=DIFF==='hard';if(AM)m.innerHTML=it('easy',TT('简单'),!H)+it('mix',TT('困难'),H);else m.innerHTML=it('easy',TT('简单（没有对面车）'),!H)+`<div class="hd">${TT('困难')} · ${TT('已练')} ${d.length}/${SITS.length}</div>`+it('auto',TT('随机'),H&&SIT==null)+SITS.map((x,i)=>it(i,(i+1)+'  '+TT(x[0])+(d.includes(i)?'  ✓':''),H&&SIT===i)).join('')+it('mix',TT('综合（多种叠加）'),H&&SIT==='mix');
+ const H=DIFF==='hard';if(AM)m.innerHTML=it('easy',TT('简单'),!H)+it('mix',TT('困难'),H);else m.innerHTML=it('easy',TT('简单（没有对面车）'),!H)+`<div class="hd">${TT('困难')} · ${TT('已练')} ${d.length}/${SITS.length+1}</div>`+it('auto',TT('随机'),H&&SIT==null)+SITS.map((x,i)=>it(i,(i+1)+'  '+TT(x[0])+(d.includes(i)?'  ✓':''),H&&SIT===i)).join('')+it('mix',(SITS.length+1)+'  '+TT('综合（多种叠加）')+(d.includes('mix')?'  ✓':''),H&&SIT==='mix');
  m.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=b.dataset.v;if(v==='easy'){DIFF='easy';SIT=null}else{DIFF='hard';SIT=v==='auto'?null:v==='mix'?'mix':+v}LASTK=null;sitMenu.was=false;m.style.display='none';$('ov').style.display='none';newRun(true);playing=true});
  m.style.display='block'}
 const pedD=(p,t)=>{if(p.dd!=null)return p.dd;let d=0;const g=p.sg;for(let i=0;i<g.length;i++){const a=g[i].t,b=i+1<g.length?g[i+1].t:1e9;if(t<=a)break;d+=g[i].v*(Math.min(t,b)-a)}return d};
@@ -455,13 +457,13 @@ function lights(){const sc=R.sc,t=R.t,f=front(R.u);
  if(R.xyT!=null&&R.xrT==null&&t>=R.xyT+2){R.xrT=t;setHeads(CHEADS,'r')}
  if(R.xrT!=null&&R.arrowL==null&&t>=R.xrT+1&&R.u<ce&&!R.cmt){R.arrowL=t;R.arrow='g';setArrow('g',ME);banner('左转箭头绿灯：可以直接左转','#2ee66b')}}
 function cardsHtml(list){return'<div class="cards">'+list.map(e=>`<div class="card"><img src="${e.img}"><b>${e.title}${SER.includes(e.tk)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>'}
-function finish(){R.over=true;R.sig=false;$('sg').style.display='none';mk();const o=$('ov');let h;if(typeof CUR==='number')sitMark(CUR);ttlSet();
+function finish(){R.over=true;R.sig=false;$('sg').style.display='none';mk();const o=$('ov');let h;if(CUR!=null)sitMark(CUR);ttlSet();
  const turned=R.u>=ce;
  if(turned&&R.kr&&!R.kr.right&&!R.crash&&R.hitT==null&&!R.ev.some(e=>e.key==='keepRight'))ev('noRight');
  if(R.kr&&R.kr.doneT!=null&&R.kr.sig&&R.kr.sigT<R.kr.doneT)ev('lcSigOn');      // 换完车道到结束一直没关转向灯      // 转完弯一直到结束都没有换到右车道（考官也没来得及提醒）：扣最低一档
  if(!R.ev.length)h=turned&&R.arrowL!=null?'<h2>驾驶总结</h2><div class="st">★★★</div><p>灯变黄时停在了停车线后面，等横向绿灯过去，左转箭头亮了再左转，处理正确。</p>':turned?'<h2>驾驶总结</h2><div class="st">★★★</div><p>进入路口等候，看清对面车流、右转车和行人，空档足够再转，绿灯左转处理得很好。</p>':R.sc.Y7&&R.light==='r'?'<h2>驾驶总结</h2><div class="st">★★★</div><p>灯变黄时你离停车线还有足够距离，停在了停车线后面，处理正确。</p>':'<h2>驾驶总结</h2><p>你一直没有完成左转。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
- if(CUR!=null)h+='<p class="mu">'+TT('这次的情况')+'：'+(CUR==='mix'?TT('综合（多种叠加）'):(CUR+1)+' '+TT(SITS[CUR][0]))+(SIT==null?' · '+TT('已练')+' '+sitDone().length+'/'+SITS.length:'')+'</p>';
+ if(CUR!=null)h+='<p class="mu">'+TT('这次的情况')+'：'+(CUR==='mix'?(SITS.length+1)+' '+TT('综合（多种叠加）'):(CUR+1)+' '+TT(SITS[CUR][0]))+(SIT==null?' · '+TT('已练')+' '+sitDone().length+'/'+(SITS.length+1):'')+'</p>';
  o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // ================= 左转后换到右车道（靠右行驶） =================

@@ -67,7 +67,7 @@ const RLP=path([[95,2.75],...Array.from({length:31},(_,i)=>rlb(i/30)),[-2.75,-17
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;UEND=UENDG;parkAll();
  const hard=DIFF==='hard',easy=!hard;
  if(window.SITUI&&hard){SITUI.begin();SITUI.refresh()}
- const SIT=hard&&!window.MOCK?(sitN()?SITUI.cur:Math.random()*4|0):null;      // 模拟考的困难还是原来的全部叠加
+ const SIT=hard&&!window.MOCK?(sitN()?SITUI.cur:window.SITUI&&SITUI.cur==='mix'?null:Math.random()*4|0):null;      // 模拟考的困难还是原来的全部叠加
  const cyc=hard&&(SIT==null||SIT===1||SIT===2);      // 变灯：情况 1、2 和模拟考
  const TR=makeTraffic(cyc,hard,SIT===1||SIT===2?-.5:null);      // 情况 1、2：你停下的时候横向刚变红灯
  if(SIT===3){TR.list.forEach(c=>c.tc+=6);TR.Tg+=6}      // 情况 3：横向直行车流晚一点来（先放右边的左转车）
@@ -301,7 +301,7 @@ function finish(){R.over=true;R.sig=false;$('sg').style.display='none';mk();cons
  const turned=R.u>=ce;
  if(!R.ev.length)h=turned?'<h2>驾驶总结</h2><div class="st">★★★</div><p>完全停车、看清左边、找到空档再转，红灯右转处理得很好。</p>':'<h2>驾驶总结</h2><p>你一直没有转弯。红灯右转不是必须的，看不清或没有把握时可以等绿灯；但路考时考官通常希望你在安全的空档里完成右转。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
- if(window.SITUI&&SITUI.cur!=null&&R.sit!=null){if(typeof SITUI.cur==='number')SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
+ if(window.SITUI&&SITUI.cur!=null&&R.hard!==false&&(R.sit!=null||SITUI.cur==='mix')&&!window.MOCK){SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
  o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // ================= 渲染循环 =================
