@@ -140,7 +140,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  [55,100,150,205,260].forEach(d=>add('F',ZF1,X0+d+Math.random()*8,22.2));[-40,-85].forEach(d=>add('F',ZF1,X0+d,22.2));      // 这条车道车多，大家都只开 80 左右
  for(let k=0;k<34;k++)add('F',ZF2,XW+k*100+Math.random()*30,27+Math.random()*2);      // 左边一条车道开 100 左右
  // 最右的出口专用道：一团一团的车（2～3 辆、间距 33～38 米），团和团之间 120～160 米的空档；车速约 108，比你快：一团车从后面超过去以后，就有空档可以换过去，换过去要马上加速跟上。它们到出口都走匝道
- {const VR1=30,uX=x=>x-XW,c0=X0+15+Math.random()*20,gp=()=>R.hard?70+Math.random()*25:125+Math.random()*35,sp=()=>R.hard?29+Math.random()*5:33+Math.random()*5;      /* 困难：空档小一些、不等距 */let x=c0+gp()/2,k=0,n=2+(Math.random()*2|0);
+ {const VR1=30,uX=x=>x-XW,c0=X0+15+Math.random()*20,gp=()=>R.hard?85+Math.random()*30:125+Math.random()*35,sp=()=>R.hard?38+Math.random()*10:33+Math.random()*5;      /* 困难：空档小一些、不等距 */let x=c0+gp()/2,k=0,n=2+(Math.random()*2|0);
   while(x<XG-150){add('P',0,uX(x),VR1);if(++k===n){x+=gp();k=0;n=2+(Math.random()*2|0)}else x+=sp()}
   x=c0-55-Math.random()*10;k=0;n=2+(Math.random()*2|0);while(x>X0-900){add('P',0,uX(x),VR1);if(++k===n){x-=gp();k=0;n=2+(Math.random()*2|0)}else x-=sp()}}
  for(let k=0;k<30;k++)add('F',ZF3,XW+k*115+Math.random()*30,30.5+Math.random()*2);      // 左车道快一些
@@ -286,7 +286,9 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
    if(R.mz==null&&Math.abs(R.d)<2.7){const g=R.u-c.s-4.6;if(g>-1&&g<80){const need=Math.sqrt(R.v*R.v+2*4*Math.max(0,g-6));if(need<vt){vt=need;if(c.cv-R.v>.5&&(c.cv*c.cv-R.v*R.v)/(2*Math.max(.5,g-2))>3.2&&!c.hk&&(R.lc||t-R.lastDone<3)){c.hk=true;honk()}}}}}
   R.cars.forEach(o=>{if(o===c||o.gone||o.road!==c.road||o.lane!==c.lane)return;const g=(o.s-c.s)*sg-4.6;if(g>-1&&g<80)vt=Math.min(vt,Math.sqrt(o.cv*o.cv+2*2.5*Math.max(0,g-Math.max(7,FGAP(o.cv)))))});
   if(c.road==='F'&&onHwy()&&Math.abs(p[1]-c.lane)<2.7){const g=(p[0]-c.s)-4.6;if(g>-1&&g<80){const need=Math.sqrt(R.v*R.v+2*4*Math.max(0,g-6));if(need<vt){vt=need;if(c.cv-R.v>.5&&(c.cv*c.cv-R.v*R.v)/(2*Math.max(.5,g-2))>3.2&&!c.hk&&(R.lc||t-R.lastDone<3)){c.hk=true;honk()}}}}
-  if(c.pace){const e=(c.s-R.u)-c.po;if(Math.abs(e)<3)c.got=1;if((c.got&&Math.abs(e)>10)||t-c.pT>16||R.d<1||R.ph>=3||(R.lc&&R.lc.cross)){c.pace=0;c.vd=c.v0}      /* 盲点里的车：你明显加速或减速甩开它（差 10 米），或 16 秒后，才恢复自己的车速 */
+  if(!POL&&c.road==='P'&&!R.cty&&R.sig==='R'&&t-R.sigT>4&&R.d>1.5&&!R.lc&&R.ph===1){const rel=c.s-R.u,ah=R.cars.filter(o=>o.road==='P'&&!o.gone&&o.s>R.u).map(o=>o.s-R.u-4.6);if(rel<3&&rel>-30&&!R.cars.some(o=>o!==c&&o.road==='P'&&!o.gone&&o.s-R.u>rel&&o.s-R.u<3)&&(!ah.length||Math.min(...ah)>14)){R.cty=c;c.ctyT=t}}      /* 你打右转灯够久、前面有空档：右后方最近的那辆车收一点油，让你进来（不急刹） */
+  if(R.cty===c){const rel=c.s-R.u;if(R.d<1||R.ph>=3||t-c.ctyT>10||c.gone){R.cty=null;R.ctyDone=1}else{c.pace=0;const tg=rel>-22?R.v-2.5:R.v;vt=Math.min(vt,Math.max(tg,c.cv-3))}}
+  if(c.pace){const e=(c.s-R.u)-c.po;if(Math.abs(e)<3&&!c.got){c.got=1;c.gotT=t}if((c.got&&Math.abs(e)>10)||t-c.pT>10||(c.got&&t-c.gotT>4)||(R.sig==='R'&&t-R.sigT>4)||R.d<1||R.ph>=3||(R.lc&&R.lc.cross)){c.pace=0;c.vd=c.v0}      /* 盲点里的车：你明显加速或减速甩开它（差 10 米），或 16 秒后，才恢复自己的车速 */
    else{vt=Math.min(vt,Math.max(15,Math.min(32,R.v-.6*e)));const pv=c.cv;c.cv=c.cv>vt?Math.max(vt,c.cv-(c.got?1.2:4)*dt):Math.min(vt,c.cv+(c.got?.8:2)*dt);      /* 开过来时正常加减速；到了盲点以后跟着你的车速（变速慢一些） */c.bOn=pv-c.cv>.7*dt;c.s+=c.cv*dt;return}}
   {const pv=c.cv;c.cv=c.cv>vt?Math.max(vt,c.cv-(c.cv-vt>4?6:2.5)*dt):Math.min(vt,c.cv+1.2*dt);      /* 别的车：加减速都比较均匀，只有快撞上才急刹 */const de=(pv-c.cv)/Math.max(dt,1e-3);c.bOn=de>.7||(c.bOn&&de>.15)}c.s+=c.cv*sg*dt;      /* 在减速：刹车灯亮 */
   {const s0=c.s;if(c.road==='A'){if(c.vd<0&&c.s<-300)c.s+=1000;if(c.vd>0&&c.s>1400)c.s-=1000}if(c.road==='W'&&c.s<XW)c.s+=XLEN;if(c.road==='F'&&c.s>XW+XLEN)c.s-=XLEN;
