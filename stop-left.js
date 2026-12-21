@@ -169,7 +169,6 @@ const TXT={
  gLookRN:["左转前没有看右边","右边横路上有车和你同时到路口。它有停牌、要让你，但 G 牌路考左转前也要转头看右边（按“右侧观察”），确认它真的停下来让你。"],
  noLookN:["左转前没有观察","没有停牌的路口左转：转之前要看清对面的来车、你要转进去那条路上的行人（左侧观察），也要看一眼右边。"],
  yieldW:["延误交通：路权没弄清","横路两边有停牌、你这条路没有：停牌后的车必须让你，哪怕你是左转、它是直行。对面没车、没有行人时就该果断转弯。停在路口一直等，后面的车按喇叭，横路的车也不知道该不该走——这就是延误交通，根源是路权没弄清。"],
- hesitateN:["对面没有车却一直不转","没有停牌、对面也没有来车的时候，要果断左转。停在路口等太久，后面的车会被你挡住，也算犹豫不决。"],
  crash:["和别的车相撞","左转要让横路两个方向的车。看不清就慢慢前移再看，确认两边都有足够的空档再走。"]};
 if(AW4){TXT.stopOnCross=["停车压到了停车线","有停车线时，车头要停在粗白停车线后面，不要压线，更不能停到人行横道上。"];TXT.stopFar=["停车离停车线太远","车头要停在接近停车线的地方（1～2 米内）。停得太远，别的车看不出你已经停好在等。"];
  TXT.noStop=["停牌前没有完全停车","停牌路口必须在停车线前完全停住（车速为 0）。慢慢滑过去（rolling stop）在路考里是严重错误。"];
@@ -410,7 +409,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   if(R.creep&&R.v>.1)R.stopped=false;
   if(R.sig&&R.sigZ!=null&&!R.ls&&R.sigZ>SL-15){R.ls=1;ev('lateSig')}
   // 有安全空档、看得清、两边都看过，却一直不走
-  if(NOSTOP&&R.v<.05&&((t*4|0)!==(R.lastP||0))){R.lastP=t*4|0;const ok=!pedNear()&&!ped2In()&&!predO()&&!rtNear();R.safeT=ok?R.safeT+.25:0;if(R.safeT>8&&!R.ev.some(e=>e.key==='yieldW'))ev('hesitateN')}      /* 和“阻碍交通”是同一个错误：已经判过就不再判 */      /* 停在路口：对面没车、没行人，等了 8 秒还不转 */
+      /* 停在路口：对面没车、没行人，等了 8 秒还不转 */
   if(!AW4&&!NOSTOP&&R.stopped&&((t*4|0)!==(R.lastP||0))){R.lastP=t*4|0;const ok=!pedNear()&&!predict()&&!blind()&&lookedLR();R.safeT=ok?R.safeT+.25:R.safeT;if(R.safeT>10)ev('hesitate')}
  }else{const P=R.turnP;if(R.tArc==null&&R.u>=P.arcEnd)R.tArc=t;let vt=R.u<P.arcEnd?6:(AW4&&meIn()?7:11);if(R.tStop)vt=0;if(NOSTOP&&R.chkO&&R.u>=(P.st||0)-.2&&R.v>.3){R.chkO=false;const po=predO(P,R.u);if(rtBlocks()){const q=rtP(R.RT.u);ev('rtYield',{focus:[q[0],q[1]]})}if(po)ev('unsafeO',{focus:[po.x,po.z],add:`（当时那辆车离你约 ${Math.round(po.dist)} 米，车速约 ${po.kmh} km/h）`})}if(NOSTOP&&ped2In()){const q=P(Math.min(R.u+5,P.len-.01)),q0=P(Math.min(R.u+2.3,P.len-.01));if(q[0]<CW1+.6&&q[0]>CW0-1&&q0[0]>CW1-.1)vt=0}      /* 车头已经压进人行横道就不再停在那里（先开过去） */      /* 横路人行横道上有行人：停在人行横道前等他走完 */
  if(NOSTOP&&R.RT&&!R.RT.gone){const b=rtBox();[2.5,4.5].forEach(d=>{const q=P(Math.min(R.u+d,P.len-.01));if(obbHit([q[0],q[1],q[2],2.4,1],b))vt=0});const p1=me();if(b[0]<p1[0]&&Math.abs(b[1]-p1[1])<1.5&&Math.abs(p1[2]-1.5*Math.PI)<.5)vt=Math.min(vt,Math.max(0,(p1[0]-b[0]-9)*1.2))}      /* 对向右转车挡着／在你前面：停下或跟着（不会穿过去） */
