@@ -65,7 +65,7 @@ function sitMenu(open){const m=$('sitm');if(!m)return;
  if(!open){m.style.display='none';if(sitMenu.was)playing=true;sitMenu.was=false;return}
  sitMenu.was=playing&&R&&!R.over;playing=false;const d=sitDone();
  const it=(v,label,on)=>`<button data-v="${v}" class="${on?'cur':''}">${label}</button>`;
- const H=DIFF==='hard';if(AM)m.innerHTML=it('easy',TT('简单'),!H)+it('mix',TT('困难'),H);else m.innerHTML=it('easy',TT('简单（没有对面车）'),!H)+`<div class="hd">${TT('困难')} · ${TT('已练')} ${d.length}/${SITS.length}</div>`+it('auto',TT('自动（没练过的）'),H&&SIT==null)+SITS.map((x,i)=>it(i,(i+1)+'  '+TT(x[0])+(d.includes(i)?'  ✓':''),H&&SIT===i)).join('')+it('mix',TT('综合（多种叠加）'),H&&SIT==='mix');
+ const H=DIFF==='hard';if(AM)m.innerHTML=it('easy',TT('简单'),!H)+it('mix',TT('困难'),H);else m.innerHTML=it('easy',TT('简单（没有对面车）'),!H)+`<div class="hd">${TT('困难')} · ${TT('已练')} ${d.length}/${SITS.length}</div>`+it('auto',TT('随机'),H&&SIT==null)+SITS.map((x,i)=>it(i,(i+1)+'  '+TT(x[0])+(d.includes(i)?'  ✓':''),H&&SIT===i)).join('')+it('mix',TT('综合（多种叠加）'),H&&SIT==='mix');
  m.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=b.dataset.v;if(v==='easy'){DIFF='easy';SIT=null}else{DIFF='hard';SIT=v==='auto'?null:v==='mix'?'mix':+v}LASTK=null;sitMenu.was=false;m.style.display='none';$('ov').style.display='none';newRun(true);playing=true});
  m.style.display='block'}
 const pedD=(p,t)=>{if(p.dd!=null)return p.dd;let d=0;const g=p.sg;for(let i=0;i<g.length;i++){const a=g[i].t,b=i+1<g.length?g[i+1].t:1e9;if(t<=a)break;d+=g[i].v*(Math.min(t,b)-a)}return d};

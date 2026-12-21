@@ -62,7 +62,7 @@ const YONLY=()=>sitN()&&SITUI.cur===2;      // 困难里单独练「黄灯」：
 function pick1(){const hard=MODE==='g'||(MODE==='free'&&DIFF==='hard'),r=Math.random(),P=a=>a[Math.random()*a.length|0];
  if(MODE==='free'&&DIFF==='easy')return['0'];
  if(sitN())return SITF[SITUI.cur]();      // 选定了某一种情况      // 简单：没有过街行人、自行车、警车，也不变黄灯——绿灯直接右转
- if(!hard){if(r<.08)return['6'];if(r<.38)return[P(['5a','5b','5c','5e'])];return pedSet()}
+ if(!hard){if(r<.08)return['6'];if(r<.38)return[P(['5a','5b','5e'])];return pedSet()}
  const n=2+(Math.random()*2|0),K=['P','E','Y'].sort(()=>Math.random()-.5).slice(0,n);
  if(K.includes('E')&&K.includes('Y'))K.splice(K.indexOf(Math.random()<.5?'E':'Y'),1);   // 黄灯局不加警车（变红后就成了红灯右转）
  const E0=K.includes('E')&&!K.includes('P');      // 没有行人的局：警车早点来，你还没进路口
@@ -204,6 +204,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(!R.committed&&u>=uS-1.2){R.committed=true;if(m==='slow'){R.mode=m='turn';mk()}if(GSTD()){if(R.lastMir==null)ev('gMirA');if(R.lastLook==null)ev('gBlindA')}}      // G 牌：接近路口时要看过镜子、看过盲点（两个分开的扣分项）
  if(m==='stop'){const dS=R.stopT-u;if(dS>.1)v=Math.min(v,Math.sqrt(2*R.stopA*dS));else v=0}
  else{const t=vOf(u);v=v>t?Math.max(t,v-5*dt):Math.min(t,v+2.5*dt)}
+  if(R.lc&&R.lc.l5&&lcAct()&&!behind()){const b=R.lc.path(R.lc.u),w2=myPath(u);if(Math.hypot(w2[0]-b[0],w2[1]-b[1])<6.5)v=Math.max(0,v-9*dt)}      /* 黄灯时左转车已经在转：快碰上了系统急刹（不会穿过去），没让它照样判错 */
  if(m==='stop'&&v<.05){v=0;R.stopped=true;
   if(canGo()){R.idle+=dt;const cj=R.peds.some(p=>{if(p.k!=='C')return false;const x=pedPos(p,R.t)[0];return x>14&&x<26});
    if(R.idle>(cj?2:3)+(R.polPassT!=null?3:0)&&!R.dl&&!R.pastY){      /* 警车刚过去：要再看盲点、路口，后车多等 3 秒再按喇叭 */R.dl=true;const w=R.lc&&R.lc.type==='wait'&&R.lc.state==='idle';ev('delay',w?(R.lc.isP?'delayP':'delayL'):'delay');if(w)startLC()}}
@@ -237,7 +238,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
    if(R.light==='red'&&!R.xg&&R.t-R.yT>=2+R.allR){R.xg=true;R.xgT=R.t;setCross('g');setPedSig('X','walk')}      // 本方红灯 2 秒后，横向变绿灯
    if(R.lc&&R.lc.state==='idle'){const ok=c=>c.x>16||c.stopT>.2||c.brk;          // 右转车已停稳（或已转走），左转车才转，两车不同时进入路口
     const me={x:w[0],stopT:R.stT,brk:m==='stop'&&v<2.2},ld=R.ld?{x:myPath(R.ld.u)[0],stopT:R.ld.sT}:null;
-    if(((ok(me)&&(!ld||ok(ld)))||R.lc.w5>0)&&!polHold()){R.lc.w5=(R.lc.w5||0)+dt;if(R.lc.w5>.15){startLC();R.lc.v=4.5}}}
+    if(((ok(me)&&(!ld||ok(ld)))||R.lc.w5>0||(R.cs==='5b'&&R.t-R.yT>=1.2&&!behind()&&R.lc.l5))&&!polHold()){R.lc.w5=(R.lc.w5||0)+dt;if(R.lc.w5>.15){startLC();R.lc.v=4.5}}}
    if(R.wasB&&!behind()){if(m!=='stop'&&R.light==='red')ev('redrun','red');else if(m!=='stop'&&R.yCan)R.yPend=true}
    if(R.yPend&&w[1]+2.35*Math.cos(w[2])>-9.5){R.yPend=false;ev('redrun','yel')}      // 黄灯过线后一直没停、直接开进横向道路   // 黄灯时按了停车但已刹不住过线：可以，停在横向道路前让左转车即可
    if('abe'.includes(R.cs[1])&&!R.pastY&&occ()&&v<.05){R.pastY=true;R.yPend=false}      // 停车时车头压着人行横道：让过左转车后应马上转
@@ -272,6 +273,10 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(R.scT<0&&R.sac){R.sac=null;SACOFF()}
  if(R.scT>=0){R.scT+=dt;const sT=R.scT;if(R.scQ){if(R.scRel==null&&!R.scHold&&sT>1)R.scRel=sT;const tg=R.scRel==null?-1.3:0,ok=SACC(R,tg,dt);if(R.scRel!=null&&ok){R.scT=-1;R.scRel=null;R.yaw=0;R.sac=null}}      /* 离路口近：点一下看一眼左边；按住就一直看左边，松开转回（和其他观察键一样） */
   else{const tg=sT<1.1?-1.1:sT<2.1?.9:0,ok=SACC(R,tg,dt);if(sT>2.1&&ok){R.scT=-1;R.yaw=0;R.sac=null}}}   // 观察路口：眼睛“跳”到左边停约 1 秒，再跳到右边停约 1 秒，跳回前方（像人看东西，不横扫）
+ R.peds.forEach(p=>{if(p.k!=='S'||!p.bike||p.hit||p.blk||p.dd!=null||p.synced)return;const t=R.t,c=pedPos(p,t),pz=myPath(u)[1],vb0=pedSeg(p,t).v;      /* 直行自行车跟着你的车调速：你到路口开始转时，它正好在你右后方约 6 米、比你快，一转弯就追到你右边（不会因为你开得快慢不同，它早就过去了或者远远落在后面） */
+  const set=v=>{p.off+=pedD(p,t);p.sg=[{t,v}]};
+  if(R.committed||c[1]>-22){p.synced=true;set(vb0);p.sg.push({t:t+.8,v:7.5});return}
+  if(t<1)return;const vb=Math.max(0,Math.min(8.5,v+.6*(pz-6-c[1])));set(vb0+(vb-vb0)*Math.min(1,2*dt))});
  R.peds.forEach(p=>{if(!p.bike||p.hit)return;const c=pedPos(p,R.t),a=myPath(u),ahead=a[1]-c[1],blk=c[1]<-9&&ahead>0&&ahead<3.7&&Math.abs(a[0]-c[0])<1.4;   // 你的车挡在自行车道里：自行车刹车停在后面
   if(blk||p.dd!=null){if(p.dd==null)p.dd=pedD(p,R.t);const vb=blk?0:Math.min(5,(p.vb||0)+3*dt);p.vb=vb;p.blk=blk;p.dd+=vb*dt;p.sg=[{t:0,v:vb}]}});
  R.peds.forEach(p=>{if(p.hit||!p.o.visible||p.hide)return;const c=pedPos(p,R.t),a=myPath(u),dx=c[0]-a[0],dz=c[1]+(p.oz||0)-a[1],fw=dx*Math.sin(a[2])+dz*Math.cos(a[2]),lat=dx*Math.cos(a[2])-dz*Math.sin(a[2]);
