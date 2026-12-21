@@ -120,6 +120,7 @@ function endLook(){R.lookT=-1;R.yaw=0;R.pit=0;R.bsBack=null;const q=R.lkQ;R.lkK=
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 // ---------- 提示 ----------
 const TXT=Object.assign({
+ delay:["延误交通","没有明显的车流和行人，你还停着不走，后车按了喇叭。停稳、看清楚了就要走；视线被挡就慢慢往前挪出来看。"],
  noStop:["没有完全停车","红灯右转前，必须在停车线后完全停住（车速为 0），然后再观察、再转。慢慢滑过停车线不算停车，路考直接不合格。"],
  yieldX:["没有让行横向直行车","你转弯时，横向有直行车正开过来或已经在路口里。红灯右转要让横向的车：两条车道都要看，左道（内道）的车虽然不会和你进同一条车道，也不能和它同时进入路口。要等到明显的空档再转。"],
  yieldP:["没有让行过街行人","你车头前的人行横道上有行人在过街（横向是绿灯，他们有路权），你就开了过去。要等行人走过你的车头、离开你的路线再走。"],
@@ -182,6 +183,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(v<.05&&m==='stop'){v=0;R.stT+=dt;if(R.stopAt==null||R.stT<dt*1.5)R.stopAt=R.t;if(!R.full&&front(u)[1]<-11.5){R.full=true;R.fullT=R.t;const fz=front(u)[1];if(fz>=-15.1)ev('stopXw');else if(fz>-17)ev('stopOver')}}      // 第一次完全停车：停在哪里都算停了，但停过线、停在人行横道上要扣分else R.stT=0;      // 车头在停车线后完全停住
  u+=v*dt;R.v=v;R.u=u;
  const a=myPath(u),f=front(u);
+ dlStep(dt,a,f);
  // 没有完全停车就过了停车线
  if(!R.full&&!R.ns&&R.tG==null&&f[1]>-11.5){R.ns=true;ev('noStop')}
  if(R.s4rel&&!R.s4go&&R.t>=R.s4rel){R.s4go=true;setHeads(CHEADS,'g');setPedSig('X','walk');R.TR.list.forEach(c=>c.stop=false)}      // 右边的左转车转完，横向直行变绿灯
@@ -266,6 +268,19 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  {const fo=R.fol;const gap=u-fo.u-4.6;let vt=Math.max(0,Math.min(R.v+3,2.2*(gap-2.5)));if(myPath(fo.u)[1]>-19.6)vt=Math.min(vt,Math.sqrt(2*4*Math.max(0,uS-fo.u)));fo.v=fo.v>vt?Math.max(vt,fo.v-6*dt):Math.min(vt,fo.v+3*dt);fo.u=Math.min(fo.u+fo.v*dt,u-4.6)}
  if(u>=UEND||R.t>90+R.lead)finish()}
 // ---------- 变灯：横向黄灯 → 横向红灯（全红 2 秒）→ 两个方向左转箭头 → 箭头变黄 → 本方直行绿灯 ----------
+// 停稳以后：没有明显车流、行人、左转车，还一直不走——后车按喇叭，判延误交通（简单、困难、G2、G 都一样）；再不走，过一会儿再按一次
+function rrClear(a){const t=R.t;
+ if(R.TR.list.some(s=>s.x<a[0]+1&&(s.x>-14||(a[0]-s.x)/Math.max(1,s.cv||s.v||1)<5)))return false;      // 横向车在路口里或 5 秒内就到
+ if(R.peds.some(p=>{if(p.hit)return false;const c=pedPos(p,t),mv=pedSeg(p,t).v>0;
+  if(p.bike)return Math.abs(c[1]+8.75)<1&&c[0]>a[0]-35&&c[0]<a[0]+2;
+  if(p.k==='A')return mv&&c[1]>-11.5&&c[1]<9.6;
+  if(!(c[1]>-17&&c[1]<-9))return false;const n=pedPos(p,t+.5),vx=n[0]-c[0];      // 人行横道上：在你车头前到右转路线这一段，或正朝这一段走过来；已经走远（往左走开）的不算
+  return (c[0]>-4&&c[0]<12.5)||(c[0]<=-4&&c[0]>-9&&vx>.05)||(c[0]>=12.5&&c[0]<17&&vx<-.05)}))return false;      // 人行横道上、正要走上来的行人，骑过来的自行车
+ if(lConf())return false;return true}
+function dlStep(dt,a,f){if(!R.full||R.entered||R.v>.05||R.mode!=='stop'||R.over){R.dlT=0;return}
+ if(!rrClear(a)){if(!R.dlN)R.dlT=0;return}
+ R.dlT=(R.dlT||0)+dt;const see=R.scanClear||R.tG!=null,T0=see?3:6;      // 视线被挡、还没挪出来看：多给几秒
+ if(!R.dlN&&R.dlT>T0){R.dlN=1;honk();ev('delay')}else if(R.dlN===1&&R.dlT>T0+6){R.dlN=2;honk()}}
 function cycle(dt){const C=R.cy,t=R.t;
  if(C.ph===0&&t>=C.Tc-5){C.ph=1;setPedSig('X','flash')}      // 行人灯先闪，再变红手，然后横向才变黄
  if(C.ph===1&&t>=C.Tc-3){C.ph=2;setPedSig('X','hand')}
