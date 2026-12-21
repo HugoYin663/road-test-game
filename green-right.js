@@ -56,18 +56,18 @@ function pedSet(nbMax){const P=a=>a[Math.random()*a.length|0],L=[],q=Math.random
 // 简单（随机驾驶）：什么情况都没有，直接转；模拟考 G2：每个路口一种（行人和自行车／黄灯／警车）；困难：行人、警车、左转车、黄灯里 2–4 种叠在一起
 // 困难（随机驾驶）的 5 种情况：标题下拉菜单可以选（lib/sit.js）
 window.SITDEF={key:'rt_sit_green-right2',item:'free|hard',list:['行人','自行车','黄灯','警车'],      /* 对面左转车并进了黄灯（绿灯时它路权比你低，没难度；变黄时要按自己的位置决定让不让它） */when:()=>MODE==='free'&&DIFF==='hard'};
-const SITF=[()=>{let L;do L=pedSet().filter(c=>c!=='3a');while(!L.length);return L},()=>['3a'],()=>[['5a','5b'][Math.random()*2|0]],()=>Math.random()<.5?[...pedSet(),'E']:['E0']];      /* 黄灯：每次都在你接近停车线时变黄（不出“进了横路才变黄”那种直接能转的）；警车：一半是让完行人再来，一半是你还没进路口就从左边鸣笛开来（要停在停车线后） */
+const SITF=[()=>{let L;do L=pedSet().filter(c=>c!=='3a');while(!L.length);return L},()=>['3a'],()=>['5a'],()=>Math.random()<.5?[...pedSet(),'E']:['E0']];      /* 黄灯：每次都在你接近停车线时变黄（不出“进了横路才变黄”那种直接能转的）；警车：一半是让完行人再来，一半是你还没进路口就从左边鸣笛开来（要停在停车线后） */
 const sitN=()=>window.SITUI&&typeof SITUI.cur==='number'&&SITDEF.when();
 const YONLY=()=>sitN()&&SITUI.cur===2;      // 困难里单独练「黄灯」：没有行人、自行车，只有变灯和对面左转车
 function pick1(){const hard=MODE==='g'||(MODE==='free'&&DIFF==='hard'),r=Math.random(),P=a=>a[Math.random()*a.length|0];
  if(MODE==='free'&&DIFF==='easy')return['0'];
  if(sitN())return SITF[SITUI.cur]();      // 选定了某一种情况      // 简单：没有过街行人、自行车、警车，也不变黄灯——绿灯直接右转
- if(!hard){if(r<.08)return['6'];if(r<.38)return[P(['5a','5b','5e'])];return pedSet()}
+ if(!hard){if(r<.08)return['6'];if(r<.38)return['5a'];return pedSet()}
  const n=2+(Math.random()*2|0),K=['P','E','Y'].sort(()=>Math.random()-.5).slice(0,n);
  if(K.includes('E')&&K.includes('Y'))K.splice(K.indexOf(Math.random()<.5?'E':'Y'),1);   // 黄灯局不加警车（变红后就成了红灯右转）
  const E0=K.includes('E')&&!K.includes('P');      // 没有行人的局：警车早点来，你还没进路口
  const L=[];if(K.includes('P'))L.push(...pedSet());
- if(K.includes('Y'))L.push(K.includes('P')?P(['5a','5b']):P(['5a','5b','5e']));
+ if(K.includes('Y'))L.push('5a');
  if(K.includes('E'))L.push(E0?'E0':'E');
  return L}
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;const d=Math.min(1,Math.max(0,(round-1)/2));
