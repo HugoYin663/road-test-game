@@ -225,6 +225,7 @@ details.route summary{cursor:pointer}
       <ul style="margin:6px 0 0;padding-left:20px">
         <li><span class="zh"><b>简单</b>：车少、人少。<b>困难</b>：车多、人多，还会遇到更复杂的情况；有的项目可以点游戏上方的标题，选具体练哪一种。</span><span class="en"><b>Easy</b>: light traffic, few pedestrians. <b>Hard</b>: busy traffic and trickier situations; in some skills you can tap the title at the top to pick a specific situation.</span></li>
         <li><span class="zh"><b>按键</b>：屏幕上有哪些键，就由你控制哪些；没有按键的，由系统控制。比如路口转弯没有油门、刹车键，车速和方向盘由系统控制，你来控制什么时候停、什么时候转；上高速有油门和刹车，车速就由你控制。每个项目开始时会提示“你来控制……”。</span><span class="en"><b>Buttons</b>: you control whatever has a button on screen; anything without a button is handled by the system. For example, turning at an intersection has no gas or brake buttons, so the system handles speed and steering while you decide when to stop and when to turn; on the highway you get gas and brake, so the speed is up to you. Each skill opens with a short “You control…” hint.</span></li>
+        <li><span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:#15397a;color:#fff;font-size:9px;font-weight:800;line-height:20px;text-align:center;vertical-align:1px;margin-right:4px">HY</span><span class="zh"><b>HY Coach</b>：练习时，你的随车教练会在你操作有问题时马上提醒你；模拟考像真的路考一样不提醒，考完统一看总结。</span><span class="en"><b>HY Coach</b>: while you practise, your in-car coach points out problems the moment they happen. Mock tests are like the real thing — no tips during the test, just a summary at the end.</span></li>
         <li><span class="zh">每个项目开始前的<b>本局说明</b>，讲这一项要遵守的交规和路权，评分就按这些规则。</span><span class="en">Each skill's <b>Rules for this skill</b> lists the traffic rules and right-of-way it is scored on.</span></li>
       </ul></details>
     <div class="licbar"><span class="lb"><span class="zh">按哪种路考标准练</span><span class="en">Practise to the</span></span>
@@ -235,12 +236,12 @@ details.route summary{cursor:pointer}
   </div>
 </div>
 
-<script src="lib/mockfx.js?v=1221h"></script>
-<script src="lib/voice.js?v=1221h"></script>
-<script src="lib/sheet.js?v=1221h"></script>
+<script src="lib/mockfx.js?v=1221i"></script>
+<script src="lib/voice.js?v=1221i"></script>
+<script src="lib/sheet.js?v=1221i"></script>
 <script>
 // 版本号：改了哪个项目就改这里，让手机重新下载
-const V='1221h';
+const V='1221i';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==V){let k='';try{k=sessionStorage.getItem('rt_rl')||''}catch(e){}if(k!==v){try{sessionStorage.setItem('rt_rl',v)}catch(e){}location.replace(location.pathname+'?r='+v+location.hash)}}}).catch(()=>{})}catch(e){}      /* 手机（尤其加到主屏幕的）常常还在用旧的首页：发现有新版本就自动重新载入一次 */
 // ---------- 所有单项（以后模拟考试也按这里的 id 串起来） ----------
 const ITEMS={
