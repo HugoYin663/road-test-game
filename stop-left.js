@@ -152,7 +152,7 @@ const TXT={
  gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中镜”），了解后面的车。"],
  yield4:["四面停牌路口没有按先后顺序让行","四面停牌（ALL WAY）路口：谁先完全停稳谁先走。别的车比你先停下，要等它先通过（离开路口）再走；同时停下时让右边的车。"],
  sigStraight:["直行却打了转向灯","在路口直行不要打转向灯，不然别人会以为你要转弯。"],
- waitTurn:["轮到你了却一直不走","四面停牌路口，前面先到的车都走了、轮到你时，要果断开过去。等太久，别的车会以为你在让它，反而更乱。"],
+ waitTurn:["延误交通","四面停牌路口，先到的车都走了、轮到你时，要果断开过去。一直停着不走，后车按了喇叭。"],waitTurnR:["延误交通：路权不清","四面停牌路口谁先停稳谁先走：你比它先停稳，应该你先走。你停着等它，是让了不该让的车；它不知道该不该走，后车也按了喇叭。"],
  noSig:["左转没有打转向灯","到停牌路口前（约 30 米）就要打左转灯，停车、观察、转弯的整个过程都开着。"],
  lateSig:["转向灯打得太晚","左转灯要在停车之前就打好（离路口约 30 米），让后面和对面的人早知道你要左转。"],
  noStop:["停牌前没有完全停车","停牌路口必须完全停住（车速为 0）；没有停车线时，停在人行横道前。慢慢滑过去（rolling stop）在路考里是严重错误。"],
@@ -174,7 +174,7 @@ if(AW4){TXT.stopOnCross=["停车压到了停车线","有停车线时，车头要
  TXT.noStop=["停牌前没有完全停车","停牌路口必须在停车线前完全停住（车速为 0）。慢慢滑过去（rolling stop）在路考里是严重错误。"];
  TXT.noSig=["右转没有打转向灯","到停牌路口前（约 30 米）就要打右转灯，停车、观察、转弯的整个过程都开着。"];TXT.lateSig=["转向灯打得太晚","右转灯要在停车之前就打好（离路口约 30 米）。"];
  TXT.yield4=[TXT.yield4[0],TXT.yield4[1]+'比你晚停下的车（比如从左边过来、和你转进同一条车道的直行车）要让你先走：轮到你就果断转。']}
-const SER=['yieldW','hesitate','noStop','unsafeL','unsafeR','unsafeO','rtYield','crash','pedYield','yield4'];
+const SER=['yieldW','hesitate','waitTurn','waitTurnR','noStop','unsafeL','unsafeR','unsafeO','rtYield','crash','pedYield','yield4'];
 // 横路车流：dir＝+1 往东（从你左边来），-1 往西（从你右边来）
 function add(dir,x,v){const c=car(C[1+Math.random()*8|0]);live.push(c);const k={c,dir,x,v,cv:v,z:dir>0?ZE:ZWB};R.cars.push(k);return k}
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;
@@ -229,14 +229,14 @@ function aStep(dt){const t=R.t,p=me();
   else if(a.st==='stop'){vt=0;
    const earlier=R.A.filter(b=>b!==a&&b.tStop!=null&&bef(b.tStop,b.k,a.tStop,a.k)&&!cleared(b)).length===0,meDone=R.mode==='turn'&&(AW4?me()[0]>RW+3:me()[1]>RW+3),meFirst=R.stop1!=null&&bef(R.stop1,'P',a.tStop,a.k)&&!meDone,busy=R.A.some(b=>b!==a&&b.st==='go'&&!cleared(b))||meIn();
    const fed=meFirst&&a.off>0&&R.myTurnT!=null&&t-R.myTurnT>6;      /* 轮到你了你一直不走：右边的车等了 6 秒以后就先走了 */
-   if(earlier&&(!meFirst||fed)&&!busy){a.rdy=a.rdy||t;if(t-a.rdy>1.1){a.st='go';if(fed){a.fed=true;ev('waitTurn',{focus:a.P(a.u),add:'（红圈是比你晚到的车：你先停稳，应该你先走。你一直不走，它只好先走了）'})}}}else a.rdy=null}
+   if(earlier&&(!meFirst||fed)&&!busy){a.rdy=a.rdy||t;if(t-a.rdy>1.1){a.st='go';if(fed){a.fed=true;{const j=R.ev.findIndex(e=>e.key==='waitTurn');if(j>=0)R.ev.splice(j,1)}ev('waitTurnR',{focus:a.P(a.u),add:'（红圈是比你晚到的车：你先停稳，应该你先走。你一直不走，它只好先走了）'})}}}else a.rdy=null}
   else if(a.st==='go'){vt=aIn(a)?7:11;const q=a.P(a.u+3),blk=obbHit([q[0],q[1],q[2],2.4,1],[p[0],p[1],p[2],2.3,.95]);if(blk){vt=0;if(!a.hk&&R.v>.2){a.hk=1;honk()}}
    if(a.u>a.P.len-3||Math.abs(a.P(a.u)[0])>130||a.P(a.u)[1]<-130){a.st='gone';a.c.visible=false}}
   a.v=a.v>vt?Math.max(vt,a.v-6*dt):Math.min(vt,a.v+2.2*dt);a.u+=a.v*dt;
   {const q=a.P(a.u);for(let k=0;k<30&&obbHit([q[0],q[1],q[2],2.3,.95],[p[0],p[1],p[2],2.3,.95]);k++){a.u-=.1;a.v=0}}})      /* 无论如何不会开进你的车里 */
  // 轮到你的时刻
  if(R.myTurnT==null&&R.mode!=='turn'&&R.stopped&&myTurn())R.myTurnT=t;
- if(R.myTurnT!=null&&R.mode!=='turn'&&R.stopped&&!pedNear()&&lookedLR()&&t-R.myTurnT>6&&!R.A.some(a=>a.fed))ev('waitTurn')}
+ if(R.myTurnT!=null&&R.mode!=='turn'&&R.stopped&&!pedNear()&&lookedLR()&&t-R.myTurnT>5&&!R.A.some(a=>a.fed)&&!R.ev.some(e=>e.key==='waitTurn'||e.key==='waitTurnR')){const later=R.A.some(a=>a.st!=='gone'&&a.st!=='go'&&a.tStop!=null&&bef(R.stop1,'P',a.tStop,a.k));ev(later?'waitTurnR':'waitTurn');honk()}}      /* 轮到你还不走：后车按喇叭，延误交通（严重）；有比你晚到的车在等你＝让了不该让的车，路权不清 */
 function banner(t,col,big){const b=$('bn');b.textContent=t;b.style.color=col||'';if(big){const e=$('cf');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
 function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>f.style.opacity=0,1800)}
 function mk(){const on={mirC:R.mir0!=null,sig:!!R.sig,lookL:R.look<0,lookR:R.look>0,stop:R.stopReq&&R.mode!=='turn',creep:R.creep,go:R.mode==='turn'};document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',!!on[b.dataset.m]))}
