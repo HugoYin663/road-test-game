@@ -119,7 +119,7 @@ function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout
 function toast(t){const b=$('bn');b.textContent=t;setTimeout(()=>b.textContent={green:'绿灯右转',yellow:'黄灯！',red:'红灯'}[R.light],1500)}
 // 违规／危险提示：当场闪现，游戏继续；结束后汇总成卡片
 const TXT=Object.assign({
- cut:["对面左转车抢行","对面的左转车在你进入路口的同时启动了。它通常转入左侧车道，你转入右侧车道，两车会肩并肩同时进入路口，这是应避免的危险时刻。错在抢行的它，但你看到它启动后，只有确认能错开进入路口才可以继续，否则要先停车让它先转。"],
+ cut:["没有防御性避让：对面左转车抢行（危险动作）","对面的左转车在你进入路口的同时启动了。它通常转入左侧车道，你转入右侧车道，两车会肩并肩同时进入路口，这是应避免的危险时刻。错在抢行的它，但你看到它启动后，只有确认能错开进入路口才可以继续，否则要先停车让它先转。"],
  delay:["延误交通","路口已经没有冲突了，你还停着不走，后车按了喇叭。看清楚了就要马上走。"],
  delayP:["延误交通：路权不清","对面在路口里等着左转的是一辆警车，但它没有闪灯、没有鸣笛，不是在执行紧急任务，就按普通车对待：你有路权，让它就是让了不该让的车，直接转。你停了超过 3 秒，后方鸣笛了。"],
  delayL:["延误交通：路权不清","对面的左转车在等你，你有路权，让它就是让了不该让的车。路口明确没有冲突，你停了超过 3 秒，后方鸣笛，对面的车也趁机转走了。"],
@@ -159,7 +159,7 @@ Object.assign(TXT,{
 function gUI(){const bm=$('bm'),bl=$('bl');if(!bm||!bl)return;bm.style.display='';
  const af=R&&R.u>=ce-6;bm.innerHTML=af?'中镜<small>Mirror</small>':'中、侧镜<small>Mirrors</small>';bl.innerHTML='盲点<small>按住回头看</small>';bl.style.background='#7b5bd6';      /* 镜子橙色、盲点紫色（和换线、下高速的按键一样）；G2、G 一样 */bm.dataset.af=af?1:0}      // 右后观察类的提示晚 2.5 秒再闪，不打扰正在转弯的玩家
 function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noLastLook','noLook2','noScanP'].includes(tk||key))return;      /* G2：转弯不查镜子、盲点观察（没让行人、切自行车道照样是严重错误） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(!EX){if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else coachFlash(TT(t[0]))}if(tk==='delay'||tk==='delayL'||tk==='delayP')honk()}
-const SER=['delay','delayP','delayL','hitP','hitBA','hitBB','xwalk','pedA','pedB','hookA','hookB','red','redR','police','blockX','blockX2'];      // 严重错误：路考直接不合格
+const SER=['cut','delay','delayP','delayL','hitP','hitBA','hitBB','xwalk','pedA','pedB','hookA','hookB','red','redR','police','blockX','blockX2'];      // 严重错误：路考直接不合格
 const lcAct=()=>R.lc&&(R.lc.type==='cut'||R.lc.l5)&&R.lc.state==='run'&&R.lc.path(R.lc.u)[0]<(R.lc.l5?12:20);   // 黄灯局：左转车开过人行横道一带就算转过去了
 const behind=()=>myPath(R.u)[1]<-19.6;
 const occ=()=>{const w=myPath(R.u);return w[1]+2.35*Math.cos(w[2])>=-15};   // 车头压到（或越过）本方人行横道     // 车还在停车线后（车头未压线）     // 车还在停车线后
