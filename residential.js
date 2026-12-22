@@ -37,7 +37,6 @@ const RS_TXT=Object.assign({},pre('hp',{
  noSigR:["靠边前没有打右转灯","先要靠右边停车：看后视镜、打右转灯、回头看右边盲点，再慢慢靠过去。"],
  noMirror:["没有看后视镜","每次起步、换方向之前都要先看后视镜。"],
  noShoulderR:["靠边前没有看右边盲点","靠右边停车前，车身和路平行，按换线的方式做右侧观察：中镜、右镜、回头看右边盲点。"],
- farCurb:["开始调头前离路缘太远","三点调头要先停在离右边路缘 30 厘米以内，路面才够用。"],
  noSigL:["往前左转前没有打左转灯","第一步往前左转之前，要打左转灯、看后视镜、回头看左边盲点。"],
  noShoulderL:["往前左转前没有看左边盲点","第一步往前左转之前，车身和路平行，按换线的方式做左侧观察：中镜、左镜、回头看左边盲点，后面可能有车正开过来。车横在路上以后（夹角超过约 35°），左侧、右侧观察就像路口一样：看侧镜、再看路的左边、右边有没有车和人。"],
  noScan:["开始调头前没有做后方观察","三点调头之前要做后方观察：路上两个方向的车、自行车、行人都要确认没有。"],
@@ -47,8 +46,7 @@ const RS_TXT=Object.assign({},pre('hp',{
  touchCurb:["车轮碰到了路缘","往前、倒车都要在碰到路缘之前停住。"],
  tooMany:["超过三步才调过来","三点调头要在三步（前、后、前）内完成。每一步方向盘要打得够快、够多，到路中间开始回方向盘，停在路缘前。"],
  tpBike:["有自行车过来时没有停车让行","最后一步往前开之前车横在路上，主路上骑过来的自行车有先行权。看到自行车要停住，让它从旁边先过去，再往前开。"],
- unsafe:["来车本来过得去，你一动把它的路挡住了","车停在路的一边时，来车本来能从旁边过去；这时你再动、把空当挤没了，就是抢路权，也很危险。看到来车要停住让它先过。如果你横在路中间、前后都挡着它，可以先挪开给它腾出地方，这不算错。"],
- wrongLane:["调头后没有开在正确的车道","调过头以后要开在新方向的右边车道（原来的对面车道）。"]}),pre('pk',{
+ unsafe:["来车本来过得去，你一动把它的路挡住了","车停在路的一边时，来车本来能从旁边过去；这时你再动、把空当挤没了，就是抢路权，也很危险。看到来车要停住让它先过。如果你横在路中间、前后都挡着它，可以先挪开给它腾出地方，这不算错。"],}),pre('pk',{
  noSigR:["停车前没有打右转灯","平行停车之前：看后视镜、打右转灯（告诉后面的车你要停车）、看右边盲点。"],
  noMirror:["没有看后视镜","开到参考车旁边停车之前，要先看后视镜，确认后面没有车紧跟着。"],
  noShoulderR:["倒车前没有看右边盲点","平行停车倒进去之前，要回头看右边盲点：右后方可能有自行车、行人。"],
@@ -157,7 +155,7 @@ function tpStep(R,dt){const t=R.t;
  if(R.ph===0&&!R.cruise&&R.x>2.45&&!R.c0){R.c0=1;msb('R',{sig:'tp_noSigR',mir:'tp_noMirror',sh:'tp_noShoulderR'})}
  if(R.ph===0&&!R.cruise&&R.v===0&&R.x>2.6&&Math.abs(R.h)<.2){const g=curbGap(1);if(g&&Math.min(g.front,g.rear)<.8){R.ph=1;R.lastDir=0;R.z0=R.z;if(HARD&&Math.random()<.5)R.trT=R.t+.3;      /* 对面来车：一半的概率出现 */tip('你来控制挂挡、方向盘和车的走停')}}
  // 往前、方向盘往左打：这时才算开始调头。停的位置（挡没挡车道口、离路缘多远）也在这时候判——停下后还可以往前后调整
- if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const g=curbGap(1);if(g&&g.rear>.35)E('farCurb')}{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});0}
+ if(R.ph===1&&R.gear==='D'&&R.v>.05&&R.w<-.35){R.ph=2;R.z0=R.z;{const bd=blocksDrive(1);if(bd)ev('blockDrive',bd.txt,bd.mark)}msb('L',{sig:'tp_noSigL',mir:'tp_noMirror',sh:'tp_noShoulderL'});0}
  if(!R.tr&&t>R.trT&&R.ph<3&&(!R.fo||R.fo.gone||R.fo.back&&t-(R.fo.backT||0)>5))trSpawn(R);      /* 后面跟的车超过去 5 秒以后，对面才来车（不会和它迎面撞上，也不会一辆刚过去马上又来一辆） */
  if(HARD){tpFollow(R,dt,()=>E('unsafe'));tpBike(R,dt,()=>E('tpBike'),R.tr)}
  if(R.tr)trafficStep(R,dt);
