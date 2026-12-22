@@ -274,7 +274,7 @@ const RTU=1.5;      // 等行人时刚开始转（车身只偏约 10°），离�
 function rtSig(g){const ms=[];[[-.78,-2.36],[-.72,2.3]].forEach(([x,z])=>{const m=mesh(new T.BoxGeometry(.14,.14,.16),new T.MeshBasicMaterial({color:0xffa31a}),x,.82,z);m.visible=false;g.add(m);ms.push(m)});return ms}      // 右转向灯
 function rtBox(){const q=rtP(R.RT.u);return[q[0],q[1],q[2],2.3,.95]}
 function rtNear(){const K=R.RT;return !!K&&!K.gone&&rtP(K.u)[0]>-20}      // 它刚转走、还在你要去的车道前头：再等一下不算犹豫
-function rtBlocks(){const K=R.RT;if(!K||K.gone)return false;return rtP(K.u)[0]>-9.5}      // 它还没转过人行横道：你不能先转
+function rtBlocks(){const K=R.RT;if(!K||K.gone||K.u<-45)return false;return rtP(K.u)[0]>-9.5}      // 还在 45 米外开过来的不算      // 它还没转过人行横道：你不能先转
 function pETA(){if(R.stopped||R.mode==='turn')return 0;let z=front(),v=R.v,tt=0;while(z<LIM()-1.5&&tt<60){const vt=Math.min(11.1,Math.sqrt(2.8*2.8+2*.6*Math.max(0,LIM()-3-z)));v=v>vt?Math.max(vt,v-2.5*.1):Math.min(vt,v+1.5*.1);z+=Math.max(v,.3)*.1;tt+=.1}return tt+1}      // 你大概还要几秒停到路口边
 function eStep(dt,p,fz){const E=R.E,t=R.t;      // 右边横路的直行车：和你差不多同时停到 STOP 前；你转过去走远了、路口空了，它再往西直行
  if(E.st==='app'){const dE=E.x-E.xs;let tA;if(R.mode==='turn'||R.stopped)tA=dE/6;else tA=Math.max(1.5,pETA()-1);
@@ -409,7 +409,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   // 有安全空档、看得清、两边都看过，却一直不走
       /* 停在路口：对面没车、没行人，等了 8 秒还不转 */
   if(!AW4&&!NOSTOP&&R.stopped&&((t*4|0)!==(R.lastP||0))){R.lastP=t*4|0;const ok=!pedNear()&&!predict()&&!blind()&&lookedLR();R.safeT=ok?R.safeT+.25:R.safeT;if(R.safeT>5&&!R.ev.some(e=>e.key==='hesitate')){ev('hesitate');honk()}}      /* 该走不走：后车按喇叭，延误交通（严重） */
- }else{const P=R.turnP;if(R.tArc==null&&R.u>=P.arcEnd)R.tArc=t;let vt=R.u<P.arcEnd?6:(AW4&&meIn()?7:11);if(R.tStop)vt=0;if(NOSTOP&&R.chkO&&R.u>=(P.st||0)-.2&&R.v>.3){R.chkO=false;const po=predO(P,R.u);if(rtBlocks()){const q=rtP(R.RT.u);ev('rtYield',{focus:[q[0],q[1]]})}if(po)ev('unsafeO',{focus:[po.x,po.z],add:`（当时那辆车离你约 ${Math.round(po.dist)} 米，车速约 ${po.kmh} km/h）`})}if(NOSTOP&&ped2In()){const q=P(Math.min(R.u+5,P.len-.01)),q0=P(Math.min(R.u+2.3,P.len-.01));if(q[0]<CW1+.6&&q[0]>CW0-1&&q0[0]>CW1-.1)vt=0}      /* 车头已经压进人行横道就不再停在那里（先开过去） */      /* 横路人行横道上有行人：停在人行横道前等他走完 */
+ }else{const P=R.turnP;if(R.tArc==null&&R.u>=P.arcEnd)R.tArc=t;let vt=R.u<P.arcEnd?6:(AW4&&meIn()?7:11);if(R.tStop)vt=0;if(NOSTOP&&R.chkO&&R.u>=(P.st||0)-.2&&R.v>.3){R.chkO=false;const po=predO(P,R.u);if(rtBlocks()){const q=rtP(R.RT.u);ev('rtYield',{focus:[q[0],q[1]]});honk()}      /* 没让对向右转车：后车按喇叭，严重错误；同时不再另判“对面来车太近” */
+   if(po&&!rtBlocks())ev('unsafeO',{focus:[po.x,po.z],add:`（当时那辆车离你约 ${Math.round(po.dist)} 米，车速约 ${po.kmh} km/h）`})}if(NOSTOP&&ped2In()){const q=P(Math.min(R.u+5,P.len-.01)),q0=P(Math.min(R.u+2.3,P.len-.01));if(q[0]<CW1+.6&&q[0]>CW0-1&&q0[0]>CW1-.1)vt=0}      /* 车头已经压进人行横道就不再停在那里（先开过去） */      /* 横路人行横道上有行人：停在人行横道前等他走完 */
  if(NOSTOP&&R.RT&&!R.RT.gone){const b=rtBox();[2.5,4.5].forEach(d=>{const q=P(Math.min(R.u+d,P.len-.01));if(obbHit([q[0],q[1],q[2],2.4,1],b))vt=0});const p1=me();if(b[0]<p1[0]&&Math.abs(b[1]-p1[1])<1.5&&Math.abs(p1[2]-1.5*Math.PI)<.5)vt=Math.min(vt,Math.max(0,(p1[0]-b[0]-9)*1.2))}      /* 对向右转车挡着／在你前面：停下或跟着（不会穿过去） */
  if(NOSTOP&&R.W&&R.W.st==='go'&&R.W.x>-RW-3&&R.W.x<RW+3){const p0=me(),q=P(Math.min(R.u+4,P.len-.01));if(obbHit([q[0],q[1],q[2],2.4,1],[R.W.x,ZE,Math.PI/2,2.3,.95]))vt=0}      /* 横路的车正横过路口：先停（不会撞上） */if(AW4){const qq=P(Math.min(R.u+2.5,P.len-.01));R.A.forEach(a=>{if(a.st==='gone')return;const q=a.P(a.u);if(obbHit([qq[0],qq[1],qq[2],2.4,1],[q[0],q[1],q[2],2.3,.95]))vt=0})}      /* 你前面有车挡着：先停（不会穿过去） */
   R.v=vt<R.v?Math.max(vt,R.v-7*dt):Math.min(vt,R.v+2.2*dt);R.u+=R.v*dt;if(AW4?me()[0]>45:me()[0]<(GLT()?-75:-45)){finish();return}      /* G：转完多开一段，有时间看中镜 */}
