@@ -38,7 +38,7 @@ const HI_TXT={
  hitCone:["碰到了锥桶","放了锥桶的车位不能停。开进车位时看着两边的车和锥桶，慢慢开，随时准备停车。"],
  gScanIn:["转弯前没有左右观察","G 牌路考：右转进考场要经过人行横道，车头进去之前要按“左右观察”看左边、右边，确认没有行人、自行车。"],
  noShRIn:["右转前没有看右后方","右转进考场之前要回头看右后方（右盲点）：右边可能有自行车或从后面上来的车。按“右后观察”。"],
- yieldLT:["不清楚路权：停下来让对面的左转车","你右转、对面的车左转，进的是同一个口：右转车的路权比左转车高（左转车要让直行和右转的车），哪怕它先到、先在那里等。没有行人的话，应该直接转进去，不要停下来让它——停下让会让对方不知道该不该走，还会挡住后面的车。只有行人比你路权高。"]};
+ yieldLT:["延误交通：路权不清","你右转、对面的车左转，进的是同一个口：右转车的路权比左转车高（左转车要让直行和右转的车），哪怕它先到、先在那里等。停下来让它，就是让了不该让的车：它不知道该不该走，后车也按了喇叭。没有行人的话，应该直接转进去。"]};
 // 指定车位上方的蓝色箭头
 {const a=new T.Mesh(new T.ConeGeometry(.6,1.4,4),BM(0x1f6feb));a.rotation.x=Math.PI;a.position.set(-SG*PCX,3.2,ZT);scene.add(a)}      // 左边一排：x＝-PCX（画到场景里是 +PCX）
 // 停着的车：只有空车位两边各一辆（头进，车头朝里，能对齐外后视镜）；再往外两边各 2 个车位放红白锥桶（不能停）；其他车位零星几辆车：画得少，转头观察不卡
@@ -112,7 +112,7 @@ function keys(manual){const sh=(id,on)=>{const e=$(id);if(e)e.style.display=on?'
  if(R&&R.ph===0){sh('bsigL',0);sh('bshL',0);sh('bshR',0);sh('bshRR',!manual)}else{sh('bshRR',0);sh('bsigL',1);sh('bshL',1);sh('bshR',1)}
  document.body.classList.toggle('rt2',!!(RT&&R&&R.ph>=2));if(RT&&R&&R.ph>=2)['bwl','bwr'].forEach(id=>{const e=$(id);if(e)e.style.visibility=''});sh('blkR',!!(RT&&R&&R.ph>=2));if(RT&&R&&R.ph>=2){sh('bsigL',0);sh('bsigRR',1);sh('bsigR',1);sh('bshRR',0);sh('bshL',1);sh('bshR',1)}}      /* 进了车道：左转灯换成右转灯（放在左转灯的位置） */      /* 右侧头进：找车位时要“左侧观察”（往左靠之前）、右转灯；转进去前“右后观察” */      /* G：进了考场以后换回停车用的按键 */      /* 右转回考场：只要右转灯和“右后观察”（不用左右镜） */
 // ---------------- 场景 ----------------
-const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟考试：回到考场以后的右侧头进也全部计分（观察、让行、停车位置） */Y:()=>0,TXT:HI_TXT,SER:['noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar','noYieldPass','noYieldPedBack'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
+const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟考试：回到考场以后的右侧头进也全部计分（观察、让行、停车位置） */Y:()=>0,TXT:HI_TXT,SER:['yieldLT','noYieldPedIn','noYieldOnc','notIn','backIn','noYieldCar','noYieldPass','noYieldPedBack'],vmax:2.0,noSplit:true,noBackCheck:true,tiltL:true,keepIns:true,pkYaw:-.35,
  curbs:[{side:1,x:XC,z0:ZA,z1:200},{side:-1,x:-XC,z0:ZA,z1:200}],
  goLabel:'行驶<small>系统继续<br>开</small>',stpLabel:'停车<small>点一下<br>就停住</small>',
  okText:RT?'进停车场前打了右转灯、让了行人；左转进车道前打了灯；找车位前看镜、打右转灯；先看左后方再往左靠、拉开距离；转进去前看了右后方，让了从右边超过去的车；倒车前做了后方观察、等行人走过；车身摆正停在车位正中间，挂 P、拉手刹，做得很好。':'进停车场前打了右转灯、让了行人；左转进车道前打了灯、让了对面的车；找车位前看镜、打灯，看了左边盲点，一次开进车位正中间，车身摆正、和两边的车对齐，挂 P、拉手刹，做得很好。',
@@ -225,7 +225,7 @@ function ltSpawn(){const c=car([0x8e2b2b,0xe8e8e8,0x5a3e36,0x4a4f57][Math.random
 // 你在进口前停下来（不是为了行人）：它在等你、你在等它——等一会儿它先转进去，你这一步算“不清楚路权”
 function ltYieldChk(dt,s){const T=R.LT;if(!T||T.go||T.gone)return;
  const nearIn=s>PATH.L[PATH.i1]-25&&R.auto&&R.auto.i<PATH.i2,ped=R.haz.some(f=>{const d=f();return d!=null&&d<15})||(R.PE&&!R.PE.gone&&Math.abs(R.PE.z-ZC)<9);
- if(nearIn&&R.v<.3&&T.s>=LTP.sW-1.5&&!ped){T.yT+=dt;if(T.yT>1.5&&!R.ev.some(e=>e.key==='yieldLT'))ev('yieldLT');if(T.yT>3.5)T.go=true}else if(R.v>.5)T.yT=0}
+ if(nearIn&&R.v<.3&&T.s>=LTP.sW-1.5&&!ped){T.yT+=dt;if(T.yT>3&&!R.ev.some(e=>e.key==='yieldLT')){ev('yieldLT');honk()}if(T.yT>5)T.go=true}      /* 停下来让不该让的左转车：3 秒后车按喇叭，延误交通：路权不清（严重）；再过 2 秒它先转进去 */else if(R.v>.5)T.yT=0}
 function ltStep(dt){const T=R.LT;if(!T||T.gone)return;
  if(!T.go){const xs=corners().map(q=>q[0]);if(R.ph===9||Math.min(...xs)>SX+LTR+.8)T.go=true}      /* 你的车尾进了考场口：它跟着转进来 */
  let vt=T.go?(T.s<LTP.sW+14?4.5:3.2):Math.min(11,Math.sqrt(2*2.2*Math.max(0,LTP.sW-T.s)));
