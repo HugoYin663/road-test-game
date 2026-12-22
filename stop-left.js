@@ -379,9 +379,10 @@ function startTurn(){const t=R.t;if(pedNear())pedEv();
   R.turnP=turnPath();R.u=0;R.mode='turn';R.stopReq=false;R.creep=false;mk();banner('左转','');return}
  if(!R.everStop)ev('noStop');
  if(!R.sig)ev('noSig');
- if(!lookedLR())ev('noLook');
- if(blind())ev('blindGo');
- const pr=predict();if(pr)ev(pr.why,{focus:[pr.x,pr.z],add:`（当时这辆车离路口约 ${Math.round(pr.dist)} 米，车速约 ${pr.kmh} km/h，约 ${(pr.dist/Math.max(1,pr.kmh/3.6)).toFixed(1)} 秒就到）`});
+ const pe=[];if(!lookedLR())pe.push(['noLook']);
+ if(blind())pe.push(['blindGo']);
+ const pr=predict();if(pr)pe.push([pr.why,{focus:[pr.x,pr.z],add:`（当时这辆车离路口约 ${Math.round(pr.dist)} 米，车速约 ${pr.kmh} km/h，约 ${(pr.dist/Math.max(1,pr.kmh/3.6)).toFixed(1)} 秒就到）`}]);
+ R.pendEv=pe;      /* 先记下，车真正开始转弯时才算；还在直行段就又停下来观察＝等于前移，不算 */
  R.turnP=turnPath();R.u=0;R.mode='turn';R.stopReq=false;R.creep=false;mk();banner('左转','')}
 // ---------- 每一帧 ----------
 function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
@@ -413,6 +414,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
    if(po&&!rtBlocks())ev('unsafeO',{focus:[po.x,po.z],add:`（当时那辆车离你约 ${Math.round(po.dist)} 米，车速约 ${po.kmh} km/h）`})}if(NOSTOP&&ped2In()){const q=P(Math.min(R.u+5,P.len-.01)),q0=P(Math.min(R.u+2.3,P.len-.01));if(q[0]<CW1+.6&&q[0]>CW0-1&&q0[0]>CW1-.1)vt=0}      /* 车头已经压进人行横道就不再停在那里（先开过去） */      /* 横路人行横道上有行人：停在人行横道前等他走完 */
  if(NOSTOP&&R.RT&&!R.RT.gone){const b=rtBox();[2.5,4.5].forEach(d=>{const q=P(Math.min(R.u+d,P.len-.01));if(obbHit([q[0],q[1],q[2],2.4,1],b))vt=0});const p1=me();if(b[0]<p1[0]&&Math.abs(b[1]-p1[1])<1.5&&Math.abs(p1[2]-1.5*Math.PI)<.5)vt=Math.min(vt,Math.max(0,(p1[0]-b[0]-9)*1.2))}      /* 对向右转车挡着／在你前面：停下或跟着（不会穿过去） */
  if(NOSTOP&&R.W&&R.W.st==='go'&&R.W.x>-RW-3&&R.W.x<RW+3){const p0=me(),q=P(Math.min(R.u+4,P.len-.01));if(obbHit([q[0],q[1],q[2],2.4,1],[R.W.x,ZE,Math.PI/2,2.3,.95]))vt=0}      /* 横路的车正横过路口：先停（不会撞上） */if(AW4){const qq=P(Math.min(R.u+2.5,P.len-.01));R.A.forEach(a=>{if(a.st==='gone')return;const q=a.P(a.u);if(obbHit([qq[0],qq[1],qq[2],2.4,1],[q[0],q[1],q[2],2.3,.95]))vt=0})}      /* 你前面有车挡着：先停（不会穿过去） */
+  if(R.pendEv){if(R.u>=(P.st||0)-.3){R.pendEv.forEach(e=>ev(e[0],e[1]));R.pendEv=null}
+  else if(R.tStop&&R.v<.05){const z=me()[1];R.pendEv=null;R.mode='app';R.z=z;R.turnP=null;R.u=0;R.tStop=false;R.v=0;R.stopped=true;R.stopReq=true;R.lastStop=t;mk();return}}      /* 按了行驶、还没开始转又停下：回到路口前停着的状态（相当于前移），刚才的判断作废，再按行驶时重新判断 */
   R.v=vt<R.v?Math.max(vt,R.v-7*dt):Math.min(vt,R.v+2.2*dt);R.u+=R.v*dt;if(AW4?me()[0]>45:me()[0]<(GLT()?-75:-45)){finish();return}      /* G：转完多开一段，有时间看中镜 */}
  // 看左／看右：按住一直看，点一下也会看一眼（至少 0.6 秒）
  if(R.look&&R.lookUp>=R.lookT&&t-R.lookT>.6){R.look=0;mk()}
