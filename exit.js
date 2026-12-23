@@ -165,7 +165,7 @@ function pedStep(dt){const P1=R.P1;if(P1&&!P1.gone){if(P1.x<XC+2.9)P1.x+=P1.v*dt
   const sh=Math.sin(R.h),ch=Math.cos(R.h),fw=(P1.x-R.x)*sh+(P1.z-R.z)*ch-LW.HL,lt=(P1.x-R.x)*ch-(P1.z-R.z)*sh;      /* 用车的方向算：行人在车头前 2.5 米以内、还在你的车道上或正要走进来（从你右边走过来，走过你车的左边才算过去） */
   if(R.v>.3&&fw>-.3&&fw<2.5&&lt>-(LW.HW+.5)&&lt<LW.HW+1.4)ev('noYieldPed');      /* 开着车离行人不到 2.5 米 */
   if(P1.z>75){P1.o.visible=false;P1.gone=1}}
- const PE=R.PE;if(PE&&!PE.gone){if(PE.st==='S'){if(!PE.sy){const tz=ZL+LW.HW+.3,dz=PE.z-tz,dp=R.ph<3?Math.max(0,R.z-LW.HL-ZL)+4.6:Math.max(0,frontX()-(PE.x+4));let tc=dp/Math.max(R.v,2);const E=R.EC;if(E&&!E.gone&&E.x>PE.x-3.5&&E.x<frontX()+1)tc=Math.max(tc,(E.x-(PE.x-3.5))/Math.max(E.v,1.5)+.3);PE.v=Math.min(1.8,Math.max(.7,dz/Math.max(tc,.4)));if(dz<1.5){PE.sy=1;PE.v=1.25}}      /* 从右往左横过出口：按你右转完、开到人行道的时间调步速，你快到人行道时他正好走到你前面（前面在哪儿不重要） */
+ const PE=R.PE;if(PE&&!PE.gone){if(PE.st==='S'){if(!PE.sy){const tz=ZL+LW.HW+.3,dz=PE.z-tz,dp=R.ph<3?Math.max(0,R.z-LW.HL-ZL)+4.6:Math.max(0,frontX()-(PE.x+4));let tc=dp/Math.max(R.v,2);const E=R.EC;if(E&&!E.gone&&E.x>PE.x-3.5&&E.x<frontX()+1)tc=Math.max(tc,(E.x-(PE.x-3.5))/Math.max(E.v,1.5)+.3);if(R.v>1.5||!PE.v0)PE.v=PE.v0=Math.min(1.7,Math.max(1,dz/Math.max(tc,.4)));      /* 只在你正常行驶时估算步速；你减速、停车时他照自己的步子走，不跟着你慢下来 */if(dz<1.5){PE.sy=1;PE.v=1.25}}      /* 从右往左横过出口：按你右转完、开到人行道的时间调步速，你快到人行道时他正好走到你前面（前面在哪儿不重要） */
    PE.z-=PE.v*dt;if(PE.z<ZL-LW.HW-1.6){PE.st='E';PE.v=1.25}place(PE.o,PE.x,PE.z,Math.PI,0)}
   else{PE.x+=PE.v*dt;place(PE.o,PE.x,PE.z,Math.PI/2,0);if(PE.x>-(XC+1.3)+18&&!inView(PE.x,PE.z)){PE.o.visible=false;PE.gone=1}}      /* 过了马路左转，沿着出口南边走进 plaza */
   walk(PE,dt);

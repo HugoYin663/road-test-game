@@ -279,8 +279,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   else{const tg=sT<1.1?-1.1:sT<2.1?.9:0,ok=SACC(R,tg,dt);if(sT>2.1&&ok){R.scT=-1;R.yaw=0;R.sac=null}}}   // 观察路口：眼睛“跳”到左边停约 1 秒，再跳到右边停约 1 秒，跳回前方（像人看东西，不横扫）
  R.peds.forEach(p=>{if(p.k!=='S'||!p.bike||p.hit||p.blk||p.dd!=null||p.synced)return;const t=R.t,c=pedPos(p,t),pz=myPath(u)[1],vb0=pedSeg(p,t).v;      /* 直行自行车跟着你的车调速：你到路口开始转时，它正好在你右后方约 6 米、比你快，一转弯就追到你右边（不会因为你开得快慢不同，它早就过去了或者远远落在后面） */
   const set=v=>{p.off+=pedD(p,t);p.sg=[{t,v}]};
-  if(R.committed||c[1]>-22){p.synced=true;set(vb0);p.sg.push({t:t+.8,v:7.5});return}
-  if(t<1)return;const vb=Math.max(0,Math.min(8.5,v+.6*(pz-6-c[1])));set(vb0+(vb-vb0)*Math.min(1,2*dt))});
+  if(R.committed||c[1]>-22||(t>1&&v<3)){p.synced=true;set(Math.max(vb0,4.5));p.sg.push({t:t+1.2,v:7.5});return}      /* 你明显减速、停车：它不跟着你停，按自己的速度骑过去（真实的骑车人不会配合你） */
+  if(t<1)return;const vb=Math.max(3.5,Math.min(8.5,v+.6*(pz-6-c[1])));set(vb0+(vb-vb0)*Math.min(1,2*dt))});
  R.peds.forEach(p=>{if(!p.bike||p.hit)return;const c=pedPos(p,R.t),a=myPath(u),ahead=a[1]-c[1],blk=c[1]<-9&&ahead>0&&ahead<3.7&&Math.abs(a[0]-c[0])<1.4;   // 你的车挡在自行车道里：自行车刹车停在后面
   if(blk||p.dd!=null){if(p.dd==null)p.dd=pedD(p,R.t);const vb=blk?0:Math.min(5,(p.vb||0)+3*dt);p.vb=vb;p.blk=blk;p.dd+=vb*dt;p.sg=[{t:0,v:vb}]}});
  R.peds.forEach(p=>{if(p.hit||!p.o.visible||p.hide)return;const c=pedPos(p,R.t),a=myPath(u),dx=c[0]-a[0],dz=c[1]+(p.oz||0)-a[1],fw=dx*Math.sin(a[2])+dz*Math.cos(a[2]),lat=dx*Math.cos(a[2])-dz*Math.sin(a[2]);

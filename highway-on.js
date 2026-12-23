@@ -201,15 +201,13 @@ function lcmSetup(){R.cars.filter(c=>c.road==='F').forEach(c=>{scene.remove(c.c)
 function lcmStep(p,t){if(!R.lcm)return;
  if(!R.lcmCmd&&t>2){R.lcmCmd=1;banner('考官：请换到左边车道','#ffe27a',true)}
  const c=R.cars.find(c=>c.cin);if(!c)return;let rel=c.s-p[0];const bl=(t*1.6%1)<.55,lk=R.look&&R.look.side==='L'?R.look.k:'';
- if(!c.ph){c.vd=Math.max(20,Math.min(34,R.v+.6*(-24-rel)));if(c.sg)c.sg.forEach(m=>m.visible=R.lcmCmd&&bl);      /* 等着：跟在你左后方约 24 米（左镜里看得到）；考官下指令后它就开始打右灯 */
-  if(R.lcmCmd&&(lk==='M'||lk==='O'||(R.sig==='L'&&t-R.sigT>3)||R.lc)){c.ph=1;R.ciS=1;if(lk==='M'){c.s=p[0]-22;c.cv=R.v+1.5}else if(R.lc){c.s=p[0]-7;c.cv=R.v+3;rel=-7}}return}      /* 你没观察就直接换线：它马上出现在你左后方 */      /* 你一看左镜：它在左镜里（约 22 米后）闪着右灯 */
- if(c.ph===1){if(c.sg)c.sg.forEach(m=>m.visible=bl);
-  if(lk==='O'&&!c.pT&&rel<-10){c.s=p[0]-9;c.cv=R.v+.8;rel=-9}      /* 你回头看盲点：它正好在你左后方的盲区里（以你按键的时机安排位置） */
-  if(!c.pT){c.vd=lk==='M'?R.v+1.5:Math.min(38,R.v+Math.max(-1,Math.min(9,1.1*(-8-rel))));if(rel>-10)c.pT=t}      /* 你看镜子时它留在镜子里；看完镜子才冲上来 */
-  else{const sh=lk==='O';c.vd=sh&&t-c.pT<4?R.v+Math.max(-1,Math.min(3,.8*(-8-rel))):Math.min(38,R.v+6)}      /* 你回头看盲点时它在盲区里跟着（最多 4 秒） */
-  if((c.pT&&lk!=='O'&&t-c.pT>.3)||(R.lc&&!R.lc.cancel)){c.ph=2;c.ci={t0:t};c.cv=Math.max(c.cv,R.v+10)}return}      /* 你一看完盲点（或你已开始换线）：它猛加速（比你快约 36 km/h）——等你压线时它已经在你前方换进中间车道；你要么取消换线，要么来不及就和它冲突 */      /* 你一看完盲点（或者你已经开始换线）：它马上往左车道换，一定比你先进去——你要么取消换线，要么来不及就和它冲突 */
- if(c.ph===2){const k=Math.min(1,(t-c.ci.t0)/1.6),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=Math.min(44,R.v+10);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);
-  if(k>=1){c.lane=ZF2;c.ci=null;c.ph=3;c.vd=Math.max(36,R.v+7)}return}      /* 换进你前方后不刹车，继续快速开远 */
+ if(!c.ph){c.vd=Math.max(20,Math.min(34,R.v+.6*(-14-rel)));if(c.sg)c.sg.forEach(m=>m.visible=R.lcmCmd&&bl);      /* 等着：在再左边一条车道、你左后方约 14 米跟着车流（左镜里看得到）；考官下指令后它也打右灯 */
+  if(R.lcmCmd){c.ph=1;R.ciS=1;c.vref=Math.min(36,c.cv+2.5)}return}      /* 指令一下：它按自己的速度（比你稍快约 9 km/h）往前开，不看你在做什么 */
+ if(c.ph===1){if(c.sg)c.sg.forEach(m=>m.visible=bl);c.vd=c.vref;
+  const busy=Math.abs(me()[1]-ZF2)<2&&Math.abs(rel)<15;      // 你已经在中间车道它旁边：它不换（真实司机也会放弃）
+  if(rel>-4&&!busy){c.ph=2;c.ci={t0:t}}else if(rel>20){c.ph=3;c.vd=c.v0||c.vd;if(c.sg)c.sg.forEach(m=>m.visible=false)}return}      /* 开到和你差不多并排时开始往中间车道换 */
+ if(c.ph===2){const k=Math.min(1,(t-c.ci.t0)/3),e=k*k*(3-2*k);c.lane=ZF3+(ZF2-ZF3)*e;c.vd=c.vref;if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);
+  if(k>=1){c.lane=ZF2;c.ci=null;c.ph=3;c.vd=c.vref}return}      /* 换进你前方后不刹车，继续快速开远 */
  c.vd=Math.max(36,R.v+7)}
 // 加速车道后半段、你车速合适（不低于车流约 8 km/h）并且打了左灯：旁边后面那辆车按规矩稍微松油门让你（不用急刹的前提下）
 function yieldStep(p,t){if(R.ph!==3||R.merged||R.sig!=='L'||t-R.sigT<.8||p[0]<(XE+XEND)/2||R.v<20.5)return;
@@ -222,13 +220,14 @@ function hardEv(p,t){const F1=R.cars.filter(c=>c.road==='F'&&c.lane===ZF1);
  const half=p[0]<(XE+XEND)/2,slow=R.v<21;      /* 加速车道前半段、你车速还没加起来（低于约 75）：后车才可能不让 */
  if(R.ph===3&&R.clP&&!R.clS&&!R.merged&&R.sig==='L'&&t-R.sigT>.6&&half&&slow){const c=F1.filter(c=>!c.pace&&!c.ci&&c.s-p[0]>-120&&c.s-p[0]<2).sort((a,b)=>b.s-a.s)[0];if(c){R.clS=1;c.cls=t;c.v0=c.vd;c.vd=Math.min(35,Math.max(c.cv,R.v)+8);c.tg=1}}      /* 你打左灯后：旁边空档后面那辆车明显加速（比你快约 30 km/h），紧贴着前车把空档堵上；在后视镜里看到它冲上来，就等它过去再并 */      
  if(R.ph===3&&R.ciP&&!R.ciE){R.ciE=1;if(!R.cars.some(c=>c.road==='F'&&c.lane===ZF2&&c.s-p[0]>-90&&c.s-p[0]<-10)){const xs=p[0]-50;R.cars=R.cars.filter(c=>{const k=c.road==='F'&&c.lane===ZF2&&Math.abs(c.s-xs)<30;if(k){scene.remove(c.c);freeObj(c.c)}return!k});add('F',ZF2,xs,R.v+10)}}      /* 刚进加速车道：中间车道你左后方 10～90 米没车的话，在 50 米外安排一辆（比你快约 35 km/h 追上来） */
- if(R.ph===3&&R.ciP&&!R.ciS&&!R.merged&&R.sig==='L'&&t-R.sigT>.6&&R.v>16){      /* 中间车道（从加速车道数是第 3 道）的车比你稍快、早早打着右转灯，从你左后方开上来，超过你一段后才慢慢换进右车道——正好占了你想并入的位置；你要稍微慢一点让出距离，再观察、再并 */
+ if(R.ph===3&&R.ph3T==null)R.ph3T=t;
+ if(R.ph===3&&R.ciP&&!R.ciS&&!R.merged&&t-R.ph3T>1.5&&R.v>16){      /* 开上加速车道 1.5 秒后（不看你打没打灯） */      /* 中间车道（从加速车道数是第 3 道）的车比你稍快、早早打着右转灯，从你左后方开上来，超过你一段后才慢慢换进右车道——正好占了你想并入的位置；你要稍微慢一点让出距离，再观察、再并 */
   const c=R.cars.filter(c=>c.road==='F'&&c.lane===ZF2&&c.s-p[0]>-110&&c.s-p[0]<30).sort((a,b)=>Math.abs(a.s-p[0]+15)-Math.abs(b.s-p[0]+15))[0];      /* 挑离你左后方 15 米最近的那辆（最远 110 米） */
-  if(c){R.ciS=1;Object.assign(c,{ci:{t0:0,tA:t},v0:c.vd})}}
+  if(c){R.ciS=1;Object.assign(c,{ci:{t0:0,tA:t,vr:Math.min(36,Math.max(c.cv,R.v+4))},v0:c.vd})}}      /* 它按自己的车速开（比当时的你快约 15 km/h），之后不再跟着你变速 */
  R.cars.forEach(c=>{if(!c.ci)return;const L=c.ci,bl=(t*1.6%1)<.55;
-  if(!L.t0){c.vd=Math.min(38,R.v+(c.s-p[0]<-20?10:4));      /* 离你远时先追上来，到你左后方约 20 米后只比你快约 15 km/h */if(c.sg)c.sg.forEach(m=>m.visible=bl);      /* 一直打着右灯 */
-   if(c.s-p[0]>12&&!F1.some(o=>Math.abs(o.s-c.s)<9.5))L.t0=t;else if(t-L.tA>25){c.ci=null;c.vd=c.v0;if(c.sg)c.sg.forEach(m=>m.visible=false)}return}      /* 车头超过你 12 米以上、右车道那里有空，才开始往右挪 */
-  const k=Math.min(1,(t-L.t0)/4),e=k*k*(3-2*k);c.lane=ZF2+(ZF1-ZF2)*e;c.vd=Math.max(c.v0,R.v+1.5);if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);      /* 用 4 秒平稳地换过去 */
+  if(!L.t0){c.vd=L.vr;      /* 离你远时先追上来，到你左后方约 20 米后只比你快约 15 km/h */if(c.sg)c.sg.forEach(m=>m.visible=bl);      /* 一直打着右灯 */
+   if(c.s-p[0]>12&&!F1.some(o=>Math.abs(o.s-c.s)<9.5)&&!(R.merged&&c.s-p[0]<20))L.t0=t;      /* 你已经并进右车道、离它不远：它不往你身上换 */else if(t-L.tA>25){c.ci=null;c.vd=c.v0;if(c.sg)c.sg.forEach(m=>m.visible=false)}return}      /* 车头超过你 12 米以上、右车道那里有空，才开始往右挪 */
+  const k=Math.min(1,(t-L.t0)/4),e=k*k*(3-2*k);c.lane=ZF2+(ZF1-ZF2)*e;c.vd=L.vr;if(c.sg)c.sg.forEach(m=>m.visible=k<1&&bl);      /* 用 4 秒平稳地换过去 */
   if(k>=1){c.lane=ZF1;c.ci=null;c.vd=c.v0}});
  if(R.fbP&&R.merged&&!R.fbS&&t-R.mgT>3){const c=F1.filter(c=>c.s>p[0]&&c.s-p[0]<85).sort((a,b)=>a.s-b.s)[0];if(c){R.fbS=1;c.fb=t;c.v0=c.vd;c.vd=19.4}}}      /* 并入 3 秒后：前车突然减速到 70（刹车灯亮），要松油门、点刹车保持车距 */
 // ---------- 每一帧 ----------
