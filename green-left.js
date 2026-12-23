@@ -407,6 +407,7 @@ R.oppMC=0;if(oppConf())ev(R.oppMC?'yieldMC':'yieldO');if(rtGoConf())ev('yieldRT'
  // 在路口里等候时，司机会稍微偏头、身体往左探，看对面远处的直行车
  {const w=R.atW!=null&&v===0&&m!=='go'&&R.scT<0&&!R.look&&u<cs;R.lean=(R.lean||0)+((w?1:0)-(R.lean||0))*Math.min(1,dt*(R.look?12:2.5))}      /* 待转时头稍偏左；一按镜子／盲点就先把头摆正，转头幅度才和平时一样 */
  // 和其他车相撞
+ if(AM&&R.arrow!=='g'&&v<.05)R.stA=1;      /* 左转箭头变黄以后停过车：之后再撞，就不是没注意变灯，而是车距没判断好 */
  if(!R.crash){const me=[a[0],a[1],a[2],2.3,.95],O=[];
   R.OC.forEach(s=>{if(!s.gone)O.push([[s.lane,s.z,Math.PI,2.3,.95],s])});
   if(R.RT&&!R.RT.gone&&R.RT.on){const q=ORT(R.RT.u);O.push([[q[0],q[1],q[2],2.3,.95],R.RT])}
@@ -415,7 +416,8 @@ R.oppMC=0;if(oppConf())ev(R.oppMC?'yieldMC':'yieldO');if(rtGoConf())ev('yieldRT'
   if(R.fol.free&&!R.fol.gone)O.push([[R.fol.x,R.fol.z,R.fol.h,2.3,.95],R.fol]);R.XQ.forEach(q=>O.push([[q.x,q.z,q.h,2.3,.95],q]));R.SD.forEach(s=>{if(!s.gone)O.push([[s.lane,s.z,0,2.3,.95],s])});if(R.AQ){R.AQ.forEach(L=>{if(!L.gone){const q=PK.N.p(L.u);O.push([[q[0],q[1],q[2],2.3,.95],L])}});R.OA.forEach(L=>{if(!L.gone){const q=BKP(L.u);O.push([[q[0],q[1],q[2],2.3,.95],L])}})}
   const H=O.find(o=>obbHit(me,o[0]));
   if(H){const o=H[1],b=H[0],side=Math.sign((a[0]-b[0])*Math.cos(b[2])-(a[1]-b[1])*Math.sin(b[2]))||1;o.crash=true;if(o.lane!=null&&o.z!=null){for(let k=0;k<40&&obbHit(me,[o.lane,o.z,Math.PI,2.3,.95]);k++)o.z+=o.cv>=0?.1:-.1}      /* 撞上的那一刻把对方往回挪到刚好碰到，不叠在一起 */o.spin0=R.t;o.spinD=-side*.08;o.spin=0;if(o.mc&&!o.fly)o.fly={t0:R.t,p0:[o.lane,o.z],v:Math.max(o.cv||0,8),carH:a[2],carV:v};      /* 撞上的是摩托车：车倒地滑出、骑手飞出去 */
-   R.crash={t:R.t,o,v0:v};R.v=0;R.mode='stop';R.stopT=R.u;R.stopA=7;mk();crashSnd();ev('crash')}}
+   R.crash={t:R.t,o,v0:v};R.v=0;R.mode='stop';R.stopT=R.u;R.stopA=7;mk();crashSnd();
+   CTIP(TT(TXT.crash[0]),o.mc?'炫光下请特别留意，可能有车抢灯':R.OC.includes(o)?(AM&&!R.stA&&R.arrow!=='g'?'注意灯光变化，可能随时变黄':'请确认好安全车距再转'):o===R.RT?'对面右转车路权更高，请让行':(o===R.LC||(R.AQ||[]).includes(o))?'请和前车保持安全距离':(R.SD||[]).includes(o)?'换线前请看清右后方和盲点':null);ev('crash')}}      /* 按撞上的是谁、当时的情况给教练提示 */
  if(R.crash){const o=R.crash.o;o.spin=o.spinD*Math.min(1,(R.t-o.spin0)/.35)}
  // 后车：你开进路口后，它停在停车线后面
  // 后车：你开进路口后，它停在停车线后面。困难模式：你转完弯后，它看对面没有车也跟着左转，然后快速换到右车道超你

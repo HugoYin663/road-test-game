@@ -71,14 +71,14 @@ function obsLbl(p){const b=document.querySelector('[data-m="obsR"]');if(b)b.inne
 //  · 停下以后的第 1 次 360° 观察时它出现在后面：你会看到它，等它过去再动就对了
 //  · 你没做观察就开始动车：它马上从后面过来，你正在动 → 没让行
 function bikeSpawn(R,d){const c=cyclist(0x2e86de);live.push(c);const zMin=Math.min(...corners().map(q=>q[1]));R.bk={c,x:-1.6,z:zMin-d,v:5,t0:R.t,phase:0}}
-function bikeStep(R,dt){const B=R.bk;if(!B)return;
+function bikeStep(R,dt){const B=R.bk;if(!B)return;lsSee(R,B);
  const cs=corners(),xL=Math.min(...cs.map(q=>q[0])),xt=Math.max(-3.4,Math.min(-1.6,xL-1.1));B.x+=Math.max(-1.5*dt,Math.min(1.5*dt,xt-B.x));      // 你的车头摆出来了，它就往左边让一点
  B.z+=B.v*dt;place(B.c,B.x,B.z,0,0);B.c.userData.wh.forEach(w=>w.rotation.x+=B.v*dt/.36);
  const zMax=Math.max(...cs.map(q=>q[1])),zMin=Math.min(...cs.map(q=>q[1]));
  // 它从你车后面 12 米到骑过你的车头：你的车要停着
- if(!B.done&&B.z>zMin-12&&B.z<zMax+1){B.phase=1;if(Math.abs(R.v)>.1)ev('noYieldBike')}
- if(!B.done&&B.phase===1&&B.z>zMax+1){B.done=true;const seen=B.seen||Math.max(R.oT.A||-9,R.mT||-9,R.oT.L||-9)>B.t0+.5;
+ if(!B.done&&B.z>zMin-12&&B.z<zMax+1){B.phase=1;if(Math.abs(R.v)>.1){CTIP(TT('有自行车过来时没有停车让行'),BIKE_TIP(B));ev('noYieldBike')}}
+ if(!B.done&&B.phase===1&&B.z>zMax+1){B.done=true;const seen=B.seen;      /* 观察动作做完时它真的在视野里才算看到 */
   if(!R.ev.some(e=>e.key==='noYieldBike')){if(seen)banner('看到自行车，停车让它先过去：正确','#7ee787');else ev('noSeeBike')}}
- if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[B.x,B.z,0,.9,.35])){B.z-=B.v*dt;B.v=0;if(!B.hit){B.hit=1;ev('crash');crashSnd();B.done=true}}      /* 撞上了：自行车停住，不穿过你的车 */
+ if(obbHit([R.x,R.z,R.h,LW.HL,LW.HW],[B.x,B.z,0,.9,.35])){B.z-=B.v*dt;B.v=0;if(!B.hit){B.hit=1;CTIP(TT('碰到了别的车'),'小心！自行车！');ev('crash');crashSnd();B.done=true}}      /* 撞上了：自行车停住，不穿过你的车 */
  if(B.z>R.z+150){B.c.visible=false;R.bk.gone=1}}      // 一直骑远，走远了才消失
 LS.start(SCENE);

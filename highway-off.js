@@ -292,7 +292,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;mirKey()
    if(c.s!==s0){const d=Math.sign(c.s-s0);for(let k=0;k<30&&R.cars.some(o=>o!==c&&o.road===c.road&&o.lane===c.lane&&Math.abs(o.s-c.s)<14);k++)c.s+=d*15}}});      /* 车流循环回到远处时，不会刚好叠在别的车上 */
  // 相撞
  if(!R.crash){const mm=[p[0],p[1],p[2],2.3,.95];const Hh=R.cars.find(c=>{if(c.gone)return false;const q=carPos(c);if(Math.abs(q[0]-p[0])>8||Math.abs(q[1]-p[1])>8)return false;if(Math.abs(carY(c)-myY())>2)return false;return obbHit(mm,[q[0],q[1],q[2],2.3,.95])});
-  if(Hh){Hh.crash=true;Hh.spin=.3;R.crash={t,c:Hh};{const vm=(R.v+Hh.cv)/2;R.v=vm;Hh.cv=vm}{const q=carPos(Hh),dx=(Hh.road==='P'?Hh.s-R.u:Hh.road==='F'?q[0]-p[0]:-1);if(dx>0&&dx<5.4)(Hh.s+=5.4-dx)}R.lc=null;R.hd=0;      /* 追尾时把前车挪到刚好贴着你的车头（不嵌进去）；撞上：两车速度合在一起、一起减速停下，不会穿过去；换线也停在原地 */crashSnd();ev('crash')}}
+  if(Hh){const q0=carPos(Hh),ahead=(q0[0]-p[0])*Math.sin(p[2])+(q0[1]-p[1])*Math.cos(p[2]);CTIP(TT(TXT.crash[0]),R.lc?'换线前请确认盲点和空档':ahead>2?'请注意和前车的距离':ahead<-2?'主路上减速太多，后车会追尾':'换线前请确认盲点和空档');      /* 换线时撞上／追尾前车／减速太多被后车追尾 */
+   Hh.crash=true;Hh.spin=.3;R.crash={t,c:Hh};{const vm=(R.v+Hh.cv)/2;R.v=vm;Hh.cv=vm}{const q=carPos(Hh),dx=(Hh.road==='P'?Hh.s-R.u:Hh.road==='F'?q[0]-p[0]:-1);if(dx>0&&dx<5.4)(Hh.s+=5.4-dx)}R.lc=null;R.hd=0;      /* 追尾时把前车挪到刚好贴着你的车头（不嵌进去）；撞上：两车速度合在一起、一起减速停下，不会穿过去；换线也停在原地 */crashSnd();ev('crash')}}
  if(R.crash&&t-R.crash.t>3){finish();return}}
 function finish(){if(R.over)return;R.over=true;setSig(null);const o=$('ov');let h;
  if(!R.ev.length&&POL)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提早换到左道、和路边的警车隔开一条车道经过，超过后又回到右道，做得很好。</p>';

@@ -262,7 +262,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   if(R.cyc){R.cy.LT.forEach(L=>{if(!L.gone){const q=LTP(L.u);O.push([[q[0],q[1],q[2],2.3,.95],L])}});R.cy.OL.forEach(L=>{if(!L.gone){const q=OLP(L.u);O.push([[q[0],q[1],q[2],2.4,1.05],L])}});R.cy.MOV.forEach(m=>O.push([[m.x,m.z,m.h,2.4,1.05],m]))}
   const H=O.find(o=>obbHit(me,o[0]));
   if(H){const o=H[1],b=H[0],side=Math.sign((a[0]-b[0])*Math.cos(b[2])-(a[1]-b[1])*Math.sin(b[2]))||1;o.crash=true;o.spin0=R.t;o.spinD=-side*(.25+Math.min(.25,(o.cv||o.v||0)*.02));o.spin=0;
-   R.crash={t:R.t,o,v0:v};R.v=0;R.mode='stop';R.stopT=R.u;R.stopA=7;mk();crashSnd();ev('crash')}}
+   R.crash={t:R.t,o,v0:v};R.v=0;R.mode='stop';R.stopT=R.u;R.stopA=7;mk();crashSnd();
+   CTIP(TT(TXT.crash[0]),R.TR.list.includes(o)?'红灯右转路权最低，请确认左侧空档再走':bgFlows.includes(o)?'红灯右转路权最低，请让行横向车':(R.cy&&R.cy.LT.includes(o))?'对面左转车也可能转进来，请确认安全':null);ev('crash')}}      /* 按撞上的是谁给教练提示 */
  if(R.crash){const o=R.crash.o;o.spin=o.spinD*Math.min(1,(R.t-o.spin0)/.35)}      // 被撞的车 0.35 秒内被撞歪
  // 后车跟着你
  {const fo=R.fol;const gap=u-fo.u-4.6;let vt=Math.max(0,Math.min(R.v+3,2.2*(gap-2.5)));if(myPath(fo.u)[1]>-19.6)vt=Math.min(vt,Math.sqrt(2*4*Math.max(0,uS-fo.u)));fo.v=fo.v>vt?Math.max(vt,fo.v-6*dt):Math.min(vt,fo.v+3*dt);fo.u=Math.min(fo.u+fo.v*dt,u-4.6)}

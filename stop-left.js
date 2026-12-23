@@ -451,8 +451,8 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   place(c.c,c.x,c.z,Math.PI,0);c.c.visible=Math.abs(c.z)<300});
  // 相撞
  if(!R.crash){const mm=[p[0],p[1],p[2],2.3,.95];const H=R.cars.find(c=>Math.abs(c.x-p[0])<8&&Math.abs(c.z-p[1])<6&&obbHit(mm,[c.x,c.z,c.dir>0?Math.PI/2:-Math.PI/2,2.3,.95]))||(R.onc||[]).find(c=>Math.abs(c.z-p[1])<6&&obbHit(mm,[c.x,c.z,Math.PI,2.3,.95]))||(R.W&&R.W.st!=='gone'&&obbHit(mm,[R.W.x,ZE,Math.PI/2,2.3,.95])?R.W:null)||(R.RT&&!R.RT.gone&&obbHit(mm,rtBox())?R.RT:null)||(R.E&&R.E.st!=='gone'&&obbHit(mm,[R.E.x,ZWB,-Math.PI/2,2.3,.95])?R.E:null);
-  if(H){if(H.dir||H.x===-XL){H.crash=true;H.spin=.3}R.crash={t};R.v=0;crashSnd();ev('crash')}
-  if(AW4&&!R.crash){const A=R.A.find(a=>{if(a.st==='gone')return false;const q=a.P(a.u);return obbHit(mm,[q[0],q[1],q[2],2.3,.95])});if(A){R.crash={t};R.v=0;A.v=0;A.st='gone2';crashSnd();ev('crash')}}}
+  if(H){if(H.dir||H.x===-XL){H.crash=true;H.spin=.3}R.crash={t};R.v=0;crashSnd();CTIP(TT(TXT.crash[0]),(R.onc||[]).includes(H)?'对面来车，请确认安全车距':H===R.RT?'此处右转车路权更高！':null);ev('crash')}      /* 无停牌：撞上对面直行车／对面右转车 */
+  if(AW4&&!R.crash){const A=R.A.find(a=>{if(a.st==='gone')return false;const q=a.P(a.u);return obbHit(mm,[q[0],q[1],q[2],2.3,.95])});if(A){R.crash={t};R.v=0;A.v=0;A.st='gone2';crashSnd();CTIP(TT(TXT.crash[0]),'四面停牌，请按先停先走的顺序');ev('crash')}}}
  if(R.crash){R.v=0;if(t-R.crash.t>2.5){finish();return}}}
 function finish(){if(R.over)return;if(GLT()&&R.mode==='turn'&&R.turnP&&!R.crash&&!(R.mC!=null&&R.tArc!=null&&R.mC>=R.tArc-.5))ev('gMirC');R.over=true;R.sig=null;$('sg').style.display='none';const o=$('ov');let h;
  if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>'+(AW4?'在人行横道前完全停车，看了左右，让比你先停下的车先走，轮到你时打着右转灯果断右转，做得很好。':'提前打灯，在人行横道前完全停车，看清左右（看不清时前移再看），找到两边都安全的空档果断左转，做得很好。')+'</p>';

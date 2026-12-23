@@ -8,7 +8,7 @@ const TP_TXT={
  noShoulderR:["靠边前没有看右边盲点","靠右边停车前，车身和路平行，按换线的方式做右侧观察：中镜、右镜、回头看右边盲点。"],
  noSigL:["往前左转前没有打左转灯","第一步往前左转之前，要打左转灯、看后视镜、回头看左边盲点。"],
  noShoulderL:["往前左转前没有看左边盲点","第一步往前左转之前，车身和路平行，按换线的方式做左侧观察：中镜、左镜、回头看左边盲点，后面可能有车正开过来。车横在路上以后（夹角超过约 35°），左侧、右侧观察就像路口一样：看侧镜、再看路的左边、右边有没有车和人。"],
- noScan:["开始调头前没有做 360° 观察","三点调头之前要做 360° 观察：路上两个方向的车、自行车、行人都要确认没有。"],
+ noLook3:["最后往前开之前没有左右观察","最后一步往前开之前，车横在路上：看左右两边，两个方向的来车、自行车都确认没有，再开。"],
  no360:["倒车前没有做后方观察","倒车之前要先看一眼中镜，再转头从后窗看正后方（按住“后方观察”），左右两边也要看（左侧／右侧观察），确认没有车、自行车、行人再倒。"],
  noSigR2:["倒车前没有打右转灯","第二步倒车之前，按 M.S.B.：看后视镜、打右转灯、回头看。"],
  noSigL3:["最后往前开之前没有打左转灯","最后一步往前开之前，看后视镜、打左转灯、看盲点，再开走。"],
@@ -32,7 +32,7 @@ const SCENE={tpLook:true,backLook:true,creepMode:true,tpObs:R=>tpCross(R),g:0,Y:
  onSeg(dir,n){if(R.ph<1)return;if(dir<0&&R.ph>=2&&(R.oT.A==null||R.t-R.oT.A>30))ev('no360');
   if(R.ph===1&&dir>0)return;      /* 停好后往前（不打方向）：只是在调整位置 */
   if(R.ph===2&&dir<0){R.ph=3;sigLate('R','noSigR2');if(!sawMir(12))ev('noMirror');banner('第二步：倒车，方向盘往右打到底，一直观察，停在路缘前','')}
-  else if(R.ph===3&&dir>0){R.ph=4;sigLate('L','noSigL3');banner('第三步：往前开，回到右边车道','')}
+  else if(R.ph===3&&dir>0){R.ph=4;sigLate('L','noSigL3');{const sd=s=>Math.max(R.oT[s]==null?-99:R.oT[s],R.oT['X'+s]==null?-99:R.oT['X'+s])>R.t-10;if(!sd('L')||!sd('R'))ev('noLook3')}      /* 最后一步往前：看左右两侧（不用看后面） */banner('第三步：往前开，回到右边车道','')}
   else if(R.ph>=4&&dir<0)ev('tooMany')},
  step(R,dt){const t=R.t;
   if(!R.over&&!R.cruise&&!R.auto&&!R.autoGo){const deep=Math.max(...corners().map(q=>Math.abs(q[0])))>HRW+3.75+1,far=R.ph>=1&&R.z0!=null&&Math.abs(R.z-R.z0)>30;if(deep||far){if(deep)ev('offRoad');if(far)ev('tpFar');finish();return}}      /* 边界：开过人行道进别人家车道、草地很深＝危险动作；离开项目的地方很远＝没有完成：结束 */

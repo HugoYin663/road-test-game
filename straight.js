@@ -131,7 +131,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t,red=VAR=
  if(R.tX==null&&rz>=15.1)R.tX=t;
  // 和别的车相撞
  if(!R.crash){const me=[LANE,u,0,2.3,.95];const H=R.cars.find(m=>{if(m.gone)return false;const p=posOf(m);return Math.abs(p[0]-LANE)<12&&Math.abs(p[1]-u)<12&&obbHit(me,[p[0],p[1],p[2],2.3,.95])});
-  if(H){H.crash=true;R.crash={t};R.v=0;R.a=0;crashSnd();ev('crash');mk()}}
+  if(H){H.crash=true;R.crash={t};R.v=0;R.a=0;crashSnd();CTIP(TT(TXT.crash[0]),LN[H.ln]&&LN[H.ln].g==='cross'?'红灯必须停！':'注意前车刹车，请提前减速');ev('crash');mk()}}      /* 追尾前车／闯红灯撞上横向车 */
  if(R.crash&&t-R.crash.t>3){finish();return}
  if(u>=UEND[VAR]||t>90)finish()}
 function cardsHtml(list){return'<div class="cards">'+list.map(e=>`<div class="card">${e.img?`<img src="${e.img}">`:''}<b>${e.title}${SER.includes(e.tk)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>'}

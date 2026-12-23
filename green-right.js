@@ -158,6 +158,9 @@ Object.assign(TXT,{
  gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中镜”），了解后面的车有没有跟上来、距离多远。"]});
 function gUI(){const bm=$('bm'),bl=$('bl');if(!bm||!bl)return;bm.style.display='';
  const af=R&&R.u>=ce-6;bm.innerHTML=af?'中镜<small>Mirror</small>':'中、侧镜<small>Mirrors</small>';bl.innerHTML='盲点<small>按住回头看</small>';bl.style.background='#7b5bd6';      /* 镜子橙色、盲点紫色（和换线、下高速的按键一样）；G2、G 一样 */bm.dataset.af=af?1:0}      // 右后观察类的提示晚 2.5 秒再闪，不打扰正在转弯的玩家
+// 自行车有没有被看到：做观察动作的那一刻，它在右镜（右后方）或右后盲区里
+function bikeSee(q,z){R.peds.forEach(p=>{if(!p.bike||p.hit||p.seenB)return;const c=pedPos(p,R.t),dx=c[0]-q[0],dz=c[1]-q[1],f=dx*Math.sin(q[2])+dz*Math.cos(q[2]),r=dx*Math.cos(q[2])-dz*Math.sin(q[2]);
+ if(z==='m'?(f<-1&&f>-70&&r>.3&&r<7&&r<-f*.7):(f>-12&&f<2.5&&r>.5&&r<7))p.seenB=true})}
 function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noLastLook','noLook2','noScanP'].includes(tk||key))return;      /* G2：转弯不查镜子、盲点观察（没让行人、切自行车道照样是严重错误） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(!EX){if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else coachFlash(TT(t[0]))}if(tk==='delay'||tk==='delayL'||tk==='delayP')honk()}
 const SER=['cut','delay','delayP','delayL','hitP','hitBA','hitBB','xwalk','pedA','pedB','hookA','hookB','red','redR','police','blockX','blockX2'];      // 严重错误：路考直接不合格
 const lcAct=()=>R.lc&&(R.lc.type==='cut'||R.lc.l5)&&R.lc.state==='run'&&R.lc.path(R.lc.u)[0]<(R.lc.l5?12:20);   // 黄灯局：左转车开过人行横道一带就算转过去了
@@ -228,7 +231,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   if(lc.type==='cut'&&lc.state==='run'){const a=myPath(u),inZ=p=>p[0]>-10&&p[0]<22&&p[1]>-12&&p[1]<10;if(inZ(a)&&inZ(q)&&Math.hypot(a[0]-q[0],a[1]-q[1])<7)ev('cut')}}
  const q=myPath(u);
  if(R.committed&&GR.inBand(q))R.peds.forEach(p=>{if((p.k==='A'||p.k==='B')&&pedZone(p,R.t)===2)ev('ped'+p.k)});
- R.peds.forEach(p=>{if(p.k==='S'&&!p.hit&&!R.ev.some(e=>e.key==='hitB')){const c=pedPos(p,R.t);if(q[0]>7.1&&q[1]<-7&&Math.abs(q[1]-c[1])<4.5)ev('hook',R.chk?'hookB':'hookA')}});   // 右转切进了自行车道
+ R.peds.forEach(p=>{if(p.k==='S'&&!p.hit&&!R.ev.some(e=>e.key==='hitB')){const c=pedPos(p,R.t);if(q[0]>7.1&&q[1]<-7&&Math.abs(q[1]-c[1])<4.5)ev('hook',p.seenB?'hookB':'hookA')}});   // 右转切进了自行车道
  if(R.cs[0]==='5'){const w=myPath(u);R.stT=(v<.05)?(R.stT||0)+dt:0;
   if(R.yT<0&&!R.fl&&(R.cs==='5e'?R.peds.some(p=>p.k==='B'&&pedPos(p,R.t)[1]>-9):R.cs==='5d'?myPath(R.ld.u)[1]>=-30:(v>.5&&R.uY-u<=4.5*v))){R.fl=true;R.flT=R.t;setPedSig('M','flash');hurryPeds()}   // 变黄前约 4 秒：行人灯白色人形开始闪，1.5 秒后变红手，再过 2–3 秒绿灯变黄
   if(R.fl&&!R.hand&&R.t-R.flT>=1.5){R.hand=true;setPedSig('M','hand')}
@@ -281,7 +284,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  R.peds.forEach(p=>{if(!p.bike||p.hit)return;const c=pedPos(p,R.t),a=myPath(u),ahead=a[1]-c[1],blk=c[1]<-9&&ahead>0&&ahead<3.7&&Math.abs(a[0]-c[0])<1.4;   // 你的车挡在自行车道里：自行车刹车停在后面
   if(blk||p.dd!=null){if(p.dd==null)p.dd=pedD(p,R.t);const vb=blk?0:Math.min(5,(p.vb||0)+3*dt);p.vb=vb;p.blk=blk;p.dd+=vb*dt;p.sg=[{t:0,v:vb}]}});
  R.peds.forEach(p=>{if(p.hit||!p.o.visible||p.hide)return;const c=pedPos(p,R.t),a=myPath(u),dx=c[0]-a[0],dz=c[1]+(p.oz||0)-a[1],fw=dx*Math.sin(a[2])+dz*Math.cos(a[2]),lat=dx*Math.cos(a[2])-dz*Math.sin(a[2]);
-  if(Math.abs(fw)<2.45&&Math.abs(lat)<(p.bike?1.1:1.0)&&v>.4){p.hit=true;p.dd=pedD(p,R.t);p.sg=[{t:0,v:0}];if(p.bike){const h=R.ev.findIndex(e=>e.key==='hook'),tk=(h>=0?R.ev[h].tk==='hookB':R.chk)?'hitBB':'hitBA';if(h>=0)R.ev.splice(h,1);ev('hitB',tk)}else ev('hitP');R.mode=m='stop';R.stopA=7;R.stopT=u+v*v/14;R.hitT=R.t;mk()}});   // 撞到行人或自行车：倒地，你的车急停
+  if(Math.abs(fw)<2.45&&Math.abs(lat)<(p.bike?1.1:1.0)&&v>.4){p.hit=true;p.dd=pedD(p,R.t);p.sg=[{t:0,v:0}];if(p.bike){const h=R.ev.findIndex(e=>e.key==='hook'),tk=p.seenB?'hitBB':'hitBA';if(h>=0)R.ev.splice(h,1);ev('hitB',tk)}else ev('hitP');R.mode=m='stop';R.stopA=7;R.stopT=u+v*v/14;R.hitT=R.t;mk()}});   // 撞到行人或自行车：倒地，你的车急停
  if(R.hitT!=null&&R.t-R.hitT>3){finish();return}
  if(R.lane==null&&(u<0?[6.25,-110+u,0]:pathN(u))[1]>=-36){const bike=R.peds.some(p=>p.bike&&!p.hit);R.lane=bike?'K':'N';      /* 有自行车：不占用虚线转弯（停车也停在虚线左边）；没有自行车才借一点虚线转小弯 */MP=R.lane==='K'?pathK:pathN;R.laneT=R.t}
  {const a=myPath(u),fx=a[0]+2.35*Math.sin(a[2]);if(R.lane&&!R.llc&&fx>=11.5&&a[1]>-12){R.llc=true;if(GSTD()&&R.lastScan==null&&!R.polE)ev('gScan');if(R.light==='green'&&!(R.lastLook>=R.laneT)&&!R.ev.some(e=>e.key==='noLook2'))ev('noLastLook')}}   // 车头进入右侧人行横道前，要做过最后一次右后观察
@@ -289,6 +292,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(R.sig&&u>ce+2){R.sig=false;$('sg').style.display='none';mk()}
  if(R.lookT>=0){R.lookT+=dt*1.4*LOOKK*(R.lookT<1?MSLOW:1);if(R.mHold&&!R.lkQ){if(R.lkK==='mir'&&R.lookT>.95)R.lookT=.95;if(R.lkK==='mirC'&&R.lookT>.45)R.lookT=.45}      /* 按住“中、侧镜”：头停在中镜和右镜之间，两面都看得到 */const lt=R.lookT,qq=myPath(u),k9=Math.min(1,dt*12);
   const K=R.lkK||'all',E=K==='mirC'?.5:K==='mir'?1:0;
+  if(lt>=.6&&lt<1&&K!=='mirC')bikeSee(qq,'m');if(lt>=1.15&&(K==='all'||K==='bs'))bikeSee(qq,'b');      /* 自行车当时真的在右镜／盲区里，才算“看到了” */
   if(K==='mir'&&lt>=.5&&!R.chk){R.chk=true;R.chkT=R.t}if(K==='mir'&&lt>=.5&&!GSTD()&&!R.mirLk){R.mirLk=true;R.lastLook=R.t}      /* G2：看镜子也算做过右后观察（G2 不分镜子和盲点） */      // 右镜里能看到自行车道
   if(E&&lt>=E&&K==='mir'&&R.lkQ==='bs'){R.lkK='bs';R.lkQ=null;mk()}      // 镜子看完、后面排着盲点：不转回来，接着从右镜再多转一点看盲点（和 G2 一个键的连贯动作一样）
   else if(E&&lt>=E){R.yaw+=(0-R.yaw)*k9;R.pit+=(0-R.pit)*k9;if(lt-E>.35)endLook()}      // 只看镜子：看完转回正前方
