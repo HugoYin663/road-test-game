@@ -55,7 +55,7 @@ function pedSet(nbMax){const P=a=>a[Math.random()*a.length|0],L=[],q=Math.random
  if(Math.random()<.35||!L.length)L.push('3a');return L}
 // 简单（随机驾驶）：什么情况都没有，直接转；模拟考 G2：每个路口一种（行人和自行车／黄灯／警车）；困难：行人、警车、左转车、黄灯里 2–4 种叠在一起
 // 困难（随机驾驶）的 5 种情况：标题下拉菜单可以选（lib/sit.js）
-window.SITDEF={key:'rt_sit_green-right2',item:'free|hard',list:['行人','自行车','黄灯','警车','对面左转车抢行'],      /* 对面左转车并进了黄灯（绿灯时它路权比你低，没难度；变黄时要按自己的位置决定让不让它） */when:()=>MODE==='free'&&DIFF==='hard'};
+window.SITDEF={key:'rt_sit_green-right2',item:'free|hard',list:['行人','自行车','黄灯','警车','对面左转车'],      /* 对面左转车并进了黄灯（绿灯时它路权比你低，没难度；变黄时要按自己的位置决定让不让它） */when:()=>MODE==='free'&&DIFF==='hard'};
 const SITF=[()=>{let L;do L=pedSet().filter(c=>c!=='3a');while(!L.length);return L},()=>['3a'],()=>['5a'],()=>Math.random()<.5?[...pedSet(),'E']:['E0'],()=>['4b']];      /* 黄灯：每次都在你接近停车线时变黄（不出“进了横路才变黄”那种直接能转的）；警车：一半是让完行人再来，一半是你还没进路口就从左边鸣笛开来（要停在停车线后） */
 const sitN=()=>window.SITUI&&typeof SITUI.cur==='number'&&SITDEF.when();
 const YONLY=()=>sitN()&&SITUI.cur===2;      // 困难里单独练「黄灯」：没有行人、自行车，只有变灯和对面左转车
@@ -95,7 +95,7 @@ function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0
  if(LIST.includes('4a')||LIST.includes('4b')||CS[0]==='5'){const type=LIST.includes('4b')&&CS[0]!=='5'?'cut':'wait';      /* 4b：对面左转车在路口里等着，你快进路口时它突然抢先转（不守规矩），你要停车让它 */
   const ze=type==='cut'&&Math.random()<.5?-6.25:-2.75,pts=EL(ze);let La=0;for(let i=1;i<=25;i++)La+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
   const isP=CS==='4a'&&!LASTF.cru&&Math.random()<.5,lcar=isP?car(0x101114):car(C[Math.random()*9|0]);if(isP){const L=polDeco(lcar);L.rd.visible=L.bu.visible=false}     // 迷惑项：待转的是警车，但没闪灯鸣笛
-  lc={type,ze,path:path(pts),La,uStop:La+3,car:lcar,isP,u:LP,v:0,state:'idle',d0:.3+Math.random()*.7};
+  lc={type,ze,path:path(pts),La,uStop:La+3,car:lcar,isP,u:LP,v:0,state:'idle',d0:.3+Math.random()*.7,cutGo:type==='cut'&&Math.random()<.5};      /* 4b 一半抢行（你离停车线约 8 米、还在开时它就抢先转），一半规矩地等你先转（你停下来让它＝延误交通：路权不清） */
   if(CS[0]==='5')lc.l5=true;else if(type==='wait'){lc.u=0;lc.v=7;lc.state='app';lc.ta=tArr()-tApp()+(Math.random()-.5);while(lc.ta<0){lc.u+=vApp(lc.u)*.02;lc.ta+=.02}}live.push(lc.car);for(let u=La;u<La+30;u+=.05){if(lc.path(u)[0]>=9){lc.uStop=u;break}}
   }
  const U1=U0N;      // 黄灯局多开 20 米，留出行人灯闪烁→红手→变黄的时间
@@ -119,7 +119,7 @@ function flash(t){const f=$('fl');f.textContent=t;f.style.opacity=1;clearTimeout
 function toast(t){const b=$('bn');b.textContent=t;setTimeout(()=>b.textContent={green:'绿灯右转',yellow:'黄灯！',red:'红灯'}[R.light],1500)}
 // 违规／危险提示：当场闪现，游戏继续；结束后汇总成卡片
 const TXT=Object.assign({
- cut:["没有防御性避让：对面左转车抢行（危险动作）","对面的左转车在你进入路口的同时启动了。它通常转入左侧车道，你转入右侧车道，两车会肩并肩同时进入路口，这是应避免的危险时刻。错在抢行的它，但你看到它启动后，只有确认能错开进入路口才可以继续，否则要先停车让它先转。"],
+ cut:["没有防御性避让：对面左转车抢行（危险动作）","对面的左转车在你快进路口时抢先启动了。它通常转入左侧车道，你转入右侧车道，两车会肩并肩同时进入路口，这是应避免的危险时刻。错在抢行的它，但你看到它启动后，只有确认能错开进入路口才可以继续，否则要先停车让它先转。"],
  delay:["延误交通","路口已经没有冲突了，你还停着不走，后车按了喇叭。看清楚了就要马上走。"],
  delayP:["延误交通：路权不清","对面在路口里等着左转的是一辆警车，但它没有闪灯、没有鸣笛，不是在执行紧急任务，就按普通车对待：你有路权，让它就是让了不该让的车，直接转。你停了超过 3 秒，后方鸣笛了。"],
  delayL:["延误交通：路权不清","对面的左转车在等你，你有路权，让它就是让了不该让的车。路口明确没有冲突，你停了超过 3 秒，后方鸣笛，对面的车也趁机转走了。"],
@@ -163,7 +163,7 @@ function bikeSee(q,z){R.peds.forEach(p=>{if(!p.bike||p.hit||p.seenB)return;const
  if(z==='m'?(f<-1&&f>-70&&r>.3&&r<7&&r<-f*.7):(f>-12&&f<2.5&&r>.5&&r<7))p.seenB=true})}
 function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noLastLook','noLook2','noScanP'].includes(tk||key))return;      /* G2：转弯不查镜子、盲点观察（没让行人、切自行车道照样是严重错误） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(!EX){if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else coachFlash(TT(t[0]))}if(tk==='delay'||tk==='delayL'||tk==='delayP')honk()}
 const SER=['cut','delay','delayP','delayL','hitP','hitBA','hitBB','xwalk','pedA','pedB','hookA','hookB','red','redR','police','blockX','blockX2'];      // 严重错误：路考直接不合格
-const lcAct=()=>R.lc&&(R.lc.type==='cut'||R.lc.l5)&&R.lc.state==='run'&&R.lc.path(R.lc.u)[0]<(R.lc.l5?12:20);   // 黄灯局：左转车开过人行横道一带就算转过去了
+const lcAct=()=>R.lc&&(R.lc.type==='cut'&&R.lc.cutGo||R.lc.l5)&&R.lc.state==='run'&&R.lc.path(R.lc.u)[0]<(R.lc.l5?12:20);   // 黄灯局：左转车开过人行横道一带就算转过去了
 const behind=()=>myPath(R.u)[1]<-19.6;
 const occ=()=>{const w=myPath(R.u);return w[1]+2.35*Math.cos(w[2])>=-15};   // 车头压到（或越过）本方人行横道     // 车还在停车线后（车头未压线）     // 车还在停车线后
 const canGo=()=>!R.peds.some(p=>pedZone(p,R.t)>=1)&&!lcAct()&&!(R.light!=='green'&&!R.pastY)&&!polHold();   // 本方黄灯/红灯时停在停车线附近等，是正确的，不算延误
@@ -208,10 +208,10 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(!R.committed&&u>=uS-1.2){R.committed=true;if(m==='slow'){R.mode=m='turn';mk()}if(GSTD()){if(R.lastMir==null)ev('gMirA');if(R.lastLook==null)ev('gBlindA')}}      // G 牌：接近路口时要看过镜子、看过盲点（两个分开的扣分项）
  if(m==='stop'){const dS=R.stopT-u;if(dS>.1)v=Math.min(v,Math.sqrt(2*R.stopA*dS));else v=0}
  else{const t=vOf(u);v=v>t?Math.max(t,v-5*dt):Math.min(t,v+2.5*dt)}
-  if(R.lc&&(R.lc.l5||R.lc.type==='cut')&&lcAct()&&!behind()){const b=R.lc.path(R.lc.u),w2=myPath(u);if(Math.hypot(w2[0]-b[0],w2[1]-b[1])<6.5)v=Math.max(0,v-9*dt)}      /* 黄灯时左转车已经在转：快碰上了系统急刹（不会穿过去），没让它照样判错 */
+  if(R.lc&&R.lc.state==='run'&&!behind()){const b=R.lc.path(R.lc.u),w2=myPath(u),f=(b[0]-w2[0])*Math.sin(w2[2])+(b[1]-w2[1])*Math.cos(w2[2]);if(f>1&&Math.hypot(w2[0]-b[0],w2[1]-b[1])<6.5)v=Math.max(0,v-9*dt)}      /* 左转车在你前面、快碰上了：系统急刹（不会穿过去）；它已经落在你后面就不刹 */      /* 黄灯时左转车已经在转：快碰上了系统急刹（不会穿过去），没让它照样判错 */
  if(m==='stop'&&v<.05){v=0;R.stopped=true;
   if(canGo()){R.idle+=dt;const cj=R.peds.some(p=>{if(p.k!=='C')return false;const x=pedPos(p,R.t)[0];return x>14&&x<26});
-   if(R.idle>(cj?2:3)+(R.polPassT!=null?3:0)&&!R.dl&&!R.pastY){      /* 警车刚过去：要再看盲点、路口，后车多等 3 秒再按喇叭 */R.dl=true;const w=R.lc&&R.lc.type==='wait'&&R.lc.state==='idle';ev('delay',w?(R.lc.isP?'delayP':'delayL'):'delay');if(w)startLC()}}
+   if(R.idle>(cj?2:3)+(R.polPassT!=null?3:0)&&!R.dl&&!R.pastY){      /* 警车刚过去：要再看盲点、路口，后车多等 3 秒再按喇叭 */R.dl=true;const w=R.lc&&(R.lc.type==='wait'||R.lc.type==='cut'&&!R.lc.cutGo)&&R.lc.state==='idle';ev('delay',w?(R.lc.isP?'delayP':'delayL'):'delay');if(w)startLC()}}
   else{R.idle=0;R.dl=false}}
  else{R.idle=0;R.dl=false}
  R.sT=(m==='stop'&&v<.05)?(R.sT||0)+dt:0;
@@ -223,12 +223,12 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  {const w=myPath(u);R.onE=false;if(m==='stop'&&v<.05){const onS=GR.onS(w),onE=GR.onE(w);R.onE=onE;if(R.hitT==null&&(onS&&R.light==='red'&&!R.pastY&&!(R.yT>=0&&!behind())||R.hitT==null&&onE))ev('xwalk'+(onE?'E':'S'),'xwalk')}}
  const lc=R.lc;
  if(lc){if(lc.state==='app'&&R.t>=lc.ta){lc.v=Math.max(.3,vApp(lc.u));lc.u+=lc.v*dt;if(lc.u>=LP-.05){lc.u=LP;lc.v=0;lc.state='idle'}}
-  if(lc.state==='idle'){if(lc.type==='cut'&&u>=uS-5){lc.d0-=dt;if(lc.d0<0)startLC()}else if(lc.type==='wait'&&!lc.l5&&u>=ce+8)startLC()}
+  if(lc.state==='idle'){if(lc.type==='cut'&&lc.cutGo){if(u>=uS-8){lc.d0-=dt;if(lc.d0<0)startLC()}}else if((lc.type==='wait'||lc.type==='cut')&&!lc.l5&&u>=ce+8)startLC()}
   if(lc.state==='run'){const yl=R.peds.some(p=>{if((p.k!=='A'&&p.k!=='B')||p.wait)return false;const z=pedPos(p,R.t)[1],e=lc.ze;return p.k==='A'?(z>e-2&&z<e+4):(z<e+2&&z>e-4)});   // 只让已经在人行横道上、正走向它车道的行人
    let vt=lc.path(lc.u)[0]>12?17.5:lc.type==='cut'||lc.l5?8:5;      /* 转完弯后加速到 60 多 */if(yl&&lc.u<lc.uStop)vt=Math.min(vt,Math.sqrt(8*Math.max(0,lc.uStop-lc.u)));
    lc.v=lc.v>vt?Math.max(vt,lc.v-6*dt):Math.min(vt,lc.v+3*dt);lc.u+=lc.v*dt}
   const q=lc.path(lc.u);place(lc.car,q[0],q[1],q[2]);
-  if(lc.type==='cut'&&lc.state==='run'){const a=myPath(u),inZ=p=>p[0]>-10&&p[0]<22&&p[1]>-12&&p[1]<10;if(inZ(a)&&inZ(q)&&Math.hypot(a[0]-q[0],a[1]-q[1])<7)ev('cut')}}
+  if(lc.type==='cut'&&lc.cutGo&&lc.state==='run'){const a=myPath(u),inZ=p=>p[0]>-10&&p[0]<22&&p[1]>-12&&p[1]<10;if(inZ(a)&&inZ(q)&&Math.hypot(a[0]-q[0],a[1]-q[1])<7)ev('cut')}}
  const q=myPath(u);
  if(R.committed&&GR.inBand(q))R.peds.forEach(p=>{if((p.k==='A'||p.k==='B')&&pedZone(p,R.t)===2)ev('ped'+p.k)});
  R.peds.forEach(p=>{if(p.k==='S'&&!p.hit&&!R.ev.some(e=>e.key==='hitB')){const c=pedPos(p,R.t);if(q[0]>7.1&&q[1]<-7&&Math.abs(q[1]-c[1])<4.5)ev('hook',p.seenB?'hookB':'hookA')}});   // 右转切进了自行车道
