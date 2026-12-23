@@ -24,7 +24,7 @@ const EX_TXT={
  noYieldEC:["车道尽头没有让通道上开过来的车","车道尽头接上横着的通道：左边（商铺前面）开过来的车在通道上直行，你要转进去，先停下让它过去。转弯前左侧观察、右侧观察。"],
  noPedE:["没有让人行道上的行人","出口要横过人行道：有行人在走，停在人行道前面让他先过。"],
  stopFar:["停得离大路太远，看不远","出口没有停牌，但你没有路权：车头要停到大路边上（靠近路边石的位置），两边才看得远。停得太靠后，要再往前挪一点、停住再看。"],
- noScan:["上大路前没有左右观察","车头停到大路边以后，左侧观察、右侧观察、再看左侧，确认两个方向都有足够的空档再转。"],
+ noScan:["上大路前没有做路口观察（左-右-左）","车头停到大路边以后，做左-右-左观察：看左边、看右边、再看一眼左边，确认两个方向都有足够的空档再转。"],
  cutOff:["大路上的车没有安全空档就开出去了","你没有路权：要等两个方向都有足够的空档。左边过来的车（你要横过它的车道）至少要 3 秒以上，右边过来的车（你要并进它的车道）要更远。"]};
 {const g=billboard('exit-left');placeBB(g,XW-6,-100,Math.PI)}      // 上了大路往南开，右手边的广告牌
 // 停着的车：右边一排 k＝-8～22（你在第 0 个），左边一排 k＝-7～22；右边第 -5 个可能是要倒车出来的车
@@ -73,7 +73,7 @@ function trafStep(dt){const TF=R.tf;['N','S'].forEach(L=>{const dir=L==='N'?1:-1
 const SCENE={g:0,Y:()=>0,TXT:EX_TXT,SER:['noYieldCar','noYieldPed','noYieldBack','noPedE','cutOff','noYieldEC','noYieldOC'],vmax:2.0,noSplit:true,noBackCheck:true,
  curbs:[{side:1,x:XC},{side:-1,x:-XC,z0:ZA,z1:200}],
  goLabel:'行驶<small>系统继续<br>慢慢开</small>',stpLabel:'停车<small>点一下<br>就停住</small>',
- okText:'出车位前看了左边、打了灯，慢慢挪到车道边先左右看；车道里让了行人和车；车头停到大路边，左右看清楚，等到安全的空档才左转上大路，做得很好。',
+ okText:'出车位前看了左边、打了灯，慢慢挪到车道边先左右看；车道里让了行人和车；车头停到大路边，左-右-左看清楚，等到安全的空档才左转上大路，做得很好。',
  setup(R){const ev0=HARD?{ac:1,aisle:['ped','back'],pe:1,ec:1}:{ac:0,aisle:[],pe:0,ec:0};      /* 简单：车道里没有行人、倒车的车、开过来的车，出口也没有行人；大路车很少 */
   Object.assign(R,{x:PCX,z:0,h:-Math.PI/2,gear:'D',ph:0,EV:ev0,haz:[],auto:{pts:PATH.P,i:0},stopReq:true});      /* 一开始就由系统控制方向：玩家只管停车、前移、行驶 */
   const PK=buildParks(ev0.aisle.includes('back'));{const L=PK.map(p=>{const c=car(p[3]);place(c,p[0],p[1],p[2],0);return c});live.push(typeof freezeCars==='function'?freezeCars(L):(L.forEach(c=>live.push(c)),L[0]))}      /* 停着的车合并成几块，转头看时不卡 */SCN.obst=PK.map(p=>[p[0],p[1],p[2]]);
