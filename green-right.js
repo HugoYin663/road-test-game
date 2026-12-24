@@ -127,7 +127,7 @@ const TXT=Object.assign({
  hookB:["没有让行自行车","你看到了右后方的自行车，但没有停下让它先过，就切进了自行车道。自行车在你右边直行时，右转车要让它先通过，再转。"],
  redR:["红灯时转弯","灯已经变红，你的车停在人行横道外，没有占用人行横道，就应该停着等下一个绿灯。这时再转就成了“红灯右转”，要让横向的直行车和左边过来的行人，本练习不涉及，路考中这里不要抢着转。"],
  red:["闯红灯","灯变黄时你还在停车线后，安全停下是来得及的，你却没有停（闯黄灯），继续开（或跟着前车转），过线时已经变红，就成了闯红灯，路考直接不合格。黄灯的意思是“停车，除非已经无法安全停下”：能安全停下，就要停在停车线后。如果黄灯亮时车速太快、离停车线太近，要急刹车才停得住，可以继续开过去，但要多加小心。"],
- yel:["闯黄灯：能停却没停","灯变黄时你还没到停车线，及时刹车是可以停在线后的，你却继续开过了停车线，这是闯黄灯。黄灯的意思是“停车，除非已经无法安全停下”：能安全停下，就要停在停车线后。如果黄灯亮时车速太快、离停车线太近，要急刹车才停得住，可以继续开过去，但要多加小心。"],
+ yel:["闯黄灯：能停却没停","灯变黄时你还没到停车线，及时刹车是可以停在线后的，你却继续开过了停车线，这是闯黄灯。路考中，黄灯时能安全停下却没停，就算闯黄灯，是严重错误（这和有些司机平时的习惯不一样）。黄灯的意思是“停车，除非已经无法安全停下”：能安全停下，就要停在停车线后。如果黄灯亮时车速太快、离停车线太近，要急刹车才停得住，可以继续开过去，但要多加小心。"],
  yieldL2:["没有等左转车先转","灯变黄时你已经在路口里，对面等着的左转车会趁黄灯转弯。你应该继续停着，让它先转，然后马上跟着完成右转，两车不要同时进入路口。"],
  goX:["让过左转车后没有及时完成转弯","你已经在路口里，让过左转车后应马上跟着完成转弯、离开路口，不要一直停在路口里。"],
  yieldL:["黄灯时没有让行左转车","灯变黄时你已经越过停车线、但还没进入横向道路。对面在路口里等着的左转车会趁黄灯完成左转。你要先停车让它转过去，再尽快完成右转、离开路口。"],
@@ -162,7 +162,7 @@ function gUI(){const bm=$('bm'),bl=$('bl');if(!bm||!bl)return;bm.style.display='
 function bikeSee(q,z){R.peds.forEach(p=>{if(!p.bike||p.hit||p.seenB)return;const c=pedPos(p,R.t),dx=c[0]-q[0],dz=c[1]-q[1],f=dx*Math.sin(q[2])+dz*Math.cos(q[2]),r=dx*Math.cos(q[2])-dz*Math.sin(q[2]);
  if(z==='m'?(f<-1&&f>-70&&r>.3&&r<7&&r<-f*.7):(f>-12&&f<2.5&&r>.5&&r<7))p.seenB=true})}
 function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noLastLook','noLook2','noScanP'].includes(tk||key))return;      /* G2：转弯不查镜子、盲点观察（没让行人、切自行车道照样是严重错误） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(!EX){if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else coachFlash(TT(t[0]))}if(tk==='delay'||tk==='delayL'||tk==='delayP')honk()}
-const SER=['cut','delay','delayP','delayL','hitP','hitBA','hitBB','xwalk','pedA','pedB','hookA','hookB','red','redR','police','blockX','blockX2'];      // 严重错误：路考直接不合格
+const SER=['cut','delay','delayP','delayL','hitP','hitBA','hitBB','xwalk','pedA','pedB','hookA','hookB','red','redR','yel','police','blockX','blockX2'];      // 严重错误：路考直接不合格
 const lcAct=()=>R.lc&&(R.lc.type==='cut'&&R.lc.cutGo||R.lc.l5)&&R.lc.state==='run'&&R.lc.path(R.lc.u)[0]<(R.lc.l5?12:20);   // 黄灯局：左转车开过人行横道一带就算转过去了
 const behind=()=>myPath(R.u)[1]<-19.6;
 const occ=()=>{const w=myPath(R.u);return w[1]+2.35*Math.cos(w[2])>=-15};   // 车头压到（或越过）本方人行横道     // 车还在停车线后（车头未压线）     // 车还在停车线后
