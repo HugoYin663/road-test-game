@@ -125,7 +125,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t,red=VAR=
   if(R.ph===2&&t>=R.tY+4.5){R.ph=3;R.tG=t;setLights('g','r');banner('绿灯 · 跟着前车走','#2ee66b');R.cars.forEach(m=>{if(LN[m.ln].g==='main'&&m.v<.5)m.rel=t+.8+Math.random()*.6})}
   if(R.ph===3&&R.tLeadGo==null&&R.lead.v>.5)R.tLeadGo=t;
   if(R.stopAt!=null&&R.tG!=null&&!R.chkM&&R.v>1){R.chkM=true;if(!mirSince(R.stopAt+.01))ev('noMirStop')}
-  if(R.tLeadGo!=null&&!R.chkG&&R.v<.5&&t>R.tLeadGo+5&&gapLead()>10){R.chkG=true;ev('slowGo');honk()}
+  if(!R.chkG&&dawdle(R,'g',R.tLeadGo!=null&&gapLead()>10,R.v<.5,dt,3)){R.chkG=true;ev('slowGo');honk()}      /* 前车走了、前面空出来还停着（停停走走累计） */
   if(!R.chkR&&fz>=SL&&R.lt.main!=='g'){R.chkR=true;ev('red')}}
  // 过了路口（车尾离开对面的人行横道）以后看后视镜
  if(R.tX==null&&rz>=15.1)R.tX=t;

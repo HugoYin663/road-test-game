@@ -306,10 +306,10 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(R.lineT==null&&u>=uS-3)R.lineT=R.t;
  // 第一辆左转车：绿灯时停在停车线后面不进路口
  const firstCar=(!R.LC||R.LC.st==='go'&&R.LC.u>PK.S.ce-4)&&!(R.AQ&&R.AQ.some(L=>!L.gone&&L.u>u&&L.u-u<16));
- if((AM||R.arrowL!=null)&&R.arrow==='g'&&v===0&&firstCar){R.awT=(R.awT||0)+dt;if(R.awT>2.5){ev('arrowWait');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.awT=0;      /* 箭头绿灯时停着不走 */
- if(sc.E&&v===0&&R.light==='g'&&u<ce&&!R.crash&&!(R.cmt&&a[0]<-4)){R.dlT=(R.dlT||0)+dt;if(R.dlT>3){ev('delayE');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.dlT=0;      /* 简单：路口没有对面车、行人，停下来超过 3 秒＝延误交通，后车按喇叭 */
- if(!sc.E&&v===0&&f[1]>SL&&!R.cmt&&R.light==='g'&&!R.crash&&!oppConf()&&!rtGoConf()&&!bikeConf()&&!R.peds.some(pedConf)){R.clrT=(R.clrT||0)+dt;if(R.clrT>6&&(!R.hkT||R.t-R.hkT>8)){R.hkT=R.t;honk();ev('delayE')}}else R.clrT=0;      /* 在路口里等：已经安全了还一直不转，后车按喇叭催 */
- if(!sc.E&&v===0&&f[1]<SL&&R.light==='g'&&R.arrow!=='g'&&firstCar){R.neT=(R.neT||0)+dt;if(R.neT>3.5){ev('noEnter');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}else R.neT=0;      // 后车按喇叭催
+ if(dawdle(R,'aw',(AM||R.arrowL!=null)&&R.arrow==='g'&&firstCar,v===0,dt,2.5)){{ev('arrowWait');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}      /* 箭头绿灯时停着不走（停停走走累计） */
+ if(dawdle(R,'E',sc.E&&R.light==='g'&&u<ce&&!R.crash&&!(R.cmt&&a[0]<-4),v===0,dt,3)){{ev('delayE');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}      /* 简单：路口没有对面车、行人，停下来超过 3 秒＝延误交通，后车按喇叭 */
+ if(dawdle(R,'clr',!sc.E&&f[1]>SL&&!R.cmt&&R.light==='g'&&!R.crash&&!oppConf()&&!rtGoConf()&&!bikeConf()&&!R.peds.some(pedConf),v===0,dt,6)&&(!R.hkT||R.t-R.hkT>8)){R.hkT=R.t;honk();ev('delayE')}      /* 在路口里等：已经安全了还一直不转，后车按喇叭催 */
+ if(dawdle(R,'ne',!sc.E&&f[1]<SL&&R.light==='g'&&R.arrow!=='g'&&firstCar,v===0,dt,3.5)){{ev('noEnter');if(!R.hkT||R.t-R.hkT>8){R.hkT=R.t;honk()}}}      // 后车按喇叭催（停停走走累计）
  // 开始转弯的那一刻：检查对面车、右转车、自行车、行人、有没有观察
  if(m==='go'&&R.Ty!=null&&!R.mcChk&&v>.05&&!R.cmt){R.mcChk=1;const M=R.OC.find(o=>o.mc&&!o.gone);if(M){const zc=ZC[M.lane];if(M.z+1>zc-1.3&&(M.z-1-(zc+1.3))/Math.max(M.cv,1)<3)ev('yieldMC')}}      /* 黄灯以后你起步去转弯的那一刻：抢灯的摩托车 3 秒内就会冲到你的转弯路线上 */
  if(m==='go'&&f[0]<-3.4&&v>.05&&R.cmtArm){      // 车头开始伸向对面车道：真正开始转弯的那一刻

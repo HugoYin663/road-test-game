@@ -209,11 +209,10 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(m==='stop'){const dS=R.stopT-u;if(dS>.1)v=Math.min(v,Math.sqrt(2*R.stopA*dS));else v=0}
  else{const t=vOf(u);v=v>t?Math.max(t,v-5*dt):Math.min(t,v+2.5*dt)}
   if(R.lc&&R.lc.state==='run'&&!behind()){const b=R.lc.path(R.lc.u),w2=myPath(u),f=(b[0]-w2[0])*Math.sin(w2[2])+(b[1]-w2[1])*Math.cos(w2[2]);if(f>1&&Math.hypot(w2[0]-b[0],w2[1]-b[1])<6.5)v=Math.max(0,v-9*dt)}      /* 左转车在你前面、快碰上了：系统急刹（不会穿过去）；它已经落在你后面就不刹 */      /* 黄灯时左转车已经在转：快碰上了系统急刹（不会穿过去），没让它照样判错 */
- if(m==='stop'&&v<.05){v=0;R.stopped=true;
-  if(canGo()){R.idle+=dt;const cj=R.peds.some(p=>{if(p.k!=='C')return false;const x=pedPos(p,R.t)[0];return x>14&&x<26});
-   if(R.idle>(cj?2:3)+(R.polPassT!=null?3:0)&&!R.dl&&!R.pastY){      /* 警车刚过去：要再看盲点、路口，后车多等 3 秒再按喇叭 */R.dl=true;const w=R.lc&&(R.lc.type==='wait'||R.lc.type==='cut'&&!R.lc.cutGo)&&R.lc.state==='idle';ev('delay',w?(R.lc.isP?'delayP':'delayL'):'delay');if(w)startLC()}}
-  else{R.idle=0;R.dl=false}}
- else{R.idle=0;R.dl=false}
+ {const st=m==='stop'&&v<.05;if(st){v=0;R.stopped=true}const cl=canGo()&&u<ce+3;      /* 停停走走也算：停着的时间累计，开一下再停不清零 */
+  if(cl){const cj=R.peds.some(p=>{if(p.k!=='C')return false;const x=pedPos(p,R.t)[0];return x>14&&x<26});
+   if(dawdle(R,'d',true,st,dt,(cj?2:3)+(R.polPassT!=null?3:0))&&!R.dl&&!R.pastY){      /* 警车刚过去：要再看盲点、路口，后车多等 3 秒再按喇叭 */R.dl=true;const w=R.lc&&(R.lc.type==='wait'||R.lc.type==='cut'&&!R.lc.cutGo)&&R.lc.state==='idle';ev('delay',w?(R.lc.isP?'delayP':'delayL'):'delay');if(w)startLC()}}
+  else{dawdle(R,'d',false);R.dl=false}}
  R.sT=(m==='stop'&&v<.05)?(R.sT||0)+dt:0;
  if(GSTD()&&u<ce){if(v<.05){if(R.wS==null){R.wS=R.t;R.wOb=false}if(R.lookT>=0||R.scT>=0)R.wOb=true}else if(v>.3&&R.wS!=null){if(R.t-R.wS>2&&!R.wOb&&!R.over)ev('gWait');R.wS=null}}      // G 牌：停车等候超过 2 秒，起步前这段时间里要有观察（路口、镜子或盲点）
  const L=R.ld;if(L){if(L.st==='go'){const t=vOf(L.u);L.v=L.v>t?Math.max(t,L.v-5*dt):Math.min(t,L.v+2.5*dt)}
