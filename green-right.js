@@ -161,6 +161,8 @@ function gUI(){const bm=$('bm'),bl=$('bl');if(!bm||!bl)return;bm.style.display='
 // 自行车有没有被看到：做观察动作的那一刻，它在右镜（右后方）或右后盲区里
 function bikeSee(q,z){R.peds.forEach(p=>{if(!p.bike||p.hit||p.seenB)return;const c=pedPos(p,R.t),dx=c[0]-q[0],dz=c[1]-q[1],f=dx*Math.sin(q[2])+dz*Math.cos(q[2]),r=dx*Math.cos(q[2])-dz*Math.sin(q[2]);
  if(z==='m'?(f<-1&&f>-70&&r>.3&&r<7&&r<-f*.7):(f>-12&&f<2.5&&r>.5&&r<7))p.seenB=true})}
+// 你的车离警车（连同后面那辆）接下来要走的路线有多近：不到约 1.3 米就算挡了它的路
+function polBlock(P,a){const sh=Math.sin(a[2]),ch=Math.cos(a[2]);for(let q=Math.max(0,P.u-P.gap-3);q<P.u+90;q+=1){const p=P.pp(q),dx=p[0]-a[0],dz=p[1]-a[1],f=dx*sh+dz*ch,l=dx*ch-dz*sh;if(Math.hypot(Math.max(0,Math.abs(f)-2.35),Math.max(0,Math.abs(l)-.95))<1.3)return true}return false}
 function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noLastLook','noLook2','noScanP'].includes(tk||key))return;      /* G2：转弯不查镜子、盲点观察（没让行人、切自行车道照样是严重错误） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});if(!EX){if(LATE.includes(tk||key))(R.flQ=R.flQ||[]).push({t:R.t+2.5,s:TT(t[0])});else coachFlash(TT(t[0]))}if(tk==='delay'||tk==='delayL'||tk==='delayP')honk()}
 const SER=['cut','delay','delayP','delayL','hitP','hitBA','hitBB','xwalk','pedA','pedB','hookA','hookB','red','redR','yel','police','blockX','blockX2'];      // 严重错误：路考直接不合格
 const lcAct=()=>R.lc&&(R.lc.type==='cut'&&R.lc.cutGo||R.lc.l5)&&R.lc.state==='run'&&R.lc.path(R.lc.u)[0]<(R.lc.l5?12:20);   // 黄灯局：左转车开过人行横道一带就算转过去了
@@ -269,7 +271,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   let vt=R.polPassT!=null?21:polVt(P,P.vmax);if(fw>0&&fw<24&&Math.abs(lat)<2.6)vt=Math.min(vt,Math.max(0,(fw-9)*1.6));
   if(P.chase&&a[0]<18)vt=Math.min(vt,Math.sqrt(2*7*Math.max(0,Math.hypot(dx,dz)-10)));       // 你没让路：警车刹车避让，然后跟在你后面        // 前面有你的车：减速跟在后面
   P.v=P.v>vt?Math.max(vt,P.v-8*dt):Math.min(vt,P.v+4*dt);P.u=Math.min(P.u+P.v*dt,820);      /* 过了路口加速到 75 开远 */
-  const fz=a[1]+2.35*Math.cos(a[2]);if(!R.polE&&!polPassed(P)&&fz>-9.5&&a[0]<16&&v>.3){R.polE=true;P.chase=true;ev('police')}      // 警车没过去，车头就进了路口
+  const fz=a[1]+2.35*Math.cos(a[2]);if(!R.polE&&!polPassed(P)&&fz>-9.5&&a[0]<16&&(polBlock(P,a)||fz>-6.5&&v>.3)){R.polE=true;P.chase=true;ev('police')}      /* 看车的位置和动向，不看按了什么键：警车没过去，你的车占到了它要走的路（离它的行车路线不到约 1.3 米），或者车头过线 3 米以上还在往里开，才算没让；车头刚过线、停在人行横道一带让它，算让了 */
   if(!R.polE&&R.polPassT!=null&&!R.nsc&&fz>-9.5&&a[0]<16){R.nsc=true;if(!(R.lastScan>=R.pol.t0))ev('noScanP')}   // 警车过去后跟着走可以，但车头进路口前要再看一眼左边       // 警车通过路口时你还在开 → 严重错误
   if(P.chase){if(a[0]>16&&!R.po){R.po=true;R.mode=m='stop';R.stopA=3;R.stopT=Math.min(UEND-2,u+v*v/6+.5);mk();flash('警车示意你靠边停车')}
    if(v<.05){R.poT=(R.poT||0)+dt;if(R.poT>(R.po?2.5:3.5)){finish();return}}else R.poT=0}}
