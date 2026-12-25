@@ -299,7 +299,7 @@ function finish(){if(R.over)return;R.over=true;setSig(null);const o=$('ov');let 
  if(!R.ev.length&&POL)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提早换到左道、和路边的警车隔开一条车道经过，超过后又回到右道，做得很好。</p>';
  else if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>提早换进最右的出口车道，换过去后跟上车流加速，快到出口才减速，进匝道弯道时车速合适，做得很好。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p><div class="cards">'+R.ev.map(e=>`<div class="card">${e.img?`<img src="${e.img}">`:''}<b>${e.title}${SER.includes(e.key)?'<span class="tag s">严重</span>':'<span class="tag">扣分项</span>'}</b><span>${e.text}</span></div>`).join('')+'</div>';
- o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
+ o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">返回选择</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // ================= 渲染循环 =================
 let last=0,fovH=FOVD;

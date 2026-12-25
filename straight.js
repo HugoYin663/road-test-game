@@ -140,7 +140,7 @@ function finish(){if(R.over)return;
  R.over=true;mk();const o=$('ov');let h;
  if(!R.ev.length)h='<h2>驾驶总结</h2><div class="st">★★★</div><p>'+(VAR==='red'?'停车位置、后视镜、起步加速都做得很好。':'车速稳、后视镜和路口观察都做到了。')+'</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
- o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
+ o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">返回选择</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // 车速提示：开头几秒告诉你车速现在由你控制；练习时车速偏离 60 再提醒（模拟考只有开头那句）
 function tip(t){const e=$('tp');if(!e)return;if(!t){e.style.opacity=0;tip.c='';return}if(tip.c===t)return;tip.c=t;e.textContent=TT(t);e.style.opacity=1}

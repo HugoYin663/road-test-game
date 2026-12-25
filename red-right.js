@@ -319,7 +319,7 @@ function finish(){R.over=true;R.sig=false;$('sg').style.display='none';mk();cons
  if(!R.ev.length)h=turned?'<h2>驾驶总结</h2><div class="st">★★★</div><p>完全停车、看清左边、找到空档再转，红灯右转处理得很好。</p>':'<h2>驾驶总结</h2><p>你一直没有转弯。红灯右转不是必须的，看不清或没有把握时可以等绿灯；但路考时考官通常希望你在安全的空档里完成右转。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
  if(window.SITUI&&SITUI.cur!=null&&R.hard!==false&&(R.sit!=null||SITUI.cur==='mix')&&!window.MOCK){SITUI.mark(SITUI.cur);h+=`<p style="color:#666;font-size:13px">${SITUI.curLine()}</p>`;SITUI.refresh()}
- o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
+ o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">返回选择</button></div>`;o.style.display='flex';
  $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // ================= 渲染循环 =================
 let last=0,fovH=FOVD;

@@ -464,8 +464,9 @@ function finish(){R.over=true;R.sig=false;$('sg').style.display='none';mk();cons
  if(!R.ev.length)h=turned&&R.arrowL!=null?'<h2>驾驶总结</h2><div class="st">★★★</div><p>灯变黄时停在了停车线后面，等横向绿灯过去，左转箭头亮了再左转，处理正确。</p>':turned?'<h2>驾驶总结</h2><div class="st">★★★</div><p>进入路口等候，看清对面车流、右转车和行人，空档足够再转，绿灯左转处理得很好。</p>':R.sc.Y7&&R.light==='r'?'<h2>驾驶总结</h2><div class="st">★★★</div><p>灯变黄时你离停车线还有足够距离，停在了停车线后面，处理正确。</p>':'<h2>驾驶总结</h2><p>你一直没有完成左转。</p>';
  else h='<h2>驾驶总结</h2><p>这一趟有 '+R.ev.length+' 处需要注意：</p>'+cardsHtml(R.ev);
  if(CUR!=null)h+='<p class="mu">'+TT('这次的情况')+'：'+(CUR==='mix'?(SITS.length+1)+' '+TT('综合（多种叠加）'):(CUR+1)+' '+TT(SITS[CUR][0]))+(SIT==null?' · '+TT('已练')+' '+sitDone().length+'/'+(SITS.length+1):'')+'</p>';
- o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button> <button id="home" style="background:#6b7280">回到首页</button></div>`;o.style.display='flex';
- $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
+ const nxS=DIFF==='hard'&&!AM&&CUR!=null?(()=>{const O=[...SITS.map((x,i)=>i),'mix'];return O[(O.indexOf(CUR)+1)%O.length]})():null;      // 困难练习：“下一个情况”＝按编号的下一项（综合之后回到 1）
+ o.innerHTML=`<div class="pn">${h}<br><button id="again">再来一次</button>${nxS!=null?' <button id="nextSit" style="background:#12a383">'+TT('下一个情况')+'</button>':''} <button id="home" style="background:#6b7280">返回选择</button></div>`;o.style.display='flex';
+ $('again').onclick=()=>{o.style.display='none';newRun(true);playing=true};if(nxS!=null)$('nextSit').onclick=()=>{SIT=nxS;LASTK=null;o.style.display='none';newRun(true);playing=true};$('home').onclick=()=>{o.innerHTML=HOME;o.style.display='flex';bindHome()}}
 // ================= 左转后换到右车道（靠右行驶） =================
 // 西边那条路上往西开的车：后车（超车的）、对面右转进来的车、横向绿灯后直行过来的车
 function wCars(){const L=[];const fo=R.fol;if(fo&&fo.free&&!fo.gone)L.push({o:fo,x:fo.x,z:fo.z,v:fo.v});
