@@ -200,7 +200,7 @@ function cmd(m){if(!playing||R.over||R.po||(R.u>=ce+1&&m!=='mir'))return;      /
  if(m==='stop'){const dA=uS-1.7-R.u;if(dA>R.v*R.v/(2*AB)+.2){R.stopT=uS-1.7;R.stopA=Math.max(AB,R.v*R.v/(2*Math.max(.1,dA)))}else{R.stopA=7;R.stopT=R.u+R.v*R.v/14}}
  if(m==='stop')R.stopAt=R.t;
    // 警车鸣笛开过来时还起步
- if(m==='turn'&&R.mode==='stop'&&R.light==='green'&&R.peds.some(p=>(p.k==='B'||p.bike)&&!p.hit)&&!(R.lastLook>R.stopAt))ev('noLook2');   // 让行停车后再起步：还是绿灯就要再看一次右后方；已经红灯可以不强调      // 停车让行后起步前没有再看右后方
+ if(m==='turn'&&R.mode==='stop'&&(R.v<.05||R.u>=uS-3)&&R.light==='green'&&R.peds.some(p=>(p.k==='B'||p.bike)&&!p.hit)&&!(R.lastLook>R.stopAt))ev('noLook2');   // 让行停车后再起步：还是绿灯就要再看一次右后方；已经红灯可以不强调      // 停车让行后起步前没有再看右后方
  R.mode=m;mk()}
 function startLook(K){R.mirLk=false;R.scT=-1;yawD=0;R.lkK=K;R.lkQ=null;R.lookT=K==='bs'?1:0;if(K==='mir')R.lastMir=R.t;if(K==='mirC')R.lastMirC=R.t;if(R.mode!=='stop')R.mode='slow';mk()}
 function endLook(){R.lookT=-1;R.yaw=0;R.pit=0;R.tgt=null;R.seen=0;R.back=0;R.lkOn=false;const q=R.lkQ;R.lkK=null;R.lkQ=null;if(q)startLook(q);else{if(R.mode==='slow'&&!R.committed)R.mode='turn';mk()}}

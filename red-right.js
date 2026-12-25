@@ -163,7 +163,8 @@ function cmd(m){if(!playing||R.over||R.crash||(R.u>=ce+1&&m!=='mir'))return;    
   if(m==='scan'){R.lookT=-1;R.pit=0;R.lkK=null;R.lkQ=null;mk();R.scT=0;R.scRel=null;yawD=0;R.scQ=R.u>=uS-3;R.scHold=true;R.scUp=null;return}      // 随时可以重新看路口（会打断正在做的右后观察）
  if(m===R.mode)return;
  if(m==='creep'){if(R.v>.2||!R.full){flash('先停车，再前移');return}R.mode='creep';mk();return}      /* 前移：按住慢慢往前（最远到人行横道边），松开就停 */
- if(m==='stop'){R.stopA=3;R.stopT=R.u+R.v*R.v/6}
+ if(m==='stop'){const dA=uS-R.u;if(R.mode==='drive'&&dA>R.v*R.v/6+.5){R.stopA=3;R.stopT=uS}else{R.stopA=3;R.stopT=R.u+R.v*R.v/6}}      /* 离停车线还远就按停车：照常开过去，到停车线后再停（不在半路停） */
+ if(m==='turn'&&R.mode==='stop'&&R.v>.05&&R.u<uS-3){R.mode='drive';mk();return}      /* 还没停下、离停车线还远时按行驶：恢复正常车速开过去，到路口照原来的方式减速 */
  if(m==='turn'){if(R.v<.05)R.goAt=R.t;if(front(R.u)[1]>=-14.6)R.goN=true}      // 已经挪出来看清了再按行驶：正常起步转弯
  if(m==='turn'&&!R.turnU)R.turnU=R.u;
  if(m==='turn'&&R.tG==null&&R.cyc&&R.cy.ph>=4){R.goConf=R.cy.LT.some(L=>!L.gone&&L.rel!=null&&R.t>=L.rel&&L.u>101.5&&!L.hold&&!L.wait);R.goOK=!R.goConf}      /* 红灯右转：全红、对面左转车还没开过停车线的那一两秒里起步，是可以的（它要让已经在转的你）；它已经开过停车线了你才走，算抢行 */
