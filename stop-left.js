@@ -366,6 +366,7 @@ function cmd(m){if(!R||R.over||!playing)return;
  if(R.mode==='turn'){if(m==='stop'||m==='go'){R.tStop=m==='stop';mk()}return}      /* 已经开始转了也可以停下等（看到行人、来车），再按行驶接着转 */
  if(NOSTOP&&m==='stop'){R.goReq=false;mk();return}      /* 没有停牌：这个键是“取消转弯”——车照样开到路口边停住等 */
  if(NOSTOP&&m==='go'&&front()<LIM()-12){R.goReq=true;R.stopReq=false;R.stopT=null;if(R.stopped)R.stopped=false;mk();return}      /* 离路口还远就按了转弯：开到路口边直接转过去（可以再按“取消转弯”） */
+ if(m==='stop'&&S1&&!R.stopReq&&!R.stopped&&!R.creep&&front()<SL-15){flash('离停车线还远，快到时再停');return}      /* 停牌路口：离停车线 15 米以外按停车不管用（系统控制车速，玩家只管停在哪） */
  if(m==='stop'){if(!R.stopReq&&!R.stopped&&!R.creep){const fz=front(),tg=NOSTOP?fz+R.v*R.v/(2*3)+.1:SL-.3,dA=tg-fz;      /* 没有停牌：按了就在原地慢慢停住（不是开到路口才停） */      /* 和红灯停车一样：来得及就正好停在人行横道前，来不及就就地急停 */
    if(S1){R.stopT=fz+R.v*R.v/(2*3);R.stopA=3}else if(dA>R.v*R.v/(2*5)+.2){R.stopT=tg;R.stopA=NOSTOP?3:5}else{R.stopT=fz+R.v*R.v/14;R.stopA=7}}      /* 单面停牌：不再自动对准人行横道，按下时在哪就在那附近停（滑行时约半米） */
   R.stopReq=true;R.creep=false;mk();return}
@@ -378,7 +379,7 @@ function lookedLR(){const t0=Math.min(R.stop1!=null?R.stop1-1:R.t,R.t-20);return
 function startTurn(){const t=R.t;if(pedNear())pedEv();
  if(GLT()){const t1=R.stop1!=null?R.stop1:t;if(!(R.mC1!=null&&R.mC1<=t1+.5))ev('gMirA');if(!(R.lookL>-9))ev('gBlindA')}      // G：停车前（接近时）看中镜；转之前看过左侧（左盲点、左边人行道）
  if(AW4){if(!R.everStop)ev('noStop');if(R.sig!=='R')ev('noSig');if(!lookedLR())ev('noLook');
-  if(!myTurn()||R.A.some(a=>a.st==='go'&&aIn(a)&&!halfDone(a))){const a=R.A.find(b=>b.st!=='gone'&&!cleared(b));ev('yield4',a?{focus:a.P(a.u),add:'（红圈是那辆比你先停下的车）'}:{})}
+  if((R.stop1==null?R.A.some(a=>a.tStop!=null&&a.st!=='gone'&&!cleared(a)&&!halfDone(a)):!myTurn())||R.A.some(a=>a.st==='go'&&aIn(a)&&!halfDone(a))){      /* 没停车就滑过去：只有当时已经有车停在路口等，才算没按顺序让 */const a=R.A.find(b=>b.st!=='gone'&&!cleared(b));ev('yield4',a?{focus:a.P(a.u),add:'（红圈是那辆比你先停下的车）'}:{})}
   R.turnP=turnPath();R.u=0;R.mode='turn';R.stopReq=false;R.creep=false;mk();banner('右转','');return}
  if(NOSTOP){if(!R.sig)ev('noSig');const tl=Math.max(-8,t-20);if(!(R.lookL>tl||R.lookR>tl))ev('noLookN');else if(GSTD()&&R.E&&R.E.st!=='gone'&&R.E.x<R.E.xs+40&&!(R.lookR>tl))ev('gLookRN');R.chkO=true;      /* 对面来车：等车真的开始转弯（离开直线）时再判断；横路人行横道上有行人时系统会停在人行横道前等，不算错 */
   R.turnP=turnPath();R.u=0;R.mode='turn';R.stopReq=false;R.creep=false;mk();banner('左转','');return}
@@ -399,7 +400,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   let vt=NOSTOP?Math.min(11.1,Math.sqrt(2.8*2.8+2*.6*Math.max(0,LIM()-3-fz))):vApp(fz);      /* 没有停牌：离路口约 100 米开始均匀减速（约 0.6 m/s²），一直减到路口边才到很慢（约 10 km/h），不在远处慢慢溜 */      /* 没有停牌：指令后系统帮你减到很慢（约 10 km/h），停不停、走不走你来 */
   if(R.stopReq){if(R.stopT!=null){const dS=R.stopT-fz;vt=dS>.05?Math.min(vt,Math.sqrt(2*R.stopA*dS)):0}else vt=0}if(R.creep)vt=1.3;if(R.stopped&&!R.creep)vt=0;
   // 一直不停车：冲过人行横道时算严重错误，系统帮你在路边停下
-  if(!NOSTOP&&!R.everStop&&!R.stopReq&&fz>(AW4?SL+.3:CW1+.3)&&R.v>.5&&!R.ns){      /* 单面停牌：车头开过整条人行横道还没按停车，才算没停（在人行横道上按停车，算停了，只是位置不对） */R.ns=1;ev('noStop');if(!AW4){startTurn();return}R.stopReq=true;R.stopT=fz+R.v*R.v/14;R.stopA=7}      /* 单面停牌：没按停车，车不会自己停，照样慢慢滑过去左转（rolling stop），停不停、停在哪由你控制 */      /* 按了停车、正在刹车的不算没停：停在哪里再判断位置 */
+  if(!NOSTOP&&!R.everStop&&!R.stopReq&&fz>(AW4?SL+.3:CW1+.3)&&R.v>.5&&!R.ns){      /* 单面停牌：车头开过整条人行横道还没按停车，才算没停（在人行横道上按停车，算停了，只是位置不对） */R.ns=1;ev('noStop');if(AW4&&R.A.some(a=>a.tStop!=null&&a.st!=='gone'&&a.st!=='go'))honk();startTurn();return}      /* 没按停车：车不会自己停，照样滑过去转弯（rolling stop）。四面停牌：已经停在路口等的车会按喇叭 */      /* 单面停牌：没按停车，车不会自己停，照样慢慢滑过去左转（rolling stop），停不停、停在哪由你控制 */      /* 按了停车、正在刹车的不算没停：停在哪里再判断位置 */
   const lim=LIM();      // 前移最远到这里（再往前就进了横路的车道）
   if(fz>lim-.2&&(R.creep||!R.stopReq)){vt=0;if(R.creep){R.creep=false;R.stopReq=true;flash('已经到横路边上了，不能再往前');mk()}}
   if(fz>lim-3&&!R.stopReq&&!R.creep&&!R.stopped)vt=Math.min(vt,Math.sqrt(2*4*Math.max(0,lim-fz)));

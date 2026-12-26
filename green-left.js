@@ -273,6 +273,7 @@ function cmd(m){if((m==='mir'||m==='sho'||m==='mirC')&&R)R.hk=m;if(!playing||R.o
  if(m==='stopS'){if(R.u<uZZ&&R.mode!=='enter'){usePath('S');R.PK='S';m='enter'}else if(zzLate()){const zc=myPathRaw(R.u)[1],zW=TURN.Z0-TURN.W,xt=XL-Math.max(0,Math.min(XL-XW,(zW-zc)*.45));PK.Z=mkPath(xt,zc);usePath('Z');R.PK='S';m='enter'}else return}
  if(m==='turn')m='go';      // 行驶
  if(m===R.mode)return;
+ if(m==='stop'&&R.mode!=='stop'&&R.u<uS-15){R.stopA=3;R.stopT=uS;R.mode='stop';mk();return}      /* 离停车线 15 米以外按停车：照常开过去，到停车线后再停（不在半路停） */
  if(m==='stop'){R.stopA=Math.max(5,Math.min(7,R.v*R.v/8));R.stopT=R.u+R.v*R.v/(2*R.stopA);if(uW!=null&&R.u<uW-.2&&R.stopT>uW&&R.stopT-uW<6){R.stopT=uW;R.stopA=Math.min(8.5,R.v*R.v/(2*Math.max(.3,uW-R.u)))}}      /* 在路口里按停车、本来会停到已经开始转弯的地方：停在等候点（车正轮正），不歪着停 */      // 从现在的位置果断刹车停下（低速时不再往前溜太多）
  R.mode=m;mk()}
 function zzLate(){return R&&!R.kr&&R.PK==='N'&&R.u<cs-.5&&R.mode!=='enter'&&myPathRaw(R.u)[1]<=TURN.Z0-TURN.W-.8}      // 已经开进路口（过了 Zig-Zag 的分叉点）但还没开始转：还可以按 Zig-Zag 往左挪一点
