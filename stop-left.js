@@ -156,6 +156,7 @@ const TXT={
  lateSig:["转向灯打得太晚","左转灯要在停车之前就打好（离路口约 30 米），让后面和对面的人早知道你要左转。"],
  noStop:["停牌前没有完全停车","停牌路口必须完全停住（车速为 0）；没有停车线时，停在人行横道前。慢慢滑过去（rolling stop）在路考里是严重错误。"],
  stopOnCross:["停车压到了人行横道","没有停车线时，要停在人行横道前面，车头不要压到人行横道。"],
+ pedBlock:["车头停在人行横道上，挡住了行人","没有停车线时，要停在人行横道前面。你的车头停到了人行横道上，过马路的行人只能绕着你的车走，等于逼行人让你，这是严重错误。"],
  noLook:["转弯前没有做路口观察（左-右-左）","停稳以后、起步左转之前，要做左-右-左观察：看左边、看右边、再看一眼左边，两个方向的来车都要看清。"],
  blindGo:["视线被挡住，没看清就转弯","路角的树和灌木挡住视线时，要先在人行横道前完全停车；没有行人时，再慢慢往前挪（前移）到能看清两边来车的地方（不能进入横路），停下来再做左-右-左观察，确认安全再转。"],
  pedYield:["没有让人行横道上的行人","行人在人行横道上（或正要走上来）时，车要停在人行横道前，等他完全走过马路、走上对面的人行道，才能往前挪或转弯。"],
@@ -172,7 +173,7 @@ if(AW4){TXT.stopOnCross=["停车压到了停车线","有停车线时，车头要
  TXT.noStop=["停牌前没有完全停车","停牌路口必须在停车线前完全停住（车速为 0）。慢慢滑过去（rolling stop）在路考里是严重错误。"];
  TXT.noSig=["右转没有打转向灯","到停牌路口前（约 30 米）就要打右转灯，停车、观察、转弯的整个过程都开着。"];TXT.lateSig=["转向灯打得太晚","右转灯要在停车之前就打好（离路口约 30 米）。"];
  TXT.yield4=[TXT.yield4[0],TXT.yield4[1]+'比你晚停下的车（比如从左边过来、和你转进同一条车道的直行车）要让你先走：轮到你就果断转。']}
-const SER=['yieldW','hesitate','waitTurn','waitTurnR','noStop','unsafeL','unsafeR','unsafeO','rtYield','crash','pedYield','yield4'];
+const SER=['pedBlock','yieldW','hesitate','waitTurn','waitTurnR','noStop','unsafeL','unsafeR','unsafeO','rtYield','crash','pedYield','yield4'];
 // 横路车流：dir＝+1 往东（从你左边来），-1 往西（从你右边来）
 function add(dir,x,v){const c=car(C[1+Math.random()*8|0]);live.push(c);const k={c,dir,x,v,cv:v,z:dir>0?ZE:ZWB};R.cars.push(k);return k}
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;
@@ -394,7 +395,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   let vt=NOSTOP?Math.min(11.1,Math.sqrt(2.8*2.8+2*.6*Math.max(0,LIM()-3-fz))):vApp(fz);      /* 没有停牌：离路口约 100 米开始均匀减速（约 0.6 m/s²），一直减到路口边才到很慢（约 10 km/h），不在远处慢慢溜 */      /* 没有停牌：指令后系统帮你减到很慢（约 10 km/h），停不停、走不走你来 */
   if(R.stopReq){if(R.stopT!=null){const dS=R.stopT-fz;vt=dS>.05?Math.min(vt,Math.sqrt(2*R.stopA*dS)):0}else vt=0}if(R.creep)vt=1.3;if(R.stopped&&!R.creep)vt=0;
   // 一直不停车：冲过人行横道时算严重错误，系统帮你在路边停下
-  if(!NOSTOP&&!R.everStop&&!R.stopReq&&fz>SL+.3&&R.v>.5&&!R.ns){R.ns=1;ev('noStop');if(!AW4){startTurn();return}R.stopReq=true;R.stopT=fz+R.v*R.v/14;R.stopA=7}      /* 单面停牌：没按停车，车不会自己停，照样慢慢滑过去左转（rolling stop），停不停、停在哪由你控制 */      /* 按了停车、正在刹车的不算没停：停在哪里再判断位置 */
+  if(!NOSTOP&&!R.everStop&&!R.stopReq&&fz>(AW4?SL+.3:CW1+.3)&&R.v>.5&&!R.ns){      /* 单面停牌：车头开过整条人行横道还没按停车，才算没停（在人行横道上按停车，算停了，只是位置不对） */R.ns=1;ev('noStop');if(!AW4){startTurn();return}R.stopReq=true;R.stopT=fz+R.v*R.v/14;R.stopA=7}      /* 单面停牌：没按停车，车不会自己停，照样慢慢滑过去左转（rolling stop），停不停、停在哪由你控制 */      /* 按了停车、正在刹车的不算没停：停在哪里再判断位置 */
   const lim=LIM();      // 前移最远到这里（再往前就进了横路的车道）
   if(fz>lim-.2&&(R.creep||!R.stopReq)){vt=0;if(R.creep){R.creep=false;R.stopReq=true;flash('已经到横路边上了，不能再往前');mk()}}
   if(fz>lim-3&&!R.stopReq&&!R.creep&&!R.stopped)vt=Math.min(vt,Math.sqrt(2*4*Math.max(0,lim-fz)));
@@ -403,7 +404,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
   R.z+=R.v*dt;
   // 停稳
   if(R.v<.05&&!R.stopped&&R.stopReq){R.stopT=null;R.stopped=true;if(R.stop1==null)R.stop1=t;R.everStop=true;R.lastStop=t;R.v=0;
-   if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3)ev('stopOnCross');}      /* 停得离人行横道（停车线）远不算错：驾驶座上看，车头前面几米的地面被引擎盖挡住，很容易停远；之后可以前移 */if(NOSTOP){}else banner(AW4?'你来控制转弯时机':'你来控制前移和转弯时机','#ffe27a')}}
+   if(R.firstStop){R.firstStop=false;if(NOSTOP){}else if(!R.ns){if(fz>SL+.3){ev('stopOnCross');R.cwStop=1}}      /* 停得离人行横道（停车线）远不算错：驾驶座上看，车头前面几米的地面被引擎盖挡住，很容易停远；之后可以前移 */if(NOSTOP){}else banner(AW4?'你来控制转弯时机':'你来控制前移和转弯时机','#ffe27a')}}
   if(R.creepQ&&R.stopped){R.creepQ=false;if(pedNear())pedEv();R.creep=true;R.stopReq=false;mk()}
   if(R.creep&&R.v>.1)R.stopped=false;
   if(R.sig&&R.sigZ!=null&&!R.ls&&R.sigZ>SL-15){R.ls=1;ev('lateSig')}
@@ -426,7 +427,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  // 行人：车头离人行横道 35 米时出现，正好在你停下来前后走到你车前
  if(NOSTOP)ped2Step(dt,fz);
  if(!NOSTOP&&R.pedOn&&!R.ped&&R.stop1!=null&&R.t>R.stop1+(R.pedDl||(R.pedDl=.8+Math.random()*1.2))){const dir=Math.random()<.5?1:-1,o=ped(PCOL[Math.random()*5|0]);live.push(o);scene.add(o);R.ped={o,dir,x:-dir*(RW+6.5+Math.random()),v:1.25+Math.random()*.3,ph:0}}      /* 你停稳以后 1～2 秒，行人才从路角的灌木后面走出来，走上人行横道 */
- if(R.ped){const P=R.ped,blk=fz>CW0+.3&&R.mode!=='turn'&&Math.abs(P.x-XL)<4.5;const zt=blk?(fz<-4.8?fz+.9:fz-2*FR-1.1):(CW0+CW1)/2;      /* 车停在人行横道上：行人只好从车头前面绕过去（你确实挡住了他）；车已经挪到横路边上时，从车后面绕 */P.z=P.z==null?zt:P.z+Math.max(-1.2*dt,Math.min(1.2*dt,zt-P.z));P.x+=P.dir*P.v*dt;      P.ph+=dt*P.v*4.2;const sw=Math.sin(P.ph)*.5;P.o.userData.l.rotation.x=sw;P.o.userData.r.rotation.x=-sw;P.o.userData.al.rotation.x=-sw*.8;P.o.userData.ar.rotation.x=sw*.8;
+ if(R.ped){const P=R.ped,blk=fz>CW0+.3&&R.mode!=='turn'&&Math.abs(P.x-XL)<4.5;const zt=blk?(fz<-4.8?fz+.9:fz-2*FR-1.1):(CW0+CW1)/2;if(blk&&R.cwStop&&R.v<.3&&!R.pbJ){R.pbJ=1;const k=R.ev.findIndex(e=>e.key==='stopOnCross');if(k>=0)R.ev.splice(k,1);ev('pedBlock',{focus:[P.x,P.z],add:'（红圈是那位行人）'})}      /* 第一次就停在人行横道上、行人只好绕过去：严重错误（替换掉“压到人行横道”这一条小错） */      /* 车停在人行横道上：行人只好从车头前面绕过去（你确实挡住了他）；车已经挪到横路边上时，从车后面绕 */P.z=P.z==null?zt:P.z+Math.max(-1.2*dt,Math.min(1.2*dt,zt-P.z));P.x+=P.dir*P.v*dt;      P.ph+=dt*P.v*4.2;const sw=Math.sin(P.ph)*.5;P.o.userData.l.rotation.x=sw;P.o.userData.r.rotation.x=-sw;P.o.userData.al.rotation.x=-sw*.8;P.o.userData.ar.rotation.x=sw*.8;
   place(P.o,P.x,P.z,P.dir>0?Math.PI/2:-Math.PI/2,.12);if(Math.abs(P.x)>60){scene.remove(P.o);R.ped=null;R.pedOn=false}
   if(R.mode!=='turn'&&R.v>.3&&fz>CW0-.2&&Math.abs(P.x-XL)<2.6&&P.z>fz-1.5)pedEv()}      /* 开着车压到正在你车前走的行人前面 */
  if(AW4)aStep(dt);
