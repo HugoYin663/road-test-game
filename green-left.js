@@ -229,7 +229,7 @@ Object.assign(TXT,{
  gBlindA:["接近路口时没有看左盲点","G 牌路考：接近路口准备左转时，除了看中镜，还要转头看左边（按“左侧观察”）：左后盲点、左边人行道上有没有要过街的行人。和后视镜是两个分开的扣分项。"],
  gWait:["停车等待时没有观察","G 牌路考：在路口里停车等候时，不能一直盯着一个地方，要继续观察（按“左侧观察”“中镜”或“右侧观察”），情况随时会变。"],
  gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中、侧镜”），了解后面的车有没有跟上来、距离多远。"]});
-function ev(key,tk){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noScanL'].includes(tk||key))return;      /* G2：转弯不查观察路口（不扣分就不提示；真有冲突没让，照样判没有让行） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1],img:snap3D()||snap()});coachFlash(TT(t[0]))}
+function ev(key,tk,o){if(R.ev.some(e=>e.key===key))return;if(!GSTD()&&['noScanL'].includes(tk||key))return;      /* G2：转弯不查观察路口（不扣分就不提示；真有冲突没让，照样判没有让行） */const t=TXT[tk||key];R.ev.push({key,tk:tk||key,title:TT(t[0]),text:t[1]+(o&&o.add?((typeof EN!=='undefined'&&EN===true)?(o.addE||''):o.add):''),img:snap3D(o&&o.focus)||snap()});coachFlash(TT(t[0]))}
 // ---------- 冲突判断 ----------
 // 你从现在开始一直开，车尾离开某条对面车道要多久
 function tClear(L){let u=R.u,v=R.v,t=0;while(t<12){const a=myPath(u);if(a[0]-2.35*Math.sin(a[2])<L-1.9)return t;const vt=vGo(u);v=Math.min(vt,v+2.5*.05);u+=v*.05;t+=.05}return t}
@@ -250,7 +250,7 @@ function mcFly(s){const F=s.fly,t=R.t-F.t0,g=s.c,U=g.userData;
  P.position.set(F.c0.x,y,F.c0.z-dist);P.rotation.set(0,0,0);P.rotation.order='YXZ';P.rotation.y=Math.PI;P.rotation.x=th}
 function oppConf(){const tc={};let n=0;
  R.OC.forEach(s=>{if(s.gone||s.stop)return;const zc=ZC[s.lane];if(s.z+2.35<zc-1.3)return;      // 已经开过去了，或者黄灯红灯时正在停车线前停下
-  if(tc[s.lane]==null)tc[s.lane]=tClear(s.lane);const tA=tReach(s.z-2.35-(zc+1.3),s.cv,s.v);if(tA<tc[s.lane]+.8){n++;if(s.mc)R.oppMC=1}});return n}
+  if(tc[s.lane]==null)tc[s.lane]=tClear(s.lane);const d=s.z-2.35-(zc+1.3),tA=tReach(d,s.cv,s.v);if(tA<tc[s.lane]+.8){n++;if(s.mc)R.oppMC=1;if(!R.oppB||tA<R.oppB.tA)R.oppB={s,tA,tc:tc[s.lane],d,v:s.cv==null?s.v:s.cv}}});return n}      /* 记下最危险的那辆（配图、说明里用） */
 // 前面那辆左转车起步前：对面直行车（包括抢黄灯的）离冲突点都还有 4.8 秒以上，或者已经停下／开过去了，才走（系统里的车之间不会相撞）
 function lcSafe(){return R.OC.every(s=>{if(s.gone||s.crash)return true;const zc=ZC[s.lane];if(s.z+2.35<zc-1.3)return true;if(s.cv!=null&&s.cv<.6&&!s.rush&&s.z-2.35>zc+3)return true;      /* 停着的车（在等灯，或者正在让左转车）：它会一直让 */return (s.z-2.35-(zc+1.3))/Math.max(s.rush?19.5:(s.cv==null?s.v:s.cv),1)>7})}
 function sdClear(){return R.SD.every(s=>s.gone||s.z>SDZ+3.5||(s.stop&&s.z<SDS+.5)||(SDZ-3.5-s.z)/Math.max(.5,s.cv)>4.5)}      // 对面左转车穿过我们这边两条直行车道：要有约 4.5 秒的空档
@@ -314,7 +314,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  if(m==='go'&&R.Ty!=null&&!R.mcChk&&v>.05&&!R.cmt){R.mcChk=1;const M=R.OC.find(o=>o.mc&&!o.gone);if(M){const zc=ZC[M.lane];if(M.z+1>zc-1.3&&(M.z-1-(zc+1.3))/Math.max(M.cv,1)<3)ev('yieldMC')}}      /* 黄灯以后你起步去转弯的那一刻：抢灯的摩托车 3 秒内就会冲到你的转弯路线上 */
  if(m==='go'&&f[0]<-3.4&&v>.05&&R.cmtArm){      // 车头开始伸向对面车道：真正开始转弯的那一刻
  R.cmtArm=false;R.cmt=true;
-R.oppMC=0;if(oppConf())ev(R.oppMC?'yieldMC':'yieldO');if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk');if(R.peds.some(pedConf))ev('yieldPL');
+R.oppMC=0;R.oppB=null;if(oppConf()){const B=R.oppB;ev(R.oppMC?'yieldMC':'yieldO',null,B?{focus:[B.s.lane,B.s.z],add:'（当时这辆对面车离你的转弯路线约 '+Math.max(1,Math.round(B.d))+' 米，车速约 '+Math.round(B.v*3.6)+' km/h，约 '+Math.max(.5,B.tA).toFixed(1)+' 秒就到；你转过去大约要 '+B.tc.toFixed(1)+' 秒）',addE:' (That oncoming car was about '+Math.max(1,Math.round(B.d))+' m from your turning path at about '+Math.round(B.v*3.6)+' km/h — there in about '+Math.max(.5,B.tA).toFixed(1)+' s; you needed about '+B.tc.toFixed(1)+' s to get through.)'}:null)}if(rtGoConf())ev('yieldRT');if(bikeConf())ev('yieldBk');if(R.peds.some(pedConf))ev('yieldPL');
   if(R.arrow!=='g'&&!scanOK())R.scDue=R.t+2}      /* 观察路口：快到路口以后看过就算；转弯刚开始 2 秒内补看一眼也算 */
  if(R.scDue!=null&&(scanOK()||R.t>=R.scDue)){if(!scanOK())ev('noScanL');R.scDue=null}
  if(R.cmt&&v===0)R.cmtArm=true;
