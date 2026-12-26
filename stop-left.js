@@ -285,6 +285,10 @@ function eStep(dt,p,fz){const E=R.E,t=R.t;      // 右边横路的直行车：�
  if(E.st==='go'){let vt=E.crash?0:10;const ah=[];if(R.mode==='turn'&&Math.abs(p[1]-ZWB)<1.5&&p[0]<E.x)ah.push(p[0]);if(R.RT&&!R.RT.gone){const q=rtP(R.RT.u);if(Math.abs(q[1]-ZWB)<1.5&&q[0]<E.x)ah.push(q[0])}
   if(ah.length){const g=E.x-Math.max(...ah)-4.6;vt=Math.min(vt,Math.max(0,(g-6)*1))}
   E.v=E.v>vt?Math.max(vt,E.v-5*dt):Math.min(vt,E.v+2*dt);E.x-=E.v*dt;place(E.c,E.x,ZWB,-Math.PI/2,0);if(E.x<-160){E.c.visible=false;E.st='gone'}}}
+// 后车：跟在你后面开过来，你停下它也停在你后面约 2.5 米；你转走了，它开到停车线前停下（延误交通时按喇叭的就是它）
+function folStep(dt){if(!R.fol){const c=car(C[2+Math.random()*7|0]);live.push(c);R.fol={c,z:R.z-45,v:11.1}}const F=R.fol;
+ const zd=R.mode==='turn'?(R.u>8?SL-FR-.6:F.z):R.z-2*FR-2.5,vt=Math.max(0,Math.min(11.1,(zd-F.z)*.8));
+ F.v=F.v>vt?Math.max(vt,F.v-4.5*dt):Math.min(vt,F.v+2*dt);F.z+=F.v*dt;place(F.c,XL,F.z,0,0);F.c.visible=true}
 function idleStep(dt,fz){      // 没东西要让还一直不走：7 秒后车按喇叭（从这里起算延误交通）→ 左边横路的车先走 → 再按喇叭 → 右边横路的车走 → 还不走，本次练习结束
  const W=R.W,E=R.E,t=R.t;if(R.mode==='turn'||R.over){return}
  const wX=W&&W.st==='go'&&W.x<RW+4,eX=E&&E.st==='go'&&E.x>-RW-6;      // 横路的车正在过路口：这段时间不计
@@ -425,7 +429,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;const t=R.t;
  const yt=R.yaw;if(R.yaw<-1)R.lookL=t;if(R.yaw>1)R.lookR=t;
  // 横路的车：跟前车；你挡在它车道上就刹车、按喇叭
  // 行人：车头离人行横道 35 米时出现，正好在你停下来前后走到你车前
- if(NOSTOP)ped2Step(dt,fz);
+ if(NOSTOP)ped2Step(dt,fz);if(!AW4)folStep(dt);
  if(!NOSTOP&&R.pedOn&&!R.ped&&R.stop1!=null&&R.t>R.stop1+(R.pedDl||(R.pedDl=.8+Math.random()*1.2))){const dir=Math.random()<.5?1:-1,o=ped(PCOL[Math.random()*5|0]);live.push(o);scene.add(o);R.ped={o,dir,x:-dir*(RW+6.5+Math.random()),v:1.25+Math.random()*.3,ph:0}}      /* 你停稳以后 1～2 秒，行人才从路角的灌木后面走出来，走上人行横道 */
  if(R.ped){const P=R.ped,blk=fz>CW0+.3&&R.mode!=='turn'&&Math.abs(P.x-XL)<4.5;const zt=blk?(fz<-4.8?fz+.9:fz-2*FR-1.1):(CW0+CW1)/2;if(blk&&R.cwStop&&R.v<.3&&!R.pbJ){R.pbJ=1;const k=R.ev.findIndex(e=>e.key==='stopOnCross');if(k>=0)R.ev.splice(k,1);ev('pedBlock',{focus:[P.x,P.z],add:'（红圈是那位行人）'})}      /* 第一次就停在人行横道上、行人只好绕过去：严重错误（替换掉“压到人行横道”这一条小错） */      /* 车停在人行横道上：行人只好从车头前面绕过去（你确实挡住了他）；车已经挪到横路边上时，从车后面绕 */P.z=P.z==null?zt:P.z+Math.max(-1.2*dt,Math.min(1.2*dt,zt-P.z));P.x+=P.dir*P.v*dt;      P.ph+=dt*P.v*4.2;const sw=Math.sin(P.ph)*.5;P.o.userData.l.rotation.x=sw;P.o.userData.r.rotation.x=-sw;P.o.userData.al.rotation.x=-sw*.8;P.o.userData.ar.rotation.x=sw*.8;
   place(P.o,P.x,P.z,P.dir>0?Math.PI/2:-Math.PI/2,.12);if(Math.abs(P.x)>60){scene.remove(P.o);R.ped=null;R.pedOn=false}
