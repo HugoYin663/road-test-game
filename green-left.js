@@ -209,6 +209,10 @@ const TXT={
  lcSigShort:["右转灯刚打就换车道","打了转向灯要先闪一会儿（至少 3 秒），让后面的车看到，再开始换。"],
  lcNoMir:["换车道前没有看后视镜","换车道前要看后视镜，确认后面和右后方的车离得够远。"],
  lcNoSho:["换车道前没有回头看右边盲点","后视镜看不到右后方的盲区：换车道前要回头看一眼右边盲点。"],
+ lcUnsafeN:["换线时离右车道的前车太近","右车道上那辆车在你斜前方，离你太近。换过去会紧贴在它车尾后面，它一刹车就会追尾。要等它开远一些、留出安全距离再换。"],
+ lcUnsafeB:["右车道的车就在你旁边（盲区里）还换线","换线那一刻，右车道上有车和你并排或在你右后方的盲区里，换过去会撞上它。看后视镜、回头看右边盲点，确认旁边没有车再换。"],
+ lcUnsafeR:["右后方的车开过来太近还换线","右车道后面的车比你快、离你太近，你换过去会逼它急刹车。要等它超过去，或者后面有足够空档再换。"],
+ lcUnsafeF:["换到右车道前车后面太近","右车道前面的车比你慢、离你太近，换过去你会追到它车尾。要等前面拉开距离再换。"],
  lcUnsafe:["右车道空档不够就换了车道","右后方的车正在开过来（或者就在你旁边的盲区里），你换过去会逼它急刹车，甚至撞上。要等它超过去、右车道有足够空档再换。"],
  lcSigOn:["换完车道后没有关转向灯","换好车道后要关掉转向灯，不然后面的车会以为你还要再换。"]};
 const CWS=-(hwX+5.5),CWE=-(hwX+2),CWB=CWE+2.5;      // 你这边人行横道的近边、远边（车头位置）：过了停车线但没进人行横道＝可以停着等；过了人行横道＝已经进了路口
@@ -490,7 +494,7 @@ function krCmd(m){if(m==='sigL'||m==='sigR'||m==='sig'){krSetSig(m==='sigR'?'R':
 function krAct(m){if(m==='lc'){if(R.kr&&R.kr.lc)krCancel();else if(R.kr)krStart();return}R.look={k:m==='mir'?'M':m==='mirC'?'C':'O',t:0,side:R.kr?krSide():'L'};      /* 换线中（G2、G 都一样）：车身过半之前看要去的那一侧（右），过半以后看原来那一侧（左） */mk()}
 function krSide(){const K=R.kr,L=K&&K.lc;if(L&&!L.cancel)return (R.u-L.u0)/L.len>=.5?L.from:L.to;return K&&K.lane==='L'?'R':'L'}
 function krGap(laneZ){const a=myPath(R.u);let w=null;wCars().forEach(c=>{if(w||Math.abs(c.z-laneZ)>1.6)return;const al=a[0]-c.x,dv=c.v-R.v;      // al>0：那辆车在你前面
-  if(al<5.6&&al>-12)w='B';else if(al<0){const g=-al-4.6;if(g<Math.max(6,.6*c.v)+Math.max(0,dv)**2/4)w='R'}else{const g=al-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='F'}});return w}
+  if(al>=1.5&&al<5.6)w='N';else if(al<1.5&&al>-12)w='B';else if(al<0){const g=-al-4.6;if(g<Math.max(6,.6*c.v)+Math.max(0,dv)**2/4)w='R'}else{const g=al-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='F'}});return w}
 function krNext(){while(R.q.length&&!R.look){const n=R.q.shift();krAct(n)}mk()}      /* 排着的动作一个接一个做完（“换线”不是转头动作，做完要接着做下一个） */
 function krStart(){const K=R.kr;if(K.lc||R.crash||K.right)return;      /* 已经换到右道：不能再换 */const to=K.lane==='L'?'R':'L',t=R.t;
  if(K.sig!==to)ev('lcNoSig');else if(t-K.sigT<2)ev('lcSigShort');
@@ -498,7 +502,7 @@ function krStart(){const K=R.kr;if(K.lc||R.crash||K.right)return;      /* 已经
  K.lc={a:K.off,b:to==='R'?TZR-TZ:0,u0:R.u,len:Math.max(20,R.v*3.4),to,from:K.lane};mk()}      /* 空档等压线那一刻再判 */
 function krCancel(){const K=R.kr,L=K.lc;if(!L||L.cancel||L.cross)return;const o=latOff(R.u)[0];K.lc={a:o,b:L.from==='R'?TZR-TZ:0,u0:R.u,len:Math.max(8,R.v*1.6),to:L.from,from:L.from,cancel:true};flash('取消换线，回到原车道');mk()}
 function krStep(dt){const K=R.kr,t=R.t,u=R.u;
- if(K.lc&&!K.lc.cancel&&!K.lc.cross&&Math.abs(latOff(u)[0]-K.lc.a)>.8){K.lc.cross=1;if(krGap(K.lc.to==='R'?TZR:TZ))ev('lcUnsafe');mk()}      /* 车轮压线：判空档，之后不能取消 */
+ if(K.lc&&!K.lc.cancel&&!K.lc.cross&&Math.abs(latOff(u)[0]-K.lc.a)>.8){K.lc.cross=1;{const w=krGap(K.lc.to==='R'?TZR:TZ);if(w)ev('lcUnsafe','lcUnsafe'+w)}mk()}      /* 车轮压线：判空档，之后不能取消 */
  if(K.lc&&u>=K.lc.u0+K.lc.len){const c=K.lc.cancel;K.off=K.lc.b;K.lane=K.lc.to;K.lc=null;if(!c){K.doneT=t;if(K.lane==='R'){K.right=true;const e=$('blc');if(e)e.style.display='none'}}mk()}      /* 换完右道：“换线”键不再出现 */
  if(K.doneT!=null&&K.sig&&K.sigT<K.doneT&&t-K.doneT>5)ev('lcSigOn');
  if(!K.right&&!K.lc&&!K.told&&u>=ce+10){if(krGap(TZR))K.gapT=0;else K.gapT=(K.gapT||0)+dt}      /* 右车道真的空着（有空档可以换）才计时；右边有车、只能等的时候不算 */

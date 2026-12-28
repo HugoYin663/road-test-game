@@ -102,6 +102,7 @@ const TXT={
  noMirror:["换线前没有看后视镜","换线前要看中间后视镜和右边的外后视镜，看清后面和右边车道的车流。"],
  noShoulder:["没有回头看盲点","后视镜看不到车身右后方的盲区。换线、进入出口车道前一定要回头看一眼右边的盲点。"],
  oldShoulder:["看完盲点隔太久才动","看盲点要在动之前的最后一刻做，看完马上换线。隔了几秒，盲区里可能已经有车开进来了。"],
+ unsafeN:["换线时离目标车道的前车太近","要换过去的车道上，那辆车在你斜前方，离你太近。换过去会紧贴在它车尾后面，它一刹车就会追尾。要等它开远一些、留出安全距离再换。"],
  unsafeB:["旁边车道的车就在你旁边（盲区里）还换线","要过去的车道上有车和你并排或在你侧后方的盲区里，过去就会撞上它。确认旁边没车再动。"],
  unsafeR:["后面的车开过来太近还过去，逼它刹车","要过去的车道上，后面有车比你快、离你又不够远，你过去它就得刹车让你。要等它过去，或者等它离你足够远再动。"],
  unsafeF:["插到前车后面太近","要过去的车道上，前面的车比你慢、离你太近。要等它和你拉开距离再过去。"],
@@ -121,7 +122,7 @@ noMove:["经过路边停着的警车时没有隔开一条车道","安省法规�
  earlyBack:["还没完全超过警车就换回右道","要等整辆车都超过警车、在后视镜里能看到它，再安全地换回右道。"],
  noBack:["超过警车后没有回到右车道","超过路边的警车以后，没有需要就回到右车道（靠右行驶，左道用来超车）。"],
  rampFastC:["进匝道弯道时车速太快","匝道弯道建议 60 km/h。快到出口时就要在出口车道里把车速降下来，进弯前降到 60 左右。"]};
-const SER=['unsafeB','unsafeR','unsafeF','crash','missExit','noStop','noMove'];
+const SER=['unsafeN','unsafeB','unsafeR','unsafeF','crash','missExit','noStop','noMove'];
 // 其他车：road A＝城市道路（往北，s＝z，lane＝x），F＝高速往东（s＝x，lane＝z），W＝高速往西，P＝最右的出口专用道（沿你的路线 P，s＝u，分岔后走匝道）
 function carPos(c){if(c.road==='P'){const q=P(c.s);return[q[0],q[1],q[2]]}if(c.road==='A')return[c.lane,c.s,c.lane<0?Math.PI:0];if(c.road==='F')return[c.s,c.lane,Math.PI/2];return[c.s,c.lane,-Math.PI/2]}
 // 刹车灯：车尾两个红灯＋光晕，车在减速时亮
@@ -180,7 +181,7 @@ function cmdUp(m){if(!R)return;if((m==='mir'||m==='mirC'||m==='sho')&&(R.hk===m|
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowUp')cmd('acc');if(e.key==='ArrowDown')cmd('dec')});addEventListener('keyup',e=>{if(e.key==='ArrowUp')cmdUp('acc');if(e.key==='ArrowDown')cmdUp('dec')});
 // 空档：L＝目标车道上其他车 [{s,cv}]，s 是沿车道的位置；S＝你的位置
 function gapWhy(L,S){let w=null;L.forEach(c=>{if(w)return;const dz=c.s-S,dv=c.cv-R.v;
-  if(dz<5.6&&dz>-12)w='unsafeB';
+  if(dz>=1.5&&dz<5.6)w='unsafeN';else if(dz<1.5&&dz>-12)w='unsafeB';      /* 那辆车大半在你前面（斜前方）：离前车太近；并排或在侧后方：盲区 */
   else if(dz<0){const g=-dz-4.6;if(g<Math.max(6,.6*c.cv)+Math.max(0,dv)**2/4)w='unsafeR'}
   else{const g=dz-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='unsafeF'}});return w}
 function startChange(){if(!canRight())return;const x=me()[0],t=R.t,toExit=R.d<5;

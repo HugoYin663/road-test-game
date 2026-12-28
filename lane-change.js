@@ -18,6 +18,7 @@ const TXT={
  noMirror:["换线前没有看后视镜","打灯后要先看中间后视镜和要换过去那一侧的外后视镜（Mirror），看清后面和旁边车道的车流。"],
  noShoulder:["没有回头看盲区","后视镜看不到车身侧后方的盲区。换线前一定要回头（Over shoulder）看一眼要换过去那一侧的盲区，确认没有车。"],
  oldShoulder:["回头看盲区后隔太久才换线","回头看盲区要在换线前的最后一刻做，看完马上换。隔了几秒，盲区里可能已经有车开进来了。"],
+ unsafeN:["换线时离目标车道的前车太近","要换过去的车道上，那辆车在你斜前方，离你太近。换过去会紧贴在它车尾后面，它一刹车就会追尾。要等它开远一些、留出安全距离再换。"],
  unsafeB:["旁边车道的车就在你旁边（盲区里）还换线","换线那一刻，要换过去的车道上有车和你并排或在你侧后方的盲区里，换过去会撞上它。看后视镜、回头看盲点，确认旁边没有车再换。"],
  unsafeR:["后面的车开过来太近还换线，逼它刹车","要换过去的车道上，后面有车比你快、离你又不够远，你换过去它就得刹车让你。要等它过去，或者等它离你足够远（换过去以后它不用刹车）再换。"],
  unsafeF:["换到前车后面太近","要换过去的车道上，前面的车比你慢、离你太近，换过去你就贴在它后面。要等它和你拉开距离再换。"],
@@ -26,7 +27,7 @@ const TXT={
  lateEnd:["看到右车道到头的标志后，太晚才换线","路边黄色菱形标志（右车道到头）是提前告诉你：前面这条车道要没了。看到它就该开始打灯、看后视镜、回头看盲区，找空档换到左车道，不要拖到车道快收窄了才换。"],
  endStop:["右车道到头了还没换到左车道，被迫减速停车","看到“右车道到头”的黄色标志，就要意识到必须换线。拖到车道没了只能在路上停下来等，后面的车也被你挡住，这是很危险的。"],
  crash:["换线时和旁边车道的车相撞","换线前一定要看后视镜和回头看盲区，确认旁边车道有足够的空档。"]};
-const SER=['unsafeB','unsafeR','unsafeF','crash','endStop'];
+const SER=['unsafeN','unsafeB','unsafeR','unsafeF','crash','endStop'];
 function newRun(inc){live.forEach(o=>{scene.remove(o);freeObj(o)});live.length=0;if(inc)round++;
  R={t:0,x:LX.R,z:0,h:0,v:V0,lane:'R',lc:null,ph:0,sig:null,sigT:-9,mT:{},oT:{},look:null,yaw:0,pit:0,ev:[],over:false,cars:[],done:{L:false,R:false},lastDone:-9,q:[]};
  const add=(lane,dz,v)=>{const c=car(C[1+Math.random()*8|0]);live.push(c);R.cars.push({c,lane,x:LX[lane],z:dz,vd:v,cv:v})};
@@ -76,7 +77,7 @@ function nextAct(){while(R.q.length&&!R.look){const m=R.q.shift();doAct(m)}mk()}
 function cmdUp(m){if(R&&(m==='mir'||m==='mirC'||m==='sho')&&(R.hk===m||(m==='mirC'&&R.hk==='mir')))R.hk=null}
 // 空档够不够：旁边／盲区里有车不行；后车比你快、换过去会逼它刹车不行；前车比你慢、离得太近不行（前车比你快、正在开远就没关系）
 function gapWhy(to){let w=null;R.cars.forEach(c=>{if(c.lane!==to||w)return;const dz=c.z-R.z,dv=c.cv-R.v;
-  if(dz<5.6&&dz>-12)w='unsafeB';      /* 并排或在侧后方盲区里 */
+  if(dz>=1.5&&dz<5.6)w='unsafeN';else if(dz<1.5&&dz>-12)w='unsafeB';      /* 那辆车大半在你前面（斜前方）：离前车太近；并排或在侧后方：盲区 */      /* 并排或在侧后方盲区里 */
   else if(dz<0){const g=-dz-4.6;if(g<Math.max(6,.6*c.cv)+Math.max(0,dv)**2/4)w='unsafeR'}
   else{const g=dz-4.6+dv*2;if(g<Math.max(3,.2*R.v))w='unsafeF'}});return w}
 // 换线前的检查：S → M → O → G
