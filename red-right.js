@@ -159,7 +159,7 @@ function hitBox(x0,z0,x1,z1,xa,xb,za,zb){let t0=0,t1=1;const dx=x1-x0,dz=z1-z0;
 // ---------- 操作 ----------
 function cmd(m){if(!playing||R.over||R.crash||(R.u>=ce+1&&m!=='mir'))return;      // 转完弯以后只剩“中镜”可以按
  if(m==='sig'){R.sig=!R.sig;$('sg').style.display=R.sig?'block':'none';if(R.sig){tick(true);if(R.sigU==null)R.sigU=R.u}mk();return}
- if(m==='look'||m==='mir'){if(m==='look')R.lkHold=true;else R.mHold=true;const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');if(R.lookT>=0){if(K!==R.lkK){R.lkQ=K;mk()}return}startLook(K);return}
+ if(m==='look'||m==='mir'){const rep=R.lookT>=0;if(m==='look')R.lkHold=!rep;else R.mHold=!rep;      /* 正在看的时候又连按：当作点按，不当作按住，免得头停在右后不回来 */const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');if(R.lookT>=0){if(K!==R.lkK){R.lkQ=K;mk()}return}startLook(K);return}
   if(m==='scan'){R.lookT=-1;R.pit=0;R.lkK=null;R.lkQ=null;mk();R.scT=0;R.scRel=null;yawD=0;R.scQ=R.u>=uS-3;R.scHold=true;R.scUp=null;return}      // 随时可以重新看路口（会打断正在做的右后观察）
  if(m===R.mode)return;
  if(m==='creep'){if(R.v>.2||!R.full){flash('先停车，再前移');return}R.mode='creep';mk();return}      /* 前移：按住慢慢往前（最远到人行横道边），松开就停 */
@@ -247,6 +247,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
   else{const tg=sT<.75?-1.1:sT<1.5?.9:sT<2.2?-1.1:0,ok=SACC(R,tg,dt);if(sT>2.2&&ok){R.scT=-1;R.yaw=0;R.sac=null}}      /* 左-右-左：跳过去、定住（不缩头） */
   if(sT>.3&&R.scT>=0){R.lastScan=R.t;R.scanFront=Math.max(R.scanFront==null?-99:R.scanFront,f[1]);if(see(-40,-2.75)&&see(-40,-6.25))R.scanClear=true}}
  // 右后观察：中镜→右镜→右后盲区
+ if(R.lkHold&&window.BTNHELD&&!BTNHELD('look'))R.lkHold=false;if(R.mHold&&window.BTNHELD&&!BTNHELD('mir'))R.mHold=false;      /* 没收到松手也不会卡住 */
  if(R.lookT>=0){R.lookT+=dt*1.4*LOOKK*(R.lookT<1?MSLOW:1);if(R.mHold&&!R.lkQ){if(R.lkK==='mir'&&R.lookT>.95)R.lookT=.95;if(R.lkK==='mirC'&&R.lookT>.45)R.lookT=.45}      /* 按住“中、侧镜”：头停在中镜和右镜之间，两面都看得到 */const lt=R.lookT,k9=Math.min(1,dt*12);
   const K=R.lkK,E=K==='mirC'?.5:K==='mir'?1:0;
   if(K==='mir'&&lt>=.5&&!GSTD()&&!R.mirLk){R.mirLk=true;R.lastLook=R.t}      /* G2：看镜子也算做过右后观察（G2 不分镜子和盲点） */

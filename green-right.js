@@ -193,7 +193,7 @@ let LEADG=null;                    // 你（不按按钮）到停车线前约 5 
 function cmd(m){if(!playing||R.over||R.po||(R.u>=ce+1&&m!=='mir'))return;      // 转完弯以后只剩“中镜”可以按
  if(m==='scan'){if(R.lookT>=0){R.lookT=-1;R.pit=0;R.tgt=null;R.seen=0;R.back=0;R.lkOn=false;R.lkK=null}R.lkQ=null;if(GSTD())mk();R.scT=0;R.sac=null;yawD=0;R.lastScan=R.t;R.scQ=R.u>=uS-3;R.scHold=true;R.scRel=null;return}      // 随时可以看路口（会打断右后观察）      // 离停车线还远：左-右-左；已到停车线附近或过线：只看一眼左边
  if(m==='sig'){R.sig=!R.sig;if(R.sig&&R.sigU==null)R.sigU=R.u;$('sg').style.display=R.sig?'block':'none';if(R.sig)tick(true);mk();return}
- if(m==='look'||m==='mir'){if(m==='look')R.lkHold=true;else R.mHold=true;const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');      // G2、G 都是两个键：“中、侧镜”看中镜＋右镜（转完弯后只看中镜）；“盲点”直接回头看右后盲点
+ if(m==='look'||m==='mir'){const rep=R.lookT>=0;if(m==='look')R.lkHold=!rep;else R.mHold=!rep;      /* 正在看的时候又连按：当作点按，不当作按住，免得头停在右后不回来 */const K=m==='look'?'bs':(R.u>=ce-6?'mirC':'mir');      // G2、G 都是两个键：“中、侧镜”看中镜＋右镜（转完弯后只看中镜）；“盲点”直接回头看右后盲点
   if(R.lookT>=0){if(K!=='all'&&K!==R.lkK){R.lkQ=K;mk()}return}      // 正在看另一处：记下来，看完这一处马上接着看（连续按两个观察键，第二个不会丢）
   startLook(K);return}
  if(m===R.mode)return;
@@ -291,6 +291,7 @@ function step(dt){if(!playing||R.over)return;R.t+=dt;gt=R.t;let v=R.v,u=R.u,m=R.
  {const a=myPath(u),fx=a[0]+2.35*Math.sin(a[2]);if(R.lane&&!R.llc&&fx>=11.5&&a[1]>-12){R.llc=true;if(GSTD()&&R.lastScan==null&&!R.polE)ev('gScan');if(R.light==='green'&&!(R.lastLook>=R.laneT)&&!R.ev.some(e=>e.key==='noLook2'))ev('noLastLook')}}   // 车头进入右侧人行横道前，要做过最后一次右后观察
  if(!R.sigChk&&u>=cs+6){R.sigChk=true;if(!R.sig)ev('sig');else if(R.sigU>uS-15)ev('sig','sigL')}
  if(R.sig&&u>ce+2){R.sig=false;$('sg').style.display='none';mk()}
+ if(R.lkHold&&window.BTNHELD&&!BTNHELD('look'))R.lkHold=false;if(R.mHold&&window.BTNHELD&&!BTNHELD('mir'))R.mHold=false;      /* 手指已经不在键上（没收到松手）：不再当作按住，头照常转回来 */
  if(R.lookT>=0){R.lookT+=dt*1.4*LOOKK*(R.lookT<1?MSLOW:1);if(R.mHold&&!R.lkQ){if(R.lkK==='mir'&&R.lookT>.95)R.lookT=.95;if(R.lkK==='mirC'&&R.lookT>.45)R.lookT=.45}      /* 按住“中、侧镜”：头停在中镜和右镜之间，两面都看得到 */const lt=R.lookT,qq=myPath(u),k9=Math.min(1,dt*12);
   const K=R.lkK||'all',E=K==='mirC'?.5:K==='mir'?1:0;
   if(lt>=.6&&lt<1&&K!=='mirC')bikeSee(qq,'m');if(lt>=1.15&&(K==='all'||K==='bs'))bikeSee(qq,'b');      /* 自行车当时真的在右镜／盲区里，才算“看到了” */
