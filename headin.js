@@ -1,6 +1,8 @@
 const TURNIN=/[?&]var=turnin/.test(typeof location!=='undefined'?location.search:'');      // 模拟考试：只做“右转回考场”这一段
 const TINP=/[?&]var=turninp/.test(typeof location!=='undefined'?location.search:'');
-const RT=!/[?&]var=left/.test(typeof location!=='undefined'?location.search:''),SG=RT?1:-1;      // 右边车位头进（先往左靠、拉开距离，再往右转进去）：单项练习和 G 模拟考试都是；SG：目标车位那一排在哪边（-1 左、1 右）      // G 模拟考试：右转回考场以后接着车头进车位（头进）
+const RT=(()=>{const q=typeof location!=='undefined'?location.search:'';if(/[?&](var|side)=left/.test(q))return false;if(/[?&]side=right/.test(q))return true;
+ if(TINP){try{const m=JSON.parse(localStorage.getItem('rt_mock')||'null');return !!(m&&m.diff==='hard')}catch(e){}return true}      /* G 模拟考试：容易＝左侧头进，困难＝右侧头进 */
+ if(TURNIN)return true;return /[?&]hard=1/.test(q)})(),SG=RT?1:-1;      /* 单项练习：简单（和只练停车）＝左侧头进，困难＝右侧头进；选了另一边会重新载入页面 */      // 右边车位头进（先往左靠、拉开距离，再往右转进去）：单项练习和 G 模拟考试都是；SG：目标车位那一排在哪边（-1 左、1 右）      // G 模拟考试：右转回考场以后接着车头进车位（头进）
 // ============================================================
 // headin.js — 项目：从大路右转进停车场，左转进车道，车头朝里停进左边的空车位（头进）
 //  · 大路上往北开（系统控制方向，玩家只管停车／行驶、打灯）。考官：前面右转进停车场
@@ -130,7 +132,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟
   if(park){Object.assign(R,{x:LXA,z:ZT-9,h:0,gear:'D',ph:3,auto:null,cruise:false});keys(true);
    banner(RT?'考官：右边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your right）':'考官：左边那个空车位（上方有蓝色箭头），车头朝里停进去（park front-in in the spot on your left）','#ffe27a',1);
    tip('你来控制挂挡、方向盘和车的走停')}
-  else{const p=PATH.P[0];Object.assign(R,{x:p[0],z:p[1]+LW.TX,h:0,v:30/3.6,gear:'D',ph:0,auto:{pts:PATH.P,i:0},stopReq:false});keys(false);
+  else{const p=PATH.P[0];Object.assign(R,{x:p[0],z:p[1]+LW.TX,h:0,v:30/3.6,gear:'D',ph:0,auto:{pts:PATH.P,i:0},stopReq:false,stopPend:false});keys(false);
    banner(TURNIN?'考官：前面右转，回考场（turn right into the test centre）':'考官：前面右转，进停车场（turn right into the plaza）','#ffe27a',1);if(TURNIN&&!TINP)ltSpawn()}},
  onGear(g){R.gT=R.t;if(g==='R'&&R.ph>=4&&R.EV&&R.EV.pb&&!R.PB)pbSpawn();if(R.ph===4&&g==='P'){R.ph=5;R.pT=R.t}else if(R.ph===5&&g!=='P')R.ph=4},      /* 挂 P 又马上换回 R/D：当作误操作，继续 */
  autoV(R,dt){const A=R.auto,i=A.i,s=PATH.L[i],Lp=PATH.L;let v;A.brk=2.5;
@@ -141,7 +143,10 @@ const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟
   const hz=R.haz.map(f=>f()).filter(d=>d!=null);R.tf.cars.forEach(o=>{if(o.gone)return;const d=boxHaz([o.x,o.z,o.dir>0?0:Math.PI]);if(d!=null)hz.push(d)});
   if(hz.length){const d=Math.min(...hz);if(d<1.6){v=0;A.brk=9}else if(d<4)v=Math.min(v,.6);else if(d<12&&R.v>3)v=Math.min(v,3)}      // 前面有人、有车：系统先帮你刹车（你没让，已经算错了）
   return v},
- onAutoBtn(R,m){},
+ onAutoBtn(R,m){if(m==='go'){R.stopPend=false;return}
+  if(m==='stp'&&R.ph===0&&R.auto&&PATH.L[PATH.i1]-PATH.L[R.auto.i]>3){R.stopReq=false;R.stopPend=true;tip('系统会帮你减速，到了转弯前才停')}},      /* 大路上太早按停车：先记着，车照常减速，到了转弯前才停（不停在路中间） */
+ pick(D){if(TURNIN)return false;const w=D==='hard';if(w===RT)return false;
+  const u=new URL(location.href);if(u.searchParams.get('var')==='left')u.searchParams.delete('var');u.searchParams.set('side',w?'right':'left');u.searchParams.set('go','1');u.searchParams.set('d',D);u.searchParams.set('mode',D);if(w)u.searchParams.set('hard','1');else u.searchParams.delete('hard');location.replace(u.href);return true},      /* 简单左侧、困难右侧：车位那一排要重新搭，换边时重新载入页面并直接开始 */
  onHandover(R){R.ph=3;keys(true);if(R.EV.ac&&!R.AC)acSpawn(40);      /* 停下准备停车时，车道远处对面有车开过来 */
   tip('你来控制挂挡、方向盘和车的走停')},
  onCruiseSteer(R,m){if(!RT||R.ph!==2)return false;const cur=SCN.exam?SCN.exam.laneX:(R.preLX!=null?R.preLX:LXA),nx=Math.max(-1.8,Math.min(LXA,cur+(m==='wl'?-.5:.5)));if(nx===cur)return true;      /* 系统沿车道开：每按一下横着挪约 0.5 米，最多靠到左边停着的车前约 1 米 */
@@ -153,6 +158,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟
   const t=R.t,A=R.auto,i=A?A.i:0,s=A?PATH.L[i]:0;
   // ---------- 大路上：右转进停车场 ----------
   if(R.ph===0){
+   if(R.stopPend&&A&&PATH.L[PATH.i1]-s<=3){R.stopPend=false;R.stopReq=true}      /* 到了转弯前：早先按的停车这时才生效 */
    if(!R.sigChk&&s>PATH.L[PATH.i1]-22){R.sigChk=1;if(R.sig!=='R')ev('noSigIn')}
    if(!R.shChk&&i>=PATH.i1){R.shChk=1;if(!sawSh('R',10))ev('noShRIn');if(TINP&&!(sawSh('XL',12)&&sawSh('XR',12)))ev('gScanIn')}      /* G：过人行横道转进考场之前，要做左右观察 */      /* 开始转弯时：10 秒内回头看过右后方 */
    if(TURNIN)ltYieldChk(dt,s);
