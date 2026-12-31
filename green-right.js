@@ -157,7 +157,7 @@ Object.assign(TXT,{
  gScan:["转弯前没有观察路口（左-右-左）","G 牌路考：开进路口转弯之前，要按“观察路口”做左-右-左观察，确认横向没有闯红灯的车或紧急车辆。"],
  gMirC:["转完弯后没有看中镜","G 牌路考：完成转弯、车身回正以后，在加速到车流速度之前要看一眼中镜（按“中镜”），了解后面的车有没有跟上来、距离多远。"]});
 function gUI(){const bm=$('bm'),bl=$('bl');if(!bm||!bl)return;bm.style.display='';
- const af=R&&R.u>=ce-6;bm.innerHTML=af?'中镜<small>Mirror</small>':'中、侧镜<small>Mirrors</small>';bl.innerHTML='盲点<small>按住回头看</small>';bl.style.background='#7b5bd6';      /* 镜子橙色、盲点紫色（和换线、下高速的按键一样）；G2、G 一样 */bm.dataset.af=af?1:0}      // 右后观察类的提示晚 2.5 秒再闪，不打扰正在转弯的玩家
+ const af=R&&R.u>=ce-6;bm.innerHTML=af?'中镜<small>Centre mirror</small>':'中、侧镜<small>Mirrors</small>';bl.innerHTML='盲点<small>按住回头看</small>';bl.style.background='#7b5bd6';      /* 镜子橙色、盲点紫色（和换线、下高速的按键一样）；G2、G 一样 */bm.dataset.af=af?1:0}      // 右后观察类的提示晚 2.5 秒再闪，不打扰正在转弯的玩家
 // 自行车有没有被看到：做观察动作的那一刻，它在右镜（右后方）或右后盲区里
 function bikeSee(q,z){R.peds.forEach(p=>{if(!p.bike||p.hit||p.seenB)return;const c=pedPos(p,R.t),dx=c[0]-q[0],dz=c[1]-q[1],f=dx*Math.sin(q[2])+dz*Math.cos(q[2]),r=dx*Math.cos(q[2])-dz*Math.sin(q[2]);
  if(z==='m'?(f<-1&&f>-70&&r>.3&&r<7&&r<-f*.7):(f>-12&&f<2.5&&r>.5&&r<7))p.seenB=true})}

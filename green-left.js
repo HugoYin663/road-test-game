@@ -282,7 +282,7 @@ function cmd(m){if((m==='mir'||m==='sho'||m==='mirC')&&R)R.hk=m;if(!playing||R.o
  R.mode=m;mk()}
 function zzLate(){return R&&!R.kr&&R.PK==='N'&&R.u<cs-.5&&R.mode!=='enter'&&myPathRaw(R.u)[1]<=TURN.Z0-TURN.W-.8}      // 已经开进路口（过了 Zig-Zag 的分叉点）但还没开始转：还可以按 Zig-Zag 往左挪一点
 function scanOK(){return R.lastScan!=null&&R.lastScan>=(R.lineT==null?R.t:R.lineT)-25}      // 离停车线约 3 米前 15 秒以内（含在路口里等候时）看过路口
-function cmdUp(m){if(R&&(m==='mir'||m==='sho'||m==='mirC')&&R.hk===m){R.hk=null;return}if(!/^scan/.test(m)||!R||!R.scHold)return;R.scHold=false}
+function cmdUp(m){if(R&&(m==='mir'||m==='sho'||m==='mirC')&&(R.hk===m||(m==='mirC'&&R.hk==='mir'))){R.hk=null;return}if(!/^scan/.test(m)||!R||!R.scHold)return;R.scHold=false}
 // 开进路口等候：到停车线前减到很慢，出白线后极慢地溜出去做 Zig-Zag，到等候点停住（约 6 km/h）
 // 默认（不按停车）的车速：快到路口时慢下来，顺着弧线转
 const vGo=u=>u<uS-20?11:u<cs?Math.max(5.2,11-(u-(uS-20))*.3):5.2+4.3*ss(cs+.4*(ce-cs),ce+6,u)+7.2*ss(ce+6,ce+55,u);      /* 转完弯后加速到约 60 km/h（这条路限速 60） */      // 转弯时约 19 km/h，后半段（斜进目标车道后）边回正边加速
@@ -490,7 +490,7 @@ function krCmd(m){if(m==='sigL'||m==='sigR'||m==='sig'){krSetSig(m==='sigR'?'R':
  if((m==='mir'||m==='mirC')&&R.kr.lc&&R.look&&R.look.k!=='O'){R.look=null;R.q=R.q.filter(x=>x==='lc');krAct(m);return}      /* 换线中再按镜子：马上重新看（不排队），按当时车身位置看哪一侧 */
  if(m==='obs'){if(R.look||R.q.length)return;krAct('mir');R.q.push('sho');return}      // 右侧观察：中镜＋右镜，接着回头看右盲点
  if(m==='lc'&&R.kr.lc){krCancel();return}
- if(m==='mir'||m==='sho'||m==='lc'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='lc'&&R.q.includes('lc')))R.q.push(m);mk();return}      /* 换线键只记一次（多按不会变成取消），按下后显示“已按 · 稍等” */krAct(m)}}
+ if(m==='mir'||m==='mirC'||m==='sho'||m==='lc'){if(R.look||R.q.length){if(R.q.length<3&&!(m==='lc'&&R.q.includes('lc'))&&!(m==='mirC'&&R.q.includes('mirC')))R.q.push(m);mk();return}      /* 换线键只记一次（多按不会变成取消），按下后显示“已按 · 稍等” */krAct(m)}}
 function krAct(m){if(m==='lc'){if(R.kr&&R.kr.lc)krCancel();else if(R.kr)krStart();return}R.look={k:m==='mir'?'M':m==='mirC'?'C':'O',t:0,side:R.kr?krSide():'L'};      /* 换线中（G2、G 都一样）：车身过半之前看要去的那一侧（右），过半以后看原来那一侧（左） */mk()}
 function krSide(){const K=R.kr,L=K&&K.lc;if(L&&!L.cancel)return (R.u-L.u0)/L.len>=.5?L.from:L.to;return K&&K.lane==='L'?'R':'L'}
 function krGap(laneZ){const a=myPath(R.u);let w=null;wCars().forEach(c=>{if(w||Math.abs(c.z-laneZ)>1.6)return;const al=a[0]-c.x,dv=c.v-R.v;      // al>0：那辆车在你前面
@@ -502,6 +502,7 @@ function krStart(){const K=R.kr;if(K.lc||R.crash||K.right)return;      /* 已经
  K.lc={a:K.off,b:to==='R'?TZR-TZ:0,u0:R.u,len:Math.max(20,R.v*3.4),to,from:K.lane};mk()}      /* 空档等压线那一刻再判 */
 function krCancel(){const K=R.kr,L=K.lc;if(!L||L.cancel||L.cross)return;const o=latOff(R.u)[0];K.lc={a:o,b:L.from==='R'?TZR-TZ:0,u0:R.u,len:Math.max(8,R.v*1.6),to:L.from,from:L.from,cancel:true};flash('取消换线，回到原车道');mk()}
 function krStep(dt){const K=R.kr,t=R.t,u=R.u;
+ {const b=$('bmi'),c=K.right||(K.lc&&!K.lc.cancel&&(u-K.lc.u0)/K.lc.len>=.5),m=c?'mirC':'mir';if(b&&b.dataset.m!==m){b.dataset.m=m;b.innerHTML=c?'中镜<small>Centre mirror</small>':'中、侧镜<small>Mirrors</small>';if(R.hk==='mir')R.hk=null;mk()}}      /* 换线过了一半（或已经换到右道）：镜子键变成“中镜”，和换线场景一样 */
  if(K.lc&&!K.lc.cancel&&!K.lc.cross&&Math.abs(latOff(u)[0]-K.lc.a)>.8){K.lc.cross=1;{const w=krGap(K.lc.to==='R'?TZR:TZ);if(w)ev('lcUnsafe','lcUnsafe'+w)}mk()}      /* 车轮压线：判空档，之后不能取消 */
  if(K.lc&&u>=K.lc.u0+K.lc.len){const c=K.lc.cancel;K.off=K.lc.b;K.lane=K.lc.to;K.lc=null;if(!c){K.doneT=t;if(K.lane==='R'){K.right=true;const e=$('blc');if(e)e.style.display='none'}}mk()}      /* 换完右道：“换线”键不再出现 */
  if(K.doneT!=null&&K.sig&&K.sigT<K.doneT&&t-K.doneT>5)ev('lcSigOn');
