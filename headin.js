@@ -126,7 +126,7 @@ const SCENE={creepMode:true,g:0,mirR:R=>R.ph===0,evOK:()=>true,      /* G 模拟
   const PK=buildParks();{const L=PK.map(p=>{const c=car(p[3]);place(c,p[0],p[1],p[2],0);return c});live.push(typeof freezeCars==='function'?freezeCars(L):(L.forEach(c=>live.push(c)),L[0]))}      /* 停着的车合并成几块，转头看时不卡 */SCN.obst=PK.map(p=>[p[0],p[1],p[2]]);
   if(TURNIN){ev0.pe=Math.random()<.7;if(!TINP){ev0.ec=false;ev0.ac=false}}
   ev0.ec=0;      /* 进停车场时不再有车从里面开出来 */
-  if(RT){ev0.ac=0;ev0.fc=HARD&&!(window.LIC==='g'||TINP)?1:0;      /* G 牌回考场头进：不放后面跟的车 */ev0.pb=HARD?1:0}      /* 右侧头进：车道里不放对面来车；困难模式：后面跟一辆车（你靠左以后从右边超过去），倒车时左边那排前面有行人走过 */
+  if(RT){ev0.ac=0;ev0.fc=0;      /* 头进不放后面跟的车（G2、G 都不放） */ev0.pb=HARD?1:0}      /* 右侧头进：车道里不放对面来车；困难模式：后面跟一辆车（你靠左以后从右边超过去），倒车时左边那排前面有行人走过 */
   R.LT=null;      /* 右转回考场：常有行人在人行道上走 */
   Object.assign(R,{preLX:null,EV:ev0,haz:[],tf:{q:trafPlan(HARD),cars:[]},AC:null,EC:null,PE:null,FC:null,PB:null,moves:0,segD:0,swChk:0,ypChk:0,pbErr:0});
   if(park){Object.assign(R,{x:LXA,z:ZT-9,h:0,gear:'D',ph:3,auto:null,cruise:false});keys(true);
